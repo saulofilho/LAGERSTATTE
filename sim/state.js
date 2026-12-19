@@ -5,11 +5,13 @@ import { RULES } from './rules.js';
 import { seedRng } from './rng.js';
 import { createWorld, capOf, KINDS } from './world.js';
 import { spawnFounders } from './animals.js';
-import { walkable } from './derived.js';
+import { passable } from './derived.js';
 import { isSpecies } from './species.js';
 import { validGenes } from './genes.js';
+import { freshYear } from './stats.js';
+import { joinHerds } from './herd.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function createState(seed, rules = RULES) {
   seed = seed >>> 0;
@@ -26,19 +28,47 @@ export function createState(seed, rules = RULES) {
     nests: [],
     strata: [],
     chronicle: [],
-    stats: { perYear: [], cur: null },
+    stats: { perYear: [], cur: freshYear() },
     notebook: { tagged: [], dig: null },
   };
   spawnFounders(state, rules);
   return state;
 }
 
-/** Bring an older save up to the current version. */
+/** Bring an older save up to the current version, one step at a time. */
 export function migrate(o, rules = RULES) {
-  if (o && o.v === 1) {
+  if (!o || typeof o !== 'object') return o;
+  const fromV1 = o.v === 1;
+  if (o.v === 1) {
+    // v2 brought the first animals
     o.v = 2;
     o.nextId = 1;
-    if (Array.isArray(o.animals) && o.animals.length === 0 && o.world && Array.isArray(o.world.kind)) spawnFounders(o, rules);
+    o.animals = [];
+    o.nests = [];
+  }
+  if (o.v === 2 && Array.isArray(o.animals) && o.world && Array.isArray(o.world.kind)) {
+    // v3: continuous positions, herds, per-species stats, Hillmovers
+    o.v = 3;
+    for (const a of o.animals) Object.assign(a, { x: a.x + 0.5, y: a.y + 0.5, vx: 0, vy: 0, herd: null, path: null, go: null });
+    o.herds = [];
+    const old = (y) => (y.pop ? y : {
+      plantsMin: y.plantsMin ?? 1, plantsMax: y.plantsMax ?? 0,
+      pop: { reedback: [y.popMin ?? 0, y.popMax ?? 0], hillmover: [0, 0] },
+      births: { reedback: y.births ?? 0, hillmover: 0 }, clutches: { reedback: y.clutches ?? 0, hillmover: 0 },
+      deaths: { reedback: y.deaths ?? {}, hillmover: {} },
+      ...(y.year !== undefined ? { year: y.year, popEnd: { reedback: y.popEnd ?? 0, hillmover: 0 } } : {}),
+    });
+    if (o.stats && Array.isArray(o.stats.perYear)) o.stats.perYear = o.stats.perYear.map(old);
+    if (o.stats) o.stats.cur = o.stats.cur ? old(o.stats.cur) : freshYear();
+    // the Hillmovers arrive (and, from a v1 save, everyone)
+    const arrive = Object.keys(rules.species).filter((sp) => fromV1 || (sp === 'hillmover' && !o.animals.some((a) => a.sp === sp)));
+    if (arrive.length) {
+      const keep = o.animals;
+      o.animals = [];
+      spawnFounders(o, { ...rules, species: Object.fromEntries(arrive.map((sp) => [sp, rules.species[sp]])) });
+      o.animals = keep.concat(o.animals);
+    }
+    joinHerds(o, rules);
   }
   return o;
 }
@@ -96,7 +126,13 @@ export function validate(s, rules = RULES) {
   if (!isInt(s.nextId, 1, Number.MAX_SAFE_INTEGER)) e.push('nextId invalid');
 
   if (!e.length) {
-    const ids = new Set(), D = rules.time.daysPerYear;
+    const ids = new Set(), D = rules.time.daysPerYear, herdIds = new Set();
+    for (const [n, h] of s.herds.entries()) {
+      if (!isObj(h) || !isInt(h.id, 1, s.nextId - 1) || herdIds.has(h.id)) { e.push(`herds[${n}].id invalid`); continue; }
+      herdIds.add(h.id); ids.add(h.id);
+      if (!isSpecies(h.sp) || !['graze', 'travel', 'drink'].includes(h.mode) || !Array.isArray(h.path)
+        || !h.path.every((c) => isInt(c, 0, s.world.w * s.world.h - 1))) e.push(`herds[${n}] fields invalid`);
+    }
     const inMap = (x, y) => isInt(x, 0, s.world.w - 1) && isInt(y, 0, s.world.h - 1);
     for (const [n, a] of s.animals.entries()) {
       const at = `animals[${n}]`;
@@ -107,7 +143,12 @@ export function validate(s, rules = RULES) {
       if (a.sex !== 'f' && a.sex !== 'm') e.push(`${at}.sex invalid`);
       if (!isInt(a.born, -1000 * D, s.time.year * D + s.time.day)) e.push(`${at}.born invalid`);
       if (a.mother !== null && !isInt(a.mother, 1, s.nextId - 1)) e.push(`${at}.mother invalid`);
-      if (!inMap(a.x, a.y) || !walkable(s.world, a.y * s.world.w + a.x)) e.push(`${at} stands off the land`);
+      if (typeof a.x !== 'number' || typeof a.y !== 'number' || !(a.x >= 0 && a.x < s.world.w && a.y >= 0 && a.y < s.world.h)
+        || !passable(s.world, Math.floor(a.y) * s.world.w + Math.floor(a.x))) e.push(`${at} stands off the land`);
+      if (typeof a.vx !== 'number' || typeof a.vy !== 'number' || !Number.isFinite(a.vx + a.vy)) e.push(`${at} velocity invalid`);
+      if (a.herd !== null && !herdIds.has(a.herd)) e.push(`${at}.herd unknown`);
+      if (a.herd !== null && rules.species[a.sp] && !rules.species[a.sp].herd) e.push(`${at} is solitary but in a herd`);
+      if (a.path !== null && (!Array.isArray(a.path) || !a.path.every((c) => isInt(c, 0, s.world.w * s.world.h - 1)))) e.push(`${at}.path invalid`);
       if (typeof a.energy !== 'number' || !(a.energy >= 0 && a.energy <= 1)) e.push(`${at}.energy invalid`);
       if (typeof a.thirst !== 'number' || !(a.thirst >= 0 && a.thirst <= 1)) e.push(`${at}.thirst invalid`);
       if (!validGenes(a.genes)) e.push(`${at}.genes invalid`);

@@ -96,12 +96,16 @@ function hud() {
   const t = state.time, { biomass, cap } = totals(state.world), c = census(state);
   $('hud').textContent =
     `YEAR ${t.year} · DAY ${t.day + 1}/${RULES.time.daysPerYear} · ${pad(t.hour)}:00 · ${seasonOf(t.day).toUpperCase()} SEASON · ` +
-    `REEDBACK ${c.total} (${c.young} YOUNG) · NESTS ${c.nests} · PLANTS ${Math.round((100 * biomass) / cap)}%` +
+    `REEDBACK ${c.reedback.total} (${c.reedback.young} YOUNG) IN ${c.herds} HERD${c.herds === 1 ? '' : 'S'} · ` +
+    `HILLMOVER ${c.hillmover.total} (${c.hillmover.young} YOUNG) · NESTS ${c.nests} · PLANTS ${Math.round((100 * biomass) / cap)}%` +
     (paused ? ' · PAUSED' : '');
   if (hover) {
     const w = state.world, i = hover.y * w.w + hover.x, k = w.kind[i], cap1 = capOf(k, w.fert[i]);
-    const here = valley.animalsAt(state, hover.x, hover.y).length;
-    $('cell').textContent = `cell ${hover.x},${hover.y} · ${KINDS[k]} · food ${w.biomass[i].toFixed(2)} / ${cap1.toFixed(2)} · fertility ${w.fert[i].toFixed(2)}` + (here ? ` · ${here} Reedback${here > 1 ? 's' : ''}` : '');
+    const here = valley.animalsAt(state, hover.x, hover.y);
+    const names = { reedback: 'Reedback', hillmover: 'Hillmover' };
+    const who = Object.entries(names).map(([sp, nm]) => [here.filter((a) => a.sp === sp).length, nm]).filter(([n]) => n)
+      .map(([n, nm]) => `${n} ${nm}${n > 1 ? 's' : ''}`).join(', ');
+    $('cell').textContent = `cell ${hover.x},${hover.y} · ${KINDS[k]} · food ${w.biomass[i].toFixed(2)} / ${cap1.toFixed(2)} · fertility ${w.fert[i].toFixed(2)}` + (who ? ` · ${who}` : '');
   } else $('cell').textContent = `seed ${state.seed} · hover the map to read a cell`;
 }
 

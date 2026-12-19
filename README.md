@@ -6,19 +6,21 @@ You don't control the valley. You keep a paleontologist's notebook: tag an anima
 
 ## Status
 
-**Phase 2 of 7 — one herbivore.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
+**Phase 3 of 7 — herds and A\*.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
 
 What works now:
 
 - A seeded valley of 64 × 40 cells: river with mud banks, ferns, conifers, rock, and a volcano with a lava flow and an ash field. Same seed, same valley.
 - Plants regrow at dawn: lush in the wet season, wilting in the dry. Grazers can't eat a plant down to its roots, so grazed ground always grows back. Ash fields slowly turn back into fertile ground.
-- **Reedbacks**, the herd grazer. Thirty founders start on one bank of the river. They graze by day, walk to the river when thirsty, rest at night. Early in the wet season well-fed females lay eggs on the mud bank; the nests hatch about a month later. They die of hunger, thirst, old age or bad luck, and the young die more often. The population finds its own level: over 300 years on 20 seeds it stays between about 10 and 200 and never dies out.
-- Time in two layers: one tick per hour, one day step at dawn. Skip a day, a season, a year or ten years: skipping runs the day steps without walking the hours, and the herd moves in bigger, coarser steps.
+- **Reedbacks**, the herd grazer. Each member steers itself (keeping close, matching pace, giving its neighbours room) while the herd decides together: graze here, walk to the river to drink, or travel by the shortest safe path (A\*) to fresh pasture. They can wade the river, slowly, and the young sometimes drown. A herd over 40 splits in two; herds that meet merge.
+- **Hillmovers**, solitary giants that browse the conifers the Reedbacks can't reach, drink deep and then go days without, and take years to grow up.
+- Early in the wet season well-fed females lay eggs on the mud bank; the nests hatch weeks later. Animals die of hunger, thirst, drowning, old age or bad luck, and the young die more often. Both species find their own level: over 300 years on 20 seeds neither dies out or runs away.
+- Time in two layers: one tick per hour, one day step at dawn. Skip a day, a season, a year or ten years: skipping runs the day steps without walking the hours; a herd jumps to good pasture nearby, or a day's walk toward better grass.
 - Two themes you can switch between: **Field Plate** (bone paper and graphite-green ink, the default) and **Alpenglow Neon** (saturated blue with orange and pink rim light). Night falls in five dither steps; the lava keeps glowing.
-- A plants view that shows each cell's food as dither, and charts of Reedbacks and plant cover per year.
-- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Saves from Phase 1 are upgraded, and get their founders.
+- A plants view that shows each cell's food as dither, and charts of both species and of plant cover per year.
+- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers.
 
-Predators, flocking herds and river crossings come next.
+Predators and carcasses come next.
 
 ### Controls
 
@@ -40,13 +42,15 @@ node --test test/
 
 They check that a seed always gives the same valley, that save → load → continue equals an uninterrupted run, that skipping never runs a dawn twice or misses one, that 200 years of plants stay within bounds and keep their seasons, that bad saves are refused, and that `sim/` never touches the DOM, the clock or `Math.random`.
 
-Phase 2 adds the herd's checks: founders start on dry land near water, nests go on the mud in the early wet season and hatch, 40 years hour by hour keep the herd alive without thirst deaths, and the exit test: 300 years on 20 seeds, the Reedbacks never die out or run away. The whole suite takes about 45 seconds.
+Phase 2 adds the animals' checks: founders start on dry land near water, nests go on the mud in the early wet season and hatch, 30 years hour by hour keep both species alive without thirst deaths.
 
-For a quick look at the population without the tests: `node tools/check.mjs 300 1 2 3` (years, then seeds).
+Phase 3 adds A\* on hand-made maps (shortest path, around a lava wall, wading versus walking round, no way through, same answer every time), and checks that nobody ever stands on lava or slope, herds stay valid (one species, never over 40, split and merge), herds travel and animals cross the river, a skip leaves everyone on dry land, and Phase 2 saves upgrade. The exit test runs 300 years on 20 seeds and fails if any species dies out or runs away; it is split over `test/exit-1…4.test.mjs` so the seeds run in parallel. The whole suite takes about 5 minutes.
+
+For a quick look at the populations without the tests: `node tools/check.mjs 300 1 2 3` (years, then seeds), or `node tools/check.mjs --hourly 40 1` to walk every hour.
 
 ## Layout
 
-- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (fixed traits for now), `animals` (whole lives), `derived` (cached caps, distance fields, land patches), `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
+- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (fixed traits for now), `animals` (whole lives), `herd` (boids, herd decisions, split and merge), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
 - `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`.
 - `main.js` — the real clock, input, localStorage.
 - `test/` — `node:test` checks.

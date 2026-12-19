@@ -24,10 +24,35 @@ export function caps(world, rules = RULES) {
   return e.caps;
 }
 
-/** Can a land animal stand here? (Rivers become crossable in Phase 3.) */
+/** Dry land: where animals rest, nest and graze. */
 export function walkable(world, i) {
   const k = world.kind[i];
   return k !== K.LAVA && k !== K.SLOPE && k !== K.WATER;
+}
+
+/** Where an animal can be at all: land or wading in the river. */
+export function passable(world, i) {
+  const k = world.kind[i];
+  return k !== K.LAVA && k !== K.SLOPE;
+}
+
+/** The next cell down a distance field (toward its sources), or i itself. */
+export function downhill(world, i, f) {
+  let best = i, bd = f[i] < 0 ? 1e9 : f[i];
+  eachNeighbour(world, i, (j) => { if (f[j] >= 0 && f[j] < bd) { bd = f[j]; best = j; } });
+  return best;
+}
+
+/** The whole walk down a field from i, at most `max` cells. */
+export function downhillPath(world, i, f, max = 80) {
+  const out = [];
+  for (let n = 0; n < max; n++) {
+    const j = downhill(world, i, f);
+    if (j === i) break;
+    out.push(j);
+    i = j;
+  }
+  return out;
 }
 
 /** Calls fn(j) for each in-bounds neighbour of cell i (8-neighbourhood), in a fixed order. */
@@ -69,7 +94,7 @@ export function field(world, name) {
   return (e[key] = d);
 }
 
-/** Label of the connected patch of walkable land each cell belongs to (-1 = not land). */
+/** Label of the connected patch of dry land each cell belongs to (-1 = not land). Rivers split patches. */
 export function components(world) {
   const e = entry(world);
   if (e.comp) return e.comp;

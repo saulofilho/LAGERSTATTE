@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 2 done (one herbivore).** Next: Phase 3, herds and A*. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **Phase 3 done (herds and A*).** Next: Phase 4, predator and carcass, with the headless runner. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -147,10 +147,17 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Recorded band (exit test, seeds 1–20, years 50–299): 9 to 196 Reedbacks; the test allows 5 to 300.
 - Known limit: herds oscillate (up to 5× between lean and fat years) and live on one bank. Phase 3 (flocking, A*, crossings) and Phase 4 (predators) should damp this.
 
-### Phase 3 — Herds and A*
+### Phase 3 — Herds and A* ✅
 - `herd`: boids for hourly movement, A* for long moves, herd split and merge.
 - Hillmover (solitary) as a second grazer.
 - Tests: A* finds the shortest path on fixed maps; herds don't cross lava; `skip` + `settle()` leaves everyone in a valid cell.
+
+- Built with: positions are continuous now (cell units, `(3.5, 7.5)` is the centre of cell 3, 7) with a velocity per animal. `path.js` is an 8-way A* (costs 10/14, octile heuristic, no cutting the corner of lava or slope; a river cell costs 4). A herd decides once an hour: graze, drink (walk down the water field), or travel by A* to the best pasture within 16 cells when the food near its centre runs low; pasture across the river must be clearly better (`crossPenalty`) and never more than 8 steps from water. Members steer with boids (cohesion, alignment, separation, seek the next waypoint, drift to the best neighbouring cell); at the river each thirsty member drops the herd's pull and walks to the bank alone, or the herd holds it a step short of the water. Animals only wade when on their way somewhere; the river halves speed and drowns, mostly the young. Above 40 a herd splits along its long axis; herds within 3 cells merge; a member 10 cells off leaves and joins the nearest herd or starts one. Animals slide along lava and slope instead of stopping dead at a corner.
+- Hillmovers browse conifers (the Reedbacks reach only a tenth of them), drink deep and go days without (`thirstPerHour` 0.004), and breed every second year. Each species has a `diet` (share of each plant kind it can reach). Conifers are evergreen (`plants.wiltBy`) and hold more browse (cap 1.0), which carries the giants through the dry season; without that the dry season fed about four of them.
+- In `skip()` a herd jumps to the best pasture within 4 cells, or, if all of it is poor, a day's walk (12 cells) along the A* path toward better grass; a solitary animal does the same. Crossing the river on a skipped day has a chance of drowning.
+- Save v3: v2 saves are upgraded (positions centred, herds formed, per-species stats, the Hillmovers arrive).
+- Recorded bands (exit test, seeds 1–20, years 50–299, skip): Reedbacks 14 to 146, Hillmovers 15 to 131; the test allows 5–300 and 3–200. Hour by hour (40 years, seeds 1–6): Reedbacks 17 to 110, Hillmovers 19 to 47, no deaths from thirst.
+- Known limits: hourly and skipped runs settle at different levels (skipped Hillmovers do better, since a skipped day has no commute between water and forest); the full suite takes about 5 minutes, the exit test split over four files so they run in parallel.
 
 ### Phase 4 — Predator and carcass
 - `hunt`, `carcass`; Sickleclaw pack first, then Ironjaw and Ashwing.

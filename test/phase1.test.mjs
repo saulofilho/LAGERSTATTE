@@ -10,7 +10,7 @@ import { totals } from '../sim/plants.js';
 const hours = (s, n, r) => { for (let i = 0; i < n; i++) tick(s, r); return s; };
 
 // A valley with no animals, to look at plants alone.
-const BARE = (() => { const r = structuredClone(RULES); r.species.reedback.founders = 0; return r; })();
+const BARE = (() => { const r = structuredClone(RULES); for (const sp of Object.values(r.species)) sp.founders = 0; return r; })();
 
 test('same seed gives a byte-identical valley, and keeps doing so', () => {
   assert.equal(serialize(createState(212)), serialize(createState(212)));

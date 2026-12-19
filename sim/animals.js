@@ -1,14 +1,22 @@
-// Whole lives: founders, hourly grazing and drinking, the daily round of
-// cost, death, breeding, nests and hatching. Only the Reedback in Phase 2.
+// Whole lives: founders, the hourly round (drink, eat, move), and the daily
+// round (cost, death, breeding, nests, hatching).
 //
-// An animal stands on a cell (integer x, y). Positions between cells are a
-// renderer's business.
+// Positions are continuous, in cell units: (x, y) = (3.5, 7.5) is the centre
+// of cell (3, 7). Herd species steer with boids (herd.js); solitary species
+// follow their own A* paths.
 
 import { RULES } from './rules.js';
 import { next, int, r3 } from './rng.js';
 import { K } from './world.js';
-import { walkable, besideWater, eachNeighbour, field, caps, components } from './derived.js';
+import { walkable, passable, besideWater, eachNeighbour, field, downhill, downhillPath, components } from './derived.js';
 import { founderGenes, inherit } from './genes.js';
+import { astar } from './path.js';
+import { bumpDeath } from './stats.js';
+import {
+  cellOf, centre, edible, membersByHerd, herdHour, boids, joinHerds, herdsDay, placeHerd,
+} from './herd.js';
+
+export { edible, cellOf };
 
 export const absDay = (time, rules = RULES) => time.year * rules.time.daysPerYear + time.day;
 export const ageDays = (a, time, rules = RULES) => absDay(time, rules) - a.born;
@@ -16,22 +24,31 @@ export const isAdult = (a, time, rules = RULES) =>
   ageDays(a, time, rules) >= rules.species[a.sp].matureYears * rules.time.daysPerYear;
 
 function newAnimal(state, sp, sex, born, mother, x, y, energy, genes) {
-  return { id: state.nextId++, sp, sex, born, mother, x, y, energy, thirst: 0, genes, clutchYear: -1, fx: 1 };
+  return {
+    id: state.nextId++, sp, sex, born, mother, x, y, vx: 0, vy: 0, energy, thirst: 0, genes,
+    clutchYear: -99, fx: 1, herd: null, path: null, go: null,
+  };
 }
 
 // ---------- founders ----------
 
-/** Place the founding group near a fern patch beside the river. */
-export function spawnFounders(state, rules = RULES) {
-  const { world, rng } = state, R = rules.species.reedback, D = rules.time.daysPerYear;
+function spawnSpecies(state, sp, rules) {
+  const { world, rng } = state, R = rules.species[sp], D = rules.time.daysPerYear;
+  if (!R.founders) return;
   const water = field(world, 'water');
-  let centre = -1;
-  for (let tries = 0; tries < 2000 && centre < 0; tries++) {
-    const i = int(rng, world.w * world.h);
-    if (world.kind[i] === K.FERN && water[i] >= 0 && water[i] <= 8) centre = i;
+  // the richest 5 × 5 stand of the species' food within reach of water (first found wins ties)
+  const want = K[R.spawnOn.toUpperCase()], { w, h } = world;
+  let c = -1, best = -1;
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+    const i = y * w + x;
+    if (world.kind[i] !== want || water[i] < 0 || water[i] > 8) continue;
+    let n = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (world.kind[i + dy * w + dx] === want) n++;
+    n += next(rng) * 0.5;   // a little chance, so seeds differ in where they start
+    if (n > best) { best = n; c = i; }
   }
-  if (centre < 0) for (let i = 0; i < water.length && centre < 0; i++) if (water[i] === 0) centre = i;
-  const cx = centre % world.w, cy = (centre / world.w) | 0, now = absDay(state.time, rules);
+  if (c < 0) for (let i = 0; i < water.length && c < 0; i++) if (water[i] === 0) c = i;
+  const cx = c % world.w, cy = (c / world.w) | 0, now = absDay(state.time, rules);
   for (let n = 0; n < R.founders; n++) {
     let x = cx, y = cy;
     for (let tries = 0; tries < 50; tries++) {
@@ -39,28 +56,39 @@ export function spawnFounders(state, rules = RULES) {
       const ty = cy + int(rng, R.founderSpread * 2 + 1) - R.founderSpread;
       if (tx < 0 || ty < 0 || tx >= world.w || ty >= world.h) continue;
       const j = ty * world.w + tx;
-      if (walkable(world, j) && water[j] >= 0) { x = tx; y = ty; break; }
+      if (walkable(world, j) && water[j] >= 0 && water[j] <= R.waterRange) { x = tx; y = ty; break; }
     }
-    const age = 1 + int(rng, R.founderMaxAge) ;
-    const sex = n % 2 ? 'm' : 'f';
-    state.animals.push(newAnimal(state, 'reedback', sex, now - age * D - int(rng, D), null, x, y, 0.7,
-      founderGenes('reedback', rng, rules)));
+    const age = 1 + int(rng, R.founderMaxAge);
+    state.animals.push(newAnimal(state, sp, n % 2 ? 'm' : 'f', now - age * D - int(rng, D), null,
+      x + 0.5, y + 0.5, 0.7, founderGenes(sp, rng, rules)));
   }
 }
 
-// ---------- movement ----------
+/** Every species' founding group. Herd species form their herds at once. */
+export function spawnFounders(state, rules = RULES) {
+  for (const sp of Object.keys(rules.species)) spawnSpecies(state, sp, rules);
+  joinHerds(state, rules);
+}
 
-/** Best food cell within the search radius that keeps the river in reach. */
+// ---------- shared helpers ----------
+
+/** How many animals stand on each cell. */
+function occupancy(state) {
+  const { world } = state, occ = new Int16Array(world.w * world.h);
+  for (const a of state.animals) occ[cellOf(world, a)]++;
+  return occ;
+}
+
+/** Best food cell for a solo animal within radius r, by food and crowding, near water. */
 function bestFoodCell(world, i, R, water, occ, r, rules) {
-  const { w, h, biomass } = world, x = i % w, y = (i / w) | 0;
-  const cp = caps(world, rules), res = rules.plants.reserve, comp = components(world), home = comp[i];
-  let best = i, score = edible(world, i, rules) / (1 + R.crowding * Math.max(0, occ[i] - 1));
+  const { w, h } = world, x = i % w, y = (i / w) | 0;
+  let best = i, score = edible(world, i, rules, R) / (1 + R.crowding * Math.max(0, occ[i] - 1));
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const nx = x + dx, ny = y + dy;
     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
     const j = ny * w + nx;
-    if (comp[j] !== home || water[j] < 0 || water[j] > R.waterRange) continue;
-    const food = biomass[j] - res * cp[j];
+    if (!walkable(world, j) || water[j] < 0 || water[j] > R.waterRange) continue;
+    const food = edible(world, j, rules, R);
     if (food <= score) continue;
     const s = food / (1 + R.crowding * occ[j]) - 0.01 * Math.max(Math.abs(dx), Math.abs(dy));
     if (s > score) { score = s; best = j; }
@@ -68,106 +96,179 @@ function bestFoodCell(world, i, R, water, occ, r, rules) {
   return best;
 }
 
-/** One step from cell i toward cell target (Chebyshev), over walkable cells. */
-function stepToward(world, i, target) {
-  const w = world.w, tx = target % w, ty = (target / w) | 0;
-  let best = i, bd = Math.max(Math.abs((i % w) - tx), Math.abs(((i / w) | 0) - ty));
-  eachNeighbour(world, i, (j) => {
-    if (!walkable(world, j)) return;
-    const d = Math.max(Math.abs((j % w) - tx), Math.abs(((j / w) | 0) - ty));
-    if (d < bd) { bd = d; best = j; }
-  });
-  return best;
+const atWater = (world, i) => besideWater(world, i) || world.kind[i] === K.WATER;
+
+/** Steering for a solitary animal: follow its path, or graze. Returns [fx, fy, vmax]. */
+function soloSteer(state, a, R, rules, occ, water) {
+  const { world } = state, i = cellOf(world, a);
+  // head for water in time: the further the bank, the earlier
+  const due = a.thirst + Math.max(0, water[i]) * R.thirstPerHour / R.speedTravel;
+  if (due >= R.drinkAt && !atWater(world, i)) {
+    if (!a.path || a.go !== 'w') { a.path = downhillPath(world, i, water); a.go = 'w'; }
+  } else if (a.go === 'w' && atWater(world, i)) {
+    a.path = null; a.go = null;
+  }
+  if (!a.path && edible(world, i, rules, R) < R.moveIfBelow) {
+    let goal = bestFoodCell(world, i, R, water, occ, R.searchRadius, rules);
+    if (edible(world, goal, rules, R) < R.moveIfBelow) goal = bestFoodCell(world, i, R, water, occ, R.searchRadius * 2, rules);
+    const p = goal !== i ? astar(world, i, goal, rules) : null;
+    if (p && p.length) { a.path = p; a.go = 'f'; }
+  }
+  while (a.path && a.path.length) {
+    const p = centre(world, a.path[0]);
+    if (Math.hypot(p.x - a.x, p.y - a.y) > 0.5) break;
+    a.path.shift();
+  }
+  if (a.path && !a.path.length) { a.path = null; a.go = null; }
+  if (a.path) {
+    const p = centre(world, a.path[0]), dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy) || 1;
+    return [(dx / d) * R.speedTravel - a.vx, (dy / d) * R.speedTravel - a.vy, R.speedTravel];
+  }
+  if (next(state.rng) < R.wanderChance) {
+    const ang = next(state.rng) * Math.PI * 2;
+    return [Math.cos(ang) * R.speedGraze, Math.sin(ang) * R.speedGraze, R.speedGraze];
+  }
+  return [-a.vx * 0.5, -a.vy * 0.5, R.speedGraze];
 }
 
-function stepDownField(world, i, f) {
-  let best = i, bd = f[i] < 0 ? 1e9 : f[i];
-  eachNeighbour(world, i, (j) => {
-    if (walkable(world, j) && f[j] >= 0 && f[j] < bd) { bd = f[j]; best = j; }
-  });
-  return best;
-}
-
-/** Food an animal can reach on cell i: the cap's reserve stays. */
-export function edible(world, i, rules = RULES) {
-  return Math.max(0, world.biomass[i] - rules.plants.reserve * caps(world, rules)[i]);
-}
-
-/** How many animals stand on each cell. */
-function occupancy(state) {
-  const { world } = state, occ = new Int16Array(world.w * world.h);
-  for (const a of state.animals) occ[a.y * world.w + a.x]++;
-  return occ;
-}
-
-function moveTo(a, world, j, occ) {
-  if (occ) { occ[a.y * world.w + a.x]--; occ[j]++; }
-  const nx = j % world.w;
-  if (nx !== a.x) a.fx = nx > a.x ? 1 : -1;
-  a.x = nx;
-  a.y = (j / world.w) | 0;
+/**
+ * Apply a velocity; refuse to step onto lava or slope or off the map, and
+ * into the river unless the animal is on its way somewhere (wading is for crossing).
+ */
+function move(world, a, rules, mayWade) {
+  const here = cellOf(world, a);
+  const k = world.kind[here] === K.WATER ? rules.river.speed : 1;
+  const ok = (x, y) => {
+    if (x < 0.05 || y < 0.05 || x > world.w - 0.05 || y > world.h - 0.05) return false;
+    const j = Math.floor(y) * world.w + Math.floor(x);
+    if (!passable(world, j)) return false;
+    return mayWade || world.kind[j] !== K.WATER || world.kind[here] === K.WATER;
+  };
+  let nx = a.x + a.vx * k, ny = a.y + a.vy * k;
+  if (!ok(nx, ny)) {
+    // slide along the obstacle instead of stopping dead (corners of slope and lava)
+    if (ok(nx, a.y)) { ny = a.y; a.vy = 0; }
+    else if (ok(a.x, ny)) { nx = a.x; a.vx = 0; }
+    else { a.vx = 0; a.vy = 0; return; }
+  }
+  if (Math.abs(a.vx) > 0.02) a.fx = a.vx > 0 ? 1 : -1;
+  a.x = r3(nx); a.y = r3(ny);
 }
 
 // ---------- the hourly layer ----------
 
 export function hourStep(state, rules = RULES) {
-  const { world, rng, time } = state, T = rules.time;
+  const { world, time } = state, T = rules.time;
   const active = time.hour >= T.activeFrom && time.hour < T.activeTo;
+  for (const a of state.animals) a.thirst = r3(Math.min(1, a.thirst + rules.species[a.sp].thirstPerHour));
+  if (!active) {
+    for (const a of state.animals) { a.vx = 0; a.vy = 0; }
+    return;
+  }
   const water = field(world, 'water');
-  const occ = active ? occupancy(state) : null;
+  const occ = occupancy(state);
+  const info = herdHour(state, rules);
+  const herds = membersByHerd(state);
+  const rng = () => next(state.rng);
+  const dead = new Set();
+
   for (const a of state.animals) {
     const R = rules.species[a.sp];
-    a.thirst = r3(Math.min(1, a.thirst + R.thirstPerHour));
-    if (!active) continue;
-    let i = a.y * world.w + a.x;
-    if (a.thirst > 0.15 && besideWater(world, i)) a.thirst = 0;
+    const i = cellOf(world, a);
+    if (a.thirst > 0.15 && atWater(world, i)) a.thirst = 0;
 
     const adult = isAdult(a, time, rules);
     if (a.energy < 1) {
-      const bite = Math.min(edible(world, i, rules), R.bite * (adult ? 1 : R.juvBite));
+      const bite = Math.min(edible(world, i, rules, R), R.bite * (adult ? 1 : R.juvBite));
       world.biomass[i] = r3(world.biomass[i] - bite);
       a.energy = r3(Math.min(1, a.energy + bite * R.foodValue));
     }
 
-    let j = i;
-    if (a.thirst >= R.drinkAt) j = stepDownField(world, i, water);
-    else if (a.energy < 1 && edible(world, i, rules) < R.moveIfBelow) {
-      let target = i;
-      for (let r = R.searchRadius; target === i && r <= R.searchRadius * 4; r *= 2)
-        target = bestFoodCell(world, i, R, water, occ, r, rules);
-      if (target !== i) j = stepToward(world, i, target);
-      if (j === i) {  // boxed in: a random step (long walks get A* in Phase 3)
-        const opts = [];
-        eachNeighbour(world, i, (n) => { if (walkable(world, n)) opts.push(n); });
-        if (opts.length) j = opts[int(rng, opts.length)];
+    let vmax;
+    const inf = a.herd !== null ? info.get(a.herd) : null;
+    if (inf) {
+      // at the river each thirsty member finds its own way to the bank, and
+      // a very thirsty one breaks off toward the river at any time: the herd's
+      // pull is dropped so it can't hold them a step short of the water
+      const wants = (a.thirst > R.drinkAt + 0.2 || (inf.mode === 'drink' && !inf.target && a.thirst > 0.15)) && !atWater(world, i);
+      if (wants) {
+        const p = centre(world, downhill(world, i, water)), dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy) || 1;
+        a.vx = (dx / d) * R.speedTravel;
+        a.vy = (dy / d) * R.speedTravel;
+        vmax = R.speedTravel;
+      } else {
+        const [fx, fy] = boids(a, herds.get(a.herd), inf, R, world, rng, rules, occ);
+        vmax = inf.target ? R.speedTravel : R.speedGraze;
+        a.vx = a.vx * 0.6 + fx;
+        a.vy = a.vy * 0.6 + fy;
       }
-    } else if (next(rng) < R.wanderChance) {
-      const opts = [];
-      eachNeighbour(world, i, (n) => { if (walkable(world, n) && water[n] >= 0 && water[n] <= R.waterRange) opts.push(n); });
-      if (opts.length) j = opts[int(rng, opts.length)];
+    } else {
+      const [fx, fy, v] = soloSteer(state, a, R, rules, occ, water);
+      vmax = v;
+      a.vx += fx;
+      a.vy += fy;
     }
-    if (j !== i) moveTo(a, world, j, occ);
+    const sp = Math.hypot(a.vx, a.vy);
+    if (sp > vmax) { a.vx *= vmax / sp; a.vy *= vmax / sp; }
+    a.vx = r3(a.vx); a.vy = r3(a.vy);
+    const before = cellOf(world, a);
+    move(world, a, rules, inf ? !!inf.target : !!a.path);
+    const after = cellOf(world, a);
+    if (after !== before) { occ[before]--; occ[after]++; }
+
+    if (world.kind[after] === K.WATER) {
+      const p = (adult ? rules.river.drownAdult : rules.river.drownYoung) * R.drownScale;
+      if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
+    }
   }
+  if (dead.size) state.animals = state.animals.filter((a) => !dead.has(a));
 }
 
 // ---------- skip: a day without walking ----------
 
-/** Expected-value day for skip(): move to the best nearby cell, eat a day's worth, drink. */
+/** Expected-value day for skip(): move to good pasture nearby, eat a day's worth, drink. */
 export function skipGraze(state, rules = RULES) {
   const { world, time } = state, T = rules.time;
   const water = field(world, 'water');
   const hours = T.activeTo - T.activeFrom;
   const occ = occupancy(state);
+  const dead = new Set();
+  const onCross = (a) => {
+    const R = rules.species[a.sp];
+    const p = (isAdult(a, time, rules) ? rules.river.drownCrossAdult : rules.river.drownCrossYoung) * R.drownScale;
+    if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
+  };
+  const members = membersByHerd(state);
+  for (const h of state.herds) { const l = members.get(h.id); if (l.length) placeHerd(state, h, l, rules, onCross); }
+  const comp = components(world);
   for (const a of state.animals) {
     const R = rules.species[a.sp];
-    let i = a.y * world.w + a.x;
-    const target = bestFoodCell(world, i, R, water, occ, R.skipRadius, rules);
-    if (target !== i) { moveTo(a, world, target, occ); i = target; }
+    let i = cellOf(world, a);
+    if (a.herd === null) {
+      let goal = bestFoodCell(world, i, R, water, occ, R.skipRadius, rules);
+      if (edible(world, goal, rules, R) < R.moveIfBelow) {
+        // nothing near: walk a day toward the best food further off
+        const far = bestFoodCell(world, i, R, water, occ, R.searchRadius * 2, rules);
+        const p = far !== i ? astar(world, i, far, rules) : null;
+        if (p && p.length) goal = p.slice(0, R.dayWalk).reverse().find((j) => walkable(world, j)) ?? goal;
+      }
+      if (goal !== i) {
+        const from = i;
+        occ[i]--; occ[goal]++;
+        const p = centre(world, goal);
+        if (p.x !== a.x) a.fx = p.x > a.x ? 1 : -1;
+        a.x = p.x; a.y = p.y; i = goal;
+        if (comp[from] >= 0 && comp[goal] !== comp[from]) onCross(a);
+      }
+      a.path = null; a.go = null;
+    }
+    a.vx = 0; a.vy = 0;
+    if (dead.has(a)) continue;
     let need = Math.max(0, (1 - a.energy) / R.foodValue);
     need = Math.min(need, R.bite * (isAdult(a, time, rules) ? 1 : R.juvBite) * hours);
     const take = (j) => {
       if (need <= 0) return;
-      const b = Math.min(edible(world, j, rules), need);
+      const b = Math.min(edible(world, j, rules, R), need);
       world.biomass[j] = r3(world.biomass[j] - b);
       need -= b;
       a.energy = r3(Math.min(1, a.energy + b * R.foodValue));
@@ -176,6 +277,7 @@ export function skipGraze(state, rules = RULES) {
     eachNeighbour(world, i, (j) => { if (walkable(world, j)) take(j); });
     a.thirst = 0;
   }
+  if (dead.size) state.animals = state.animals.filter((a) => !dead.has(a));
 }
 
 // ---------- the day layer ----------
@@ -194,17 +296,11 @@ function nearestCell(world, i, ok, radius) {
   return -1;
 }
 
-function bumpDeath(state, cause) {
-  const c = state.stats.cur;
-  c.deaths[cause] = (c.deaths[cause] || 0) + 1;
-}
-
-/** Dawn: daily cost, deaths, breeding, nests and hatching. */
+/** Dawn: daily cost, deaths, breeding, nests and hatching, herds. */
 export function animalsDay(state, rules = RULES) {
   const { world, rng, time } = state, D = rules.time.daysPerYear;
-  const now = absDay(time, rules), wet = time.day < rules.time.wetDays;
+  const now = absDay(time, rules), cur = state.stats.cur;
 
-  // cost and death
   const alive = [];
   for (const a of state.animals) {
     const R = rules.species[a.sp];
@@ -219,32 +315,31 @@ export function animalsDay(state, rules = RULES) {
       if (years > R.oldYears) p += (years - R.oldYears) * R.oldMort;
       if (next(rng) < p) cause = !adult ? 'young' : years > R.oldYears ? 'old' : 'misfortune';
     }
-    if (cause) { a.energy = Math.max(0, a.energy); bumpDeath(state, cause); }
+    if (cause) bumpDeath(state, a.sp, cause);
     else alive.push(a);
   }
   state.animals = alive;
 
-  // breeding: once a year, in the wet season, if well fed and a male is near
-  const RB = rules.species.reedback;
-  if (wet && time.day >= RB.breedFrom && time.day < RB.breedTo) {
-    const males = alive.filter((a) => a.sex === 'm' && isAdult(a, time, rules));
-    for (const a of alive) {
-      const R = rules.species[a.sp];
-      if (a.sex !== 'f' || a.clutchYear === time.year || a.energy < R.breedEnergy || !isAdult(a, time, rules)) continue;
-      const mate = males.find((m) => m.sp === a.sp && Math.max(Math.abs(m.x - a.x), Math.abs(m.y - a.y)) <= R.mateRange);
-      if (!mate) continue;
-      const here = a.y * world.w + a.x;
-      let spot = nearestCell(world, here, (j) => world.kind[j] === K.MUD, R.nestRange);
-      if (spot < 0) spot = here;
-      const eggs = R.clutchMin + int(rng, R.clutchMax - R.clutchMin + 1);
-      state.nests.push({ id: state.nextId++, sp: a.sp, x: spot % world.w, y: (spot / world.w) | 0, eggs, laid: now, mother: a.id, father: mate.id });
-      a.energy = r3(a.energy - R.layCost);
-      a.clutchYear = time.year;
-      state.stats.cur.clutches++;
-    }
+  // breeding, in each species' window
+  const males = alive.filter((a) => a.sex === 'm' && isAdult(a, time, rules));
+  for (const a of alive) {
+    const R = rules.species[a.sp];
+    if (a.sex !== 'f' || time.day < R.breedFrom || time.day >= R.breedTo) continue;
+    if (time.year - a.clutchYear < R.breedEveryYears || a.energy < R.breedEnergy || !isAdult(a, time, rules)) continue;
+    const mate = males.find((m) => m.sp === a.sp && Math.hypot(m.x - a.x, m.y - a.y) <= R.mateRange);
+    if (!mate) continue;
+    const here = cellOf(world, a);
+    let spot = nearestCell(world, here, (j) => world.kind[j] === K.MUD, R.nestRange);
+    if (spot < 0) spot = nearestCell(world, here, (j) => walkable(world, j), 64);
+    if (spot < 0) continue;
+    const eggs = R.clutchMin + int(rng, R.clutchMax - R.clutchMin + 1);
+    state.nests.push({ id: state.nextId++, sp: a.sp, x: spot % world.w, y: (spot / world.w) | 0, eggs, laid: now, mother: a.id, father: mate.id });
+    a.energy = r3(a.energy - R.layCost);
+    a.clutchYear = time.year;
+    cur.clutches[a.sp]++;
   }
 
-  // hatching
+  // hatching: the young join their mother's herd
   const keep = [];
   for (const n of state.nests) {
     const R = rules.species[n.sp];
@@ -255,26 +350,34 @@ export function animalsDay(state, rules = RULES) {
       if (next(rng) >= (onMud ? R.eggSurviveMud : R.eggSurviveOther)) continue;
       const genes = inherit(mother || { genes: rules.genes.base[n.sp] }, null, rng, rules);
       const sex = next(rng) < 0.5 ? 'f' : 'm';
-      state.animals.push(newAnimal(state, n.sp, sex, now, n.mother, n.x, n.y, R.hatchEnergy, genes));
-      state.stats.cur.births++;
+      const b = newAnimal(state, n.sp, sex, now, n.mother, n.x + 0.5, n.y + 0.5, R.hatchEnergy, genes);
+      if (R.herd && mother && mother.herd !== null) b.herd = mother.herd;
+      state.animals.push(b);
+      cur.births[n.sp]++;
     }
   }
   state.nests = keep;
+  herdsDay(state, rules);
 }
 
-/** After a skip: anyone on a cell they can't stand on moves to the nearest one that is fine. */
+/** After a skip: nobody is left in the river or on ground they can't stand on. */
 export function settleAnimals(state, rules = RULES) {
   const { world } = state;
   for (const a of state.animals) {
-    const i = a.y * world.w + a.x;
+    const i = cellOf(world, a);
     if (walkable(world, i)) continue;
     const j = nearestCell(world, i, (c) => walkable(world, c), 64);
-    if (j >= 0) moveTo(a, world, j);
+    if (j >= 0) { const p = centre(world, j); a.x = p.x; a.y = p.y; a.vx = 0; a.vy = 0; a.path = null; a.go = null; }
   }
 }
 
-export function census(state) {
-  let adults = 0, young = 0;
-  for (const a of state.animals) (isAdult(a, state.time) ? adults++ : young++);
-  return { total: state.animals.length, adults, young, nests: state.nests.length };
+export function census(state, rules = RULES) {
+  const out = {};
+  for (const sp of Object.keys(rules.species)) out[sp] = { total: 0, adults: 0, young: 0 };
+  for (const a of state.animals) {
+    const c = out[a.sp];
+    c.total++;
+    if (isAdult(a, state.time, rules)) c.adults++; else c.young++;
+  }
+  return { ...out, nests: state.nests.length, herds: state.herds.length };
 }

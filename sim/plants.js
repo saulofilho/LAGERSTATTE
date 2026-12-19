@@ -2,7 +2,7 @@
 // this regrows it at dawn.
 
 import { RULES } from './rules.js';
-import { K } from './world.js';
+import { K, KINDS } from './world.js';
 import { caps as capsOf, invalidate } from './derived.js';
 import { next, r3 } from './rng.js';
 
@@ -13,13 +13,14 @@ export function growDay(world, season, rules = RULES) {
   const P = rules.plants;
   const rate = season === 'wet' ? P.growWet : P.growDry;
   const wilt = season === 'dry' ? P.wiltDry : 0;
-  const { biomass } = world;
+  const { biomass, kind } = world;
+  const wiltK = KINDS.map((k) => (P.wiltBy && P.wiltBy[k] !== undefined ? P.wiltBy[k] : 1));
   const caps = capsOf(world, rules);
   for (let i = 0; i < biomass.length; i++) {
     const cap = caps[i];
     if (cap <= 0) { biomass[i] = 0; continue; }
     let b = biomass[i];
-    b += rate * b * (1 - b / cap) + P.seedRain * cap - wilt * b;
+    b += rate * b * (1 - b / cap) + P.seedRain * cap - wilt * wiltK[kind[i]] * b;
     biomass[i] = r3(Math.max(0, Math.min(cap, b)));
   }
 }

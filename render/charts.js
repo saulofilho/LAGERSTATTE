@@ -34,16 +34,20 @@ export function drawPlantYears(canvas, state, theme, span = 100) {
   ptext(g, lab, R - lab.length * 4 + 1, B + 4, theme.ink);
 }
 
-/** Reedbacks per year: band from the year's lowest to highest count. */
+/**
+ * Animals per year, one band per species from the year's lowest to highest
+ * count: Reedbacks in dense dither, Hillmovers in a sparse one with solid edges.
+ */
 export function drawPopYears(canvas, state, theme, span = 100) {
   const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  const L = 18, R = w - 4, T = 4, B = h - 10;
+  const L = 18, R = w - 14, T = 4, B = h - 10;
   const years = state.stats.perYear.slice(-span);
   const cur = state.stats.cur ? [{ year: state.time.year, ...state.stats.cur }] : [];
-  const all = years.concat(cur).filter((y) => y.popMax !== undefined && y.popMax > 0);
-  const top = Math.max(50, Math.ceil(Math.max(0, ...all.map((y) => y.popMax)) / 50) * 50);
+  const all = years.concat(cur).filter((y) => y.pop);
+  const hi = (y) => Math.max(0, ...Object.values(y.pop).map((b) => b[1]));
+  const top = Math.max(50, Math.ceil(Math.max(0, ...all.map(hi)) / 50) * 50);
   g.fillStyle = theme.bg; g.fillRect(0, 0, w, h);
-  const Y = (v) => Math.round(B - (B - T) * (v / top));
+  const Y = (v) => Math.round(B - (B - T) * (Math.max(0, v) / top));
   g.fillStyle = theme.ink;
   for (const v of [0, top / 2, top]) {
     for (let x = L; x < R; x += 3) g.fillRect(x, Y(v), 1, 1);
@@ -51,13 +55,30 @@ export function drawPopYears(canvas, state, theme, span = 100) {
   }
   const first = all.length ? all[0].year : 0;
   const X = (yr) => L + Math.round(((R - L) * (yr - first)) / Math.max(1, span - 1));
-  for (const y of all) {
-    const x0 = X(y.year), x1 = Math.max(x0 + 1, X(y.year + 1));
-    for (let x = x0; x < x1 && x < R; x++) {
-      for (let yy = Y(y.popMax); yy <= Y(y.popMin); yy++) if (BAYER[yy & 3][x & 3] < 6) g.fillRect(x, yy, 1, 1);
-      g.fillRect(x, Y(y.popMax), 1, 1);
-      g.fillRect(x, Y(y.popMin), 1, 1);
+  const STYLE = { reedback: { fill: 6, edge: false }, hillmover: { fill: 1, edge: true } };
+  const last = {};
+  for (const [sp, st] of Object.entries(STYLE)) {
+    for (const y of all) {
+      const b = y.pop[sp];
+      if (!b || b[1] <= 0 || b[0] > b[1]) continue;
+      const x0 = X(y.year), x1 = Math.max(x0 + 1, X(y.year + 1));
+      for (let x = x0; x < x1 && x < R; x++) {
+        for (let yy = Y(b[1]); yy <= Y(b[0]); yy++) if (BAYER[yy & 3][x & 3] < st.fill) g.fillRect(x, yy, 1, 1);
+        g.fillRect(x, Y(b[1]), 1, 1);
+        g.fillRect(x, Y(b[0]), 1, 1);
+        if (st.edge) { g.fillRect(x, Y(b[1]) - 1, 1, 1); g.fillRect(x, Y(b[0]) + 1, 1, 1); }
+      }
+      last[sp] = b;
     }
+  }
+  // species letters at the right edge, at their latest band
+  const used = [];
+  for (const [sp, letter] of [['reedback', 'R'], ['hillmover', 'H']]) {
+    if (!last[sp]) continue;
+    let yy = Y((last[sp][0] + last[sp][1]) / 2) - 2;
+    while (used.some((u) => Math.abs(u - yy) < 6)) yy -= 6;
+    used.push(yy);
+    ptext(g, letter, R + 4, yy, theme.ink);
   }
   if (cur.length) { g.fillStyle = theme.mark; g.fillRect(X(state.time.year), T, 1, B - T); }
   ptext(g, `Y${first}`, L, B + 4, theme.ink);
