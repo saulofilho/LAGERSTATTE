@@ -6,9 +6,10 @@
 import { K, capOf } from '../sim/world.js';
 import { hash } from '../sim/rng.js';
 import { hexRGB } from './palette.js';
+import { TILE, BAYER } from './tiles.js';
+import { createCreatures } from './creatures.js';
 
-export const TILE = 8;
-export const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+export { TILE, BAYER };
 export const NIGHT_COVER = [0, 3, 6, 8, 10];   // of 16, per night level
 
 /** Night level 0 (day) .. 4 (deep night) for an hour of the clock. */
@@ -63,6 +64,7 @@ export function createValley(canvas) {
   const off = document.createElement('canvas');
   const og = off.getContext('2d');
   const overlays = new Map();
+  const creatures = createCreatures();
   let key = '', lava = [];
 
   function overlay(theme, lv, w, h) {
@@ -128,11 +130,15 @@ export function createValley(canvas) {
       const k = `${theme.id}|${view}|${state.seed}|${t.year}|${t.day}|${phase}`;
       if (k !== key) { buildTerrain(state, theme, view, phase); key = k; }
       g.drawImage(off, 0, 0);
+      const eyes = creatures.draw(g, state, theme);
       const lv = view === 'plants' ? 0 : nightLevel(hour);
       if (lv) g.drawImage(overlay(theme, lv, W, H), 0, 0);
       drawLava(theme, lv, frame);
+      if (lv >= 3) creatures.drawEyes(g, eyes, theme);
       return lv;
     },
+    /** Animals standing on a cell. */
+    animalsAt: (state, x, y) => creatures.at(state, x, y),
     /** Force a rebuild on the next draw (after a load or a skip). */
     invalidate() { key = ''; },
   };

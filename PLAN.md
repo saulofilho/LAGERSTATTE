@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 1 done (world and plants).** Next: Phase 2, one herbivore. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **Phase 2 done (one herbivore).** Next: Phase 3, herds and A*. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -138,10 +138,14 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Tests: same seed → same world (byte-equal JSON); save → load → continue equals uninterrupted run; biomass stays within bounds for 200 years of `skip`.
 - Built with: a year of 120 days (60 wet, 60 dry); `skip(n)` runs the next n dawns and leaves the clock at dawn, so no dawn runs twice or is missed; per-cell plant caps are cached outside the state (a `WeakMap`), so 200 years of plants take well under a second.
 
-### Phase 2 — One herbivore
+### Phase 2 — One herbivore ✅
 - `species` (Reedback only), `genes` stub (fixed traits), `animals`: hunger, aging, nests, hatching, death by starvation and age.
 - Animals walk to food and water cell by cell (no flocking yet).
 - **Exit test**: Reedback population stabilises (no extinction, no runaway) for 300 years across 20 seeds; the band is recorded in the test.
+
+- Built with: Reedbacks stand on cells and step one cell per active hour (06–19); they look for food within 5 cells (then 10, 20), never further than 18 steps from the river, and only on their own patch of land (the river can't be crossed until Phase 3). A share of each cell's plants (`plants.reserve`, 15 %) can't be grazed, or overgrazing drives plants to zero and the herd starves in the wet season. Laying is limited to days 8–30, at the end of the dry season, so a hard year means fewer clutches. Crowding makes a cell's food count less for each animal on it.
+- Recorded band (exit test, seeds 1–20, years 50–299): 9 to 196 Reedbacks; the test allows 5 to 300.
+- Known limit: herds oscillate (up to 5× between lean and fat years) and live on one bank. Phase 3 (flocking, A*, crossings) and Phase 4 (predators) should damp this.
 
 ### Phase 3 — Herds and A*
 - `herd`: boids for hourly movement, A* for long moves, herd split and merge.

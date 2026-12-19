@@ -2,21 +2,9 @@
 // this regrows it at dawn.
 
 import { RULES } from './rules.js';
-import { K, capOf } from './world.js';
+import { K } from './world.js';
+import { caps as capsOf, invalidate } from './derived.js';
 import { next, r3 } from './rng.js';
-
-// Per-cell caps change only when a cell's kind or fertility changes, so they
-// are cached outside the state (the state stays plain JSON).
-const capCache = new WeakMap();
-function capsOf(world, rules) {
-  let c = capCache.get(world);
-  if (!c || c.rules !== rules) {
-    c = { rules, caps: world.kind.map((k, i) => capOf(k, world.fert[i], rules)) };
-    capCache.set(world, c);
-  }
-  return c.caps;
-}
-export const dropCaps = (world) => capCache.delete(world);
 
 export const seasonOf = (day, rules = RULES) => (day < rules.time.wetDays ? 'wet' : 'dry');
 
@@ -45,7 +33,7 @@ export function yearStep(state, rules = RULES) {
     if (next(state.rng) < P.ashRecover) {
       world.kind[i] = K.GROUND;
       world.fert[i] = P.ashFertility;
-      dropCaps(world);
+      invalidate(world);
     }
   }
 }

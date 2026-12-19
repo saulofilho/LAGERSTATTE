@@ -7,7 +7,10 @@ import { tick, skip } from '../sim/sim.js';
 import { K, KINDS, capOf } from '../sim/world.js';
 import { totals } from '../sim/plants.js';
 
-const hours = (s, n) => { for (let i = 0; i < n; i++) tick(s); return s; };
+const hours = (s, n, r) => { for (let i = 0; i < n; i++) tick(s, r); return s; };
+
+// A valley with no animals, to look at plants alone.
+const BARE = (() => { const r = structuredClone(RULES); r.species.reedback.founders = 0; return r; })();
 
 test('same seed gives a byte-identical valley, and keeps doing so', () => {
   assert.equal(serialize(createState(212)), serialize(createState(212)));
@@ -59,22 +62,22 @@ test('save, load, continue equals an uninterrupted run', () => {
 
 test('skip never runs a dawn twice or misses one', () => {
   const RT = RULES.time;
-  const a = createState(3); hours(a, 24 * 5);           // ends at dawn of day 5
-  const b = createState(3); skip(b, 5);
+  const a = hours(createState(3, BARE), 24 * 5, BARE);   // ends at dawn of day 5
+  const b = createState(3, BARE); skip(b, 5, BARE);
   assert.deepEqual(b.time, a.time);
   assert.equal(serialize(b.world), serialize(a.world));
   // from before dawn: today's dawn counts as the first
-  const c = createState(3); hours(c, 24 - RT.dawn + 2);  // 02:00 of day 1
-  const d = parse(serialize(c)); skip(d, 1);
-  hours(c, RT.dawn - 2);                                  // to dawn of day 1
+  const c = hours(createState(3, BARE), 24 - RT.dawn + 2, BARE);  // 02:00 of day 1
+  const d = parse(serialize(c), BARE); skip(d, 1, BARE);
+  hours(c, RT.dawn - 2, BARE);                                     // to dawn of day 1
   assert.deepEqual(d.time, c.time);
   assert.equal(serialize(d.world), serialize(c.world));
 });
 
 test('200 years: biomass stays within each cell cap and the seasons breathe', () => {
   for (const seed of [1, 212, 9001]) {
-    const s = createState(seed);
-    skip(s, RULES.time.daysPerYear * 200);
+    const s = createState(seed, BARE);
+    skip(s, RULES.time.daysPerYear * 200, BARE);
     const w = s.world;
     for (let i = 0; i < w.biomass.length; i++) {
       const b = w.biomass[i];
@@ -87,7 +90,7 @@ test('200 years: biomass stays within each cell cap and the seasons breathe', ()
     }
     const { biomass, cap } = totals(w);
     assert.ok(biomass > 0 && biomass <= cap);
-    assert.deepEqual(validate(s), []);
+    assert.deepEqual(validate(s, BARE), []);
   }
 });
 
@@ -104,6 +107,7 @@ test('bad saves are refused, not half-loaded', () => {
   const bad = (mut) => { const o = JSON.parse(serialize(good)); mut(o); return JSON.stringify(o); };
   assert.throws(() => parse('{nope'), SaveError);
   assert.throws(() => parse(bad((o) => { o.v = 99; })), /version/);
+  assert.throws(() => parse(bad((o) => { o.nextId = 0; })), /nextId/);
   assert.throws(() => parse(bad((o) => { o.world.biomass.pop(); })), /biomass/);
   assert.throws(() => parse(bad((o) => { o.world.kind[10] = 42; })), /kind/);
   assert.throws(() => parse(bad((o) => { o.world.biomass[0] = 99; })), /biomass/);

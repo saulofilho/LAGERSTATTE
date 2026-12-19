@@ -4,15 +4,20 @@
 import { RULES } from './rules.js';
 import { seedRng } from './rng.js';
 import { createWorld, capOf, KINDS } from './world.js';
+import { spawnFounders } from './animals.js';
+import { walkable } from './derived.js';
+import { isSpecies } from './species.js';
+import { validGenes } from './genes.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export function createState(seed, rules = RULES) {
   seed = seed >>> 0;
-  return {
+  const state = {
     v: SAVE_VERSION,
     seed,
     rng: seedRng(seed ^ 0xa5a5a5a5),
+    nextId: 1,
     time: { hour: rules.time.dawn, day: 0, year: 0 },
     world: createWorld(seed, rules),
     animals: [],
@@ -24,6 +29,18 @@ export function createState(seed, rules = RULES) {
     stats: { perYear: [], cur: null },
     notebook: { tagged: [], dig: null },
   };
+  spawnFounders(state, rules);
+  return state;
+}
+
+/** Bring an older save up to the current version. */
+export function migrate(o, rules = RULES) {
+  if (o && o.v === 1) {
+    o.v = 2;
+    o.nextId = 1;
+    if (Array.isArray(o.animals) && o.animals.length === 0 && o.world && Array.isArray(o.world.kind)) spawnFounders(o, rules);
+  }
+  return o;
 }
 
 export const serialize = (state) => JSON.stringify(state);
@@ -76,6 +93,35 @@ export function validate(s, rules = RULES) {
 
   for (const key of ['animals', 'herds', 'carcasses', 'nests', 'strata', 'chronicle'])
     if (!Array.isArray(s[key])) e.push(`${key} is not an array`);
+  if (!isInt(s.nextId, 1, Number.MAX_SAFE_INTEGER)) e.push('nextId invalid');
+
+  if (!e.length) {
+    const ids = new Set(), D = rules.time.daysPerYear;
+    const inMap = (x, y) => isInt(x, 0, s.world.w - 1) && isInt(y, 0, s.world.h - 1);
+    for (const [n, a] of s.animals.entries()) {
+      const at = `animals[${n}]`;
+      if (!isObj(a)) { e.push(`${at} not an object`); continue; }
+      if (!isInt(a.id, 1, s.nextId - 1) || ids.has(a.id)) e.push(`${at}.id invalid or repeated`);
+      ids.add(a.id);
+      if (!isSpecies(a.sp)) e.push(`${at}.sp unknown`);
+      if (a.sex !== 'f' && a.sex !== 'm') e.push(`${at}.sex invalid`);
+      if (!isInt(a.born, -1000 * D, s.time.year * D + s.time.day)) e.push(`${at}.born invalid`);
+      if (a.mother !== null && !isInt(a.mother, 1, s.nextId - 1)) e.push(`${at}.mother invalid`);
+      if (!inMap(a.x, a.y) || !walkable(s.world, a.y * s.world.w + a.x)) e.push(`${at} stands off the land`);
+      if (typeof a.energy !== 'number' || !(a.energy >= 0 && a.energy <= 1)) e.push(`${at}.energy invalid`);
+      if (typeof a.thirst !== 'number' || !(a.thirst >= 0 && a.thirst <= 1)) e.push(`${at}.thirst invalid`);
+      if (!validGenes(a.genes)) e.push(`${at}.genes invalid`);
+      if (!Number.isInteger(a.clutchYear) || (a.fx !== 1 && a.fx !== -1)) e.push(`${at} fields invalid`);
+      if (e.length > 20) break;
+    }
+    for (const [n, x] of s.nests.entries()) {
+      const at = `nests[${n}]`;
+      if (!isObj(x) || !isInt(x.id, 1, s.nextId - 1) || ids.has(x.id)) { e.push(`${at}.id invalid`); continue; }
+      ids.add(x.id);
+      if (!isSpecies(x.sp) || !inMap(x.x, x.y) || !isInt(x.eggs, 0, 99) || !Number.isInteger(x.laid) || !isInt(x.mother, 1, s.nextId - 1))
+        e.push(`${at} fields invalid`);
+    }
+  }
   if (!isObj(s.stats) || !Array.isArray(s.stats.perYear)) e.push('stats.perYear missing');
   if (!isObj(s.notebook) || !Array.isArray(s.notebook.tagged)) e.push('notebook missing');
   return e;
@@ -85,6 +131,7 @@ export function validate(s, rules = RULES) {
 export function parse(text, rules = RULES) {
   let o;
   try { o = JSON.parse(text); } catch { throw new SaveError(['not valid JSON']); }
+  o = migrate(o, rules);
   const errs = validate(o, rules);
   if (errs.length) throw new SaveError(errs);
   return o;

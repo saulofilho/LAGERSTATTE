@@ -4,7 +4,10 @@
     {
       "name": "lagerstatte",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "9143"],
+      "runtimeArgs": [
+        "tools/serve.py",
+        "9143"
+      ],
       "port": 9143
     }
   ]

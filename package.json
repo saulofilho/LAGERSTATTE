@@ -5,6 +5,6 @@
   "description": "A Cretaceous valley you watch over generations.",
   "scripts": {
     "test": "node --test test/",
-    "serve": "python3 -m http.server 9143"
+    "serve": "python3 tools/serve.py 9143"
   }
 }

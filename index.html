@@ -31,7 +31,7 @@ input{font:inherit;width:110px;border:2px solid var(--line);background:var(--pag
 #status.warn{color:var(--mark)}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;align-items:start}
 h2{font:600 19px/1.2 var(--head);margin:0 0 8px}
-#plants{width:480px;max-width:100%;height:auto;border:2px solid var(--line)}
+#plants,#pop{width:480px;max-width:100%;height:auto;border:2px solid var(--line)}
 .keys{font-size:12px;color:var(--muted)}
 .keys b{color:var(--text);font-weight:600}
 p{margin:0 0 8px;max-width:62ch}
@@ -42,7 +42,7 @@ p{margin:0 0 8px;max-width:62ch}
 <div class="wrap">
   <header>
     <div>
-      <div class="kicker">Phase 1 of 7 · world and plants</div>
+      <div class="kicker">Phase 2 of 7 · one herbivore</div>
       <h1>LAGERSTÄTTE</h1>
     </div>
     <div class="group" role="group" aria-label="Theme">
@@ -87,13 +87,16 @@ p{margin:0 0 8px;max-width:62ch}
 
   <div class="lower">
     <div>
-      <h2>Plant cover by year</h2>
+      <h2>Reedbacks by year</h2>
+      <canvas id="pop" width="240" height="70" aria-label="Reedbacks per year"></canvas>
+      <h2 style="margin-top:18px">Plant cover by year</h2>
       <canvas id="plants" width="240" height="70" aria-label="Plant cover per year"></canvas>
-      <p class="keys" style="margin-top:8px">Each column is a year: the top is the wet-season peak, the bottom the dry-season low.</p>
+      <p class="keys" style="margin-top:8px">Each column is a year, from its lowest to its highest value. The marked column is this year.</p>
     </div>
     <div>
       <h2>Watching</h2>
-      <p>The valley has no animals yet: they arrive in Phase 2. For now the ferns grow back in the wet season and wilt in the dry, and the ash around the volcano slowly turns to fertile ground.</p>
+      <p>A herd of Reedbacks lives on one bank of the river. They graze by day, walk to the river when thirsty, and rest at night. Early in the wet season well-fed females lay eggs on the mud bank; a few weeks later the nests hatch. The dry season is lean: the weakest starve, and the valley finds its own number.</p>
+      <p>Predators, herds that flock and river crossings come in the next phases.</p>
       <p class="keys"><b>space</b> pause · <b>1–4</b> speed · <b>D</b> skip a day · <b>Y</b> skip a year · <b>V</b> land / plants · <b>T</b> theme</p>
       <p class="keys">The valley saves itself to this browser every day. Same seed, same valley.</p>
     </div>
