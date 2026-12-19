@@ -1,0 +1,182 @@
+# LAGERSTÄTTE — plan
+
+A browser simulation of a Cretaceous valley that you watch over generations. Herds graze, predators hunt, nests hatch, animals die and fossilize, and species traits drift through inheritance with mutation. You do not play the valley. You watch it, tag animals to follow their lives, and dig into the rock it leaves behind.
+
+*Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
+
+Status: **Phase 1 done (world and plants).** Next: Phase 2, one herbivore. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+
+---
+
+## Principles
+
+1. **The sim is pure.** Everything in `sim/` is plain data in, plain data out. No DOM, no `Date`, no `performance.now`, no `Math.random`. The same seed always grows the same valley.
+2. **The render only reads.** `render/` draws the state; it never writes it.
+3. **One narrow interaction.** The paleontologist's notebook: tag an animal to follow it, choose a dig spot in the strata. Neither changes the world, so a save replays exactly the same whether or not you looked.
+4. **Measure before polishing.** Population dynamics are checked by a headless runner before any visual work on predators.
+5. **Original world.** Invented species, names and look. No dinosaur film or game is referenced or imitated.
+6. Vanilla ES modules, no frameworks, no build step. English only.
+
+---
+
+## Architecture
+
+```
+lagerstatte/
+  index.html            page shell, loads main.js
+  main.js               wires clock → sim → render, notebook UI, save/load
+  sim/
+    rng.js              seeded PRNG (sfc32) + integer hash for per-cell noise
+    rules.js            RULES: every tunable in one object
+    state.js            createState(seed), validate(state), serialize/parse
+    world.js            terrain kinds and biomass per cell
+    plants.js           growth, grazing, regrowth, fire after ash
+    species.js          the six species: base stats, diet, habitat
+    genes.js            genome, inheritance, mutation
+    animals.js          whole lives: hatch, eat, age, breed, die
+    herd.js             boids for local moves, A* for long moves
+    hunt.js             target choice and chase outcome
+    carcass.js          scavenging, then fertilizing the cell
+    climate.js          seasons, floods, rare eruption
+    fossil.js           deaths near mud/water → this year's layer
+    chronicle.js        notable events as plain records
+    sim.js              tick(), day(), skip(n) — the only entry points
+  render/
+    palette.js          the two themes (Field Plate, Alpenglow Neon): map colours, heat, marks, UI colours and fonts
+    font.js             3 × 5 pixel font
+    valley.js           tilemap, sprites, night dither, eyes, lava
+    strata.js           the layer cut, fossils, dig box
+    charts.js           trait drift
+    notebook.js         field card, biography, chronicle panel
+  tools/
+    headless.mjs        node runner: N seeds × M years → survival report
+  test/
+    *.test.mjs          node:test, deterministic checks
+```
+
+### State
+
+One plain object, JSON-safe all the way down (no classes, no Maps, no functions):
+
+```js
+{
+  v: 1,                    // save format version
+  seed: 212,
+  rng: [a, b, c, d],       // PRNG state, so a save continues the same future
+  time: { hour, day, year },
+  world: { w: 64, h: 40, kind: [...], biomass: [...], fert: [...] },
+  animals: [ { id, sp, sex, born, mother, x, y, hunger, hp, genes, herd, state } ],
+  herds:   [ { id, sp, goal, path } ],
+  carcasses: [ { x, y, kg, born } ],
+  nests:   [ { x, y, sp, eggs, laid, mother } ],
+  strata:  [ { year, type, th, fossils: [ { sp, id, part, x } ] } ],
+  chronicle: [ { year, day, kind, ids, text } ],
+  stats:   { perYear: [...] },   // populations and trait means, for charts
+  notebook: { tagged: [ids], dig: { x, year } }
+}
+```
+
+Save is `JSON.stringify(state)` to `localStorage`. Load parses, runs `validate()` (shape, ranges, version, array lengths match `w × h`) and refuses a bad save with a message instead of half-loading it. The notebook lives inside the state but the sim never reads it.
+
+### Two time layers
+
+- **Tick = 1 hour.** Movement, grazing, fleeing, hunting, drinking. Only things that move.
+- **Day = at dawn.** Hunger, age, hatching, births, deaths, plant regrowth, carcass decay, wet/dry season step, chronicle entries. Once per year (first dawn of the year): close the strata layer, run the climate roll.
+- **`skip(days)`** fast-forward: runs the day step without walking. Grazing and predation use expected values per herd instead of per-step contact, then `settle()` places every animal in its herd's area so the valley view is valid when you come back. `skip` is how the headless runner covers 500 years in seconds.
+
+Both layers draw from the same seeded RNG in a fixed order, so `tick × 24 + day` from one seed is reproducible. `skip` is reproducible too, but is *not* required to match the hourly path exactly; it is a different, coarser model of the same rules. Tests check both separately.
+
+### RULES
+
+Every number lives in `sim/rules.js`: growth rates, hunger per hour, bite size, clutch size, egg survival, lifespan, mutation σ, chase radius, flee radius, flood chance, eruption chance, fossilization chance by cell kind, layer thickness by year type. No magic numbers in other modules. The headless runner can take a RULES override, so tuning is a data change.
+
+### Modules
+
+- **world**: 64 × 40 cells. Kinds: ground, ferns, conifers, mud, rock, ash, river, volcano slope, lava. Each cell has biomass (food) and fertility. Terrain from value noise on the seed; river path and volcano placed by rule.
+- **plants**: logistic regrowth toward a cap set by kind × season × fertility; grazing removes biomass; ash cells start bare and recover over years; floods add fertility to mud.
+- **species**: six invented species.
+  | name | role | notes |
+  |---|---|---|
+  | Reedback | herd grazer | nests on mud banks, the main prey |
+  | Hillmover | solitary giant | slow, too large to hunt when adult; calves are prey |
+  | Sickleclaw | pack hunter | packs of 3–6, fast, short chases |
+  | Ironjaw | big predator | solitary, slow, ambushes at the ford |
+  | Ashwing | flying scavenger | follows carcasses, never hunts |
+  | Mudgar | river fish | schools in the river; food for Ashwings and Ironjaws in floods |
+- **genes**: four traits per animal: size, speed, colour, aggression. Each is a real number; a child gets the midpoint of its parents plus Gaussian noise (σ from RULES), clamped. Traits have costs: size raises hunger, speed raises hunger and lowers lifespan a little, aggression raises hunting success and injury risk. Colour is neutral at first (drift only); later it can matter for night ambush.
+- **animals**: whole lives. Hatch → juvenile → adult → old → death (starvation, predation, age, flood, ash). Breeding once a year in the wet season if well fed; eggs go into a nest, hatch after N days if not eaten.
+- **herd**: boids (separation, alignment, cohesion, flee) for hourly local movement; A* on the cell grid for long moves (to water, to a fresh fern patch, away from ash). Cost per cell kind from RULES; river cells are passable but slow and risky.
+- **hunt**: a predator picks the weakest reachable animal: young, old, hungry, hurt, or farthest from its herd. Success chance comes from the speed difference (predator speed × aggression vs. prey speed), plus a pack bonus. A failed chase costs the predator energy.
+- **carcass**: a kill or death leaves kg of meat; scavengers eat it down; when it is gone, the cell gains fertility.
+- **climate**: wet and dry seasons; floods in wet years (river cells spread to mud, drown nests, bury carcasses); a rare eruption (ash covers cells near the volcano, kills plants, sometimes animals, makes a thick ash layer).
+- **fossil**: when an animal dies on or next to mud or river, or under ash, it has a chance to fossilize into the current year's layer (chance from RULES by cause and cell). Scavenged carcasses fossilize as fragments. Nests and trackways can fossilize too.
+- **chronicle**: records of notable events (first and last of a lineage, oldest alive, mass deaths, eruptions, trait milestones). Records hold ids and numbers; the render turns them into sentences.
+
+### Render
+
+- **valley view**: the 2-colour tilemap, animal sprites, carcasses, night in five Bayer dither steps, lava and predator eyes drawn on top of the dark.
+- **strata view**: the signature screen. A vertical cut, one layer per year, thickness by year type, older layers compacted. Fossils drawn where they were buried. Hover a layer to read it; click to place the dig box, which lists what is in it.
+- charts, notebook card, chronicle panel: all read-only views of state.
+
+### Themes
+
+Two themes, switchable at any time from the page: **Field Plate** (default) and **Alpenglow Neon**. A theme is a palette plus page colours and a heading font; every renderer takes the palette as an argument and has no colour literals of its own. Theme choice is a UI preference stored under its own `localStorage` key, never in the sim state, so it can't affect a save or a replay. Rule for both: the map is always two colours; heat (lava, eyes) and marks (tag, predators) are the only extra colours. Alpenglow adds the rim-light outline on animals and orange bones in the strata. Each theme must pass the same render tests (sprites readable at night, eyes visible, fossils distinct from layers).
+
+### Interaction
+
+The notebook only: **tag** an animal (click it in the valley) to get its card and biography; **dig** (click in the strata) to see what that spot holds. Plus clock controls (pause, speed, skip a year) and the theme switch. None of these change the world.
+
+---
+
+## Phases
+
+Each phase ends with tests passing, the README updated (English), and a commit on `main`. The user pushes.
+
+### Phase 1 — World and plants ✅
+- `rng`, `rules`, `state` (create, validate, save, load), `world`, `plants`, `sim.tick/day/skip` with only time and plants.
+- Valley renderer for terrain in both themes, with the theme switch; day/night dither; clock and skip controls.
+- Tests: same seed → same world (byte-equal JSON); save → load → continue equals uninterrupted run; biomass stays within bounds for 200 years of `skip`.
+- Built with: a year of 120 days (60 wet, 60 dry); `skip(n)` runs the next n dawns and leaves the clock at dawn, so no dawn runs twice or is missed; per-cell plant caps are cached outside the state (a `WeakMap`), so 200 years of plants take well under a second.
+
+### Phase 2 — One herbivore
+- `species` (Reedback only), `genes` stub (fixed traits), `animals`: hunger, aging, nests, hatching, death by starvation and age.
+- Animals walk to food and water cell by cell (no flocking yet).
+- **Exit test**: Reedback population stabilises (no extinction, no runaway) for 300 years across 20 seeds; the band is recorded in the test.
+
+### Phase 3 — Herds and A*
+- `herd`: boids for hourly movement, A* for long moves, herd split and merge.
+- Hillmover (solitary) as a second grazer.
+- Tests: A* finds the shortest path on fixed maps; herds don't cross lava; `skip` + `settle()` leaves everyone in a valid cell.
+
+### Phase 4 — Predator and carcass
+- `hunt`, `carcass`; Sickleclaw pack first, then Ironjaw and Ashwing.
+- **`tools/headless.mjs` before any visual polish**: runs 500 years × 20 seeds with `skip`, prints per seed: survival of each species, min/max population, number of predator–prey cycles, years to extinction if any. Writes a CSV and a small summary.
+- **Exit test**: predator–prey oscillation without collapse: every species alive at year 500 in at least 18 of 20 seeds; at least two clear cycles in the predator–prey series.
+- Only after that: hunting visuals, carcass sprites, scavenger circles.
+
+### Phase 5 — Genes and trait charts
+- Real `genes`: inheritance, mutation, trait costs; lineages (mother ids).
+- Per-year trait means and spreads in `stats`; the trait-drift chart.
+- Tests: with selection off, trait means random-walk (no drift direction); with predators on, prey speed rises in most seeds (reported by the headless runner).
+
+### Phase 6 — Climate, eruption, fossils, strata view
+- `climate` (seasons, floods, eruption), `fossil`, strata layers in state.
+- The strata view: layers, compaction, fossils, hover, dig box.
+- Mudgar in the river.
+- Tests: a forced eruption in a test seed makes an ash layer and a fossil cluster; fossil counts per 100 years land in a band.
+
+### Phase 7 — Chronicle, notebook, sound, save
+- `chronicle` records and their sentences; the chronicle panel.
+- Notebook: tag, follow, biography, dig readout.
+- Sound: small Web Audio sketch (wind, river, distant calls at dusk, eruption rumble), off by default; render-side only.
+- Save/load UI with validation messages; export/import of the save JSON.
+- Pages site in `docs/` if wanted.
+
+---
+
+## Open questions for the user
+
+1. ~~Visual direction~~ — decided: Field Plate and Alpenglow Neon, switchable by the player.
+2. **Map size**: 64 × 40 cells at 8 px is the moodboard's choice. Larger valleys cost performance in the hourly tick.
+3. **Speed**: default 1 hour = 1 second, with 1 day, 1 season and 1 year skips?
+4. **Port**: 9143 (`.claude/launch.json`).

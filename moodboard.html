@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAGERSTÄTTE — moodboard</title>
+<style>
+:root{
+  --page:#efe7d2;--text:#262b20;--panel:#e4d9bd;--muted:#7d775f;--line:#2b3125;--hot:#ff5e1a;--mark:#b8321f;
+  --head:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:13px/1.55 var(--mono);transition:background .25s,color .25s}
+.wrap{max-width:1072px;margin:0 auto;padding:36px 24px 96px}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.kicker{text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:var(--muted)}
+h1{font:700 72px/0.95 var(--head);letter-spacing:.01em;margin:6px 0 10px}
+h2{font:600 24px/1.15 var(--head);margin:0}
+h3{font:600 17px/1.2 var(--head);margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.lede{font-size:14px;max-width:70ch}
+section{margin-top:52px;border-top:2px solid var(--line);padding-top:12px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px}
+.sh .kicker{white-space:nowrap}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.dir{border:2px solid var(--line);background:var(--panel);padding:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.dir[aria-pressed="true"]{outline:3px solid var(--mark);outline-offset:3px}
+.dir canvas{width:100%;height:auto;margin-bottom:8px}
+.dir b{font:600 18px/1.2 var(--head);display:block;margin-bottom:4px}
+.dir small{display:block;color:var(--muted);font-size:11.5px;line-height:1.45}
+.hud{display:flex;justify-content:space-between;border:2px solid var(--line);border-top:0;padding:6px 10px;background:var(--panel);font-size:12px;letter-spacing:.04em}
+.hud input{accent-color:var(--mark);width:220px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend canvas{width:24px;height:24px;border:1px solid var(--line)}
+#valley{width:1024px;max-width:100%;height:auto;border:2px solid var(--line);cursor:pointer}
+.steps{display:flex;gap:10px}
+.steps figure{margin:0}
+.steps canvas{width:192px;height:120px;border:2px solid var(--line)}
+.steps figcaption{font-size:11px;margin-top:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.two{display:grid;grid-template-columns:484px 1fr;gap:28px;align-items:start}
+#strata{width:480px;border:2px solid var(--line);cursor:crosshair}
+.cap{border:2px solid var(--line);border-top:0;padding:6px 10px;width:484px;background:var(--panel);font-size:12px;min-height:32px}
+.panel{border:2px solid var(--line);background:var(--panel);padding:14px 16px}
+.dig li{margin:0 0 6px}
+.dig ul,.chron ul{list-style:none;padding:0;margin:0}
+.chron li{padding:7px 0;border-bottom:1px dashed var(--line)}
+.chron li:last-child{border-bottom:0}
+.yr{display:inline-block;min-width:76px;color:var(--mark);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.card{border:2px solid var(--line);background:var(--panel);padding:0}
+.card .top{display:flex;gap:14px;padding:14px 16px;border-bottom:2px solid var(--line)}
+.card canvas{width:144px;height:96px;border:1px solid var(--line);flex:none}
+.card .id{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.card .nm{font:700 26px/1.05 var(--head);margin:2px 0 6px}
+.card .body{padding:12px 16px}
+.trait{display:grid;grid-template-columns:92px 1fr 54px;align-items:center;gap:8px;margin:3px 0}
+.bar{display:flex;gap:2px}
+.bar i{display:block;width:16px;height:10px;border:1px solid var(--line)}
+.bar i.on{background:var(--line)}
+.bar i.mut{background:var(--mark);border-color:var(--mark)}
+.bio{margin:10px 0 0;padding:0;list-style:none}
+.bio li{padding:2px 0}
+.card .foot{display:flex;justify-content:space-between;border-top:2px solid var(--line);padding:8px 16px;font-size:12px}
+.btn{font:inherit;border:2px solid var(--line);background:var(--page);color:var(--text);padding:2px 10px;letter-spacing:.1em}
+#chart{width:960px;height:300px;border:2px solid var(--line)}
+.ckey{display:flex;gap:22px;margin-top:8px;font-size:12px}
+.ckey i{display:inline-block;width:22px;height:0;border-top:3px solid var(--line);vertical-align:middle;margin-right:6px}
+.ckey i.d{border-top:2px dashed var(--line)}
+.ckey i.m{border-color:var(--mark)}
+.ckey i.b{height:10px;border:1px solid var(--line);background:repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 4px)}
+.sw{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.sw div{border:2px solid var(--line);font-size:11px}
+.sw div b{display:block;height:64px;border-bottom:2px solid var(--line)}
+.sw div span{display:block;padding:5px 6px}
+.type{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:22px}
+.spec-head{font:700 54px/1 var(--head)}
+.spec-mono{font:13px/1.6 var(--mono)}
+#pfont{width:480px;height:84px;border:2px solid var(--line);margin-top:8px}
+.notes li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Moodboard v0 · 2026-12-19 · seed 212</div>
+  <h1>LAGERSTÄTTE</h1>
+  <p class="lede">A Cretaceous valley you watch over generations. Herds graze, packs hunt, nests hatch, the dead sink into the mud and become that year's layer of rock. Nothing here is interactive except the paleontologist's notebook: you watch, tag, and dig.</p>
+  <p class="lede">Three visual directions below. Click one and the whole board redraws in it. <b>Chosen: Field Plate and Alpenglow Neon, both shipped as themes the player can switch.</b></p>
+  <div class="dirs" id="dirs"></div>
+</header>
+
+<section>
+  <div class="sh"><h2>Valley view</h2><span class="kicker">01 · 2-colour tilemap · 64 × 40 cells · 1 tick = 1 hour</span></div>
+  <canvas id="valley" width="512" height="320" title="click to pause"></canvas>
+  <div class="hud"><span id="hud">YEAR 212</span><span>hour <input type="range" id="hour" min="0" max="23" step="1"></span></div>
+  <div class="legend" id="legend"></div>
+  <p style="margin-top:14px">Three Reedback herds flock (separation, alignment, cohesion) toward fern patches. The Sickleclaw pack picks the animal farthest from its herd, chases it, then rests. Ashwings circle any carcass. One Hillmover walks alone. At night the map steps into dither, the lava stays hot, and eyes are the only other light.</p>
+</section>
+
+<section>
+  <div class="sh"><h2>Day and night, in steps</h2><span class="kicker">02 · 4 × 4 Bayer · 5 levels, no gradients</span></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section>
+  <div class="sh"><h2>Strata view</h2><span class="kicker">03 · the signature screen · one layer per year</span></div>
+  <div class="two">
+    <div>
+      <canvas id="strata" width="240" height="360"></canvas>
+      <div class="cap" id="scap">Hover a layer to read it. Click to move the dig.</div>
+    </div>
+    <div>
+      <div class="panel dig">
+        <h3 id="digtitle">Dig 03</h3>
+        <p style="color:var(--muted)">A vertical cut through the ford bank. Wet years are dense, dry years sparse, floods are fine laminae, ash is pale and thick. Old layers are compacted to a single pixel. Bones are found, never made: they are deaths that happened near mud or water in that year.</p>
+        <ul id="digfinds"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2>Chronicle and notebook</h2><span class="kicker">04 · the only interaction: tag and follow</span></div>
+  <div class="grid2">
+    <div class="panel chron">
+      <h3>Chronicle</h3>
+      <ul>
+        <li><span class="yr">Year 212</span>Wet season. The east herd crosses at the ford at dawn; two calves are taken by the current.</li>
+        <li><span class="yr">Year 212</span>#0417 Hollowcrest turns 31, the oldest Reedback alive.</li>
+        <li><span class="yr">Year 211</span>The Sickleclaw pack splits. The two youngest take the conifer slope.</li>
+        <li><span class="yr">Year 209</span>Ironjaw "Old Notch" dies in the mud below the ford. Her skull settles into the 209 layer.</li>
+        <li><span class="yr">Year 207</span>Ash falls for nine days. The north fern bank burns back to roots; 14 Reedbacks starve by the dry season.</li>
+        <li><span class="yr">Year 203</span>Mean Reedback stride is 4% longer than ten generations ago.</li>
+        <li><span class="yr">Year 198</span>A Mudgar run fills the oxbow. Ashwings stay for a month.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="top">
+        <canvas id="sprite" width="24" height="16"></canvas>
+        <div>
+          <div class="id">Specimen #0417 · tagged</div>
+          <div class="nm">Hollowcrest</div>
+          <div>Reedback · herd grazer · female<br>Generation 38 · east herd<br>Mother #0352 Splitfoot</div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="trait"><span>size</span><span class="bar" data-v="6" data-m="0"></span><span>1.08×</span></div>
+        <div class="trait"><span>speed</span><span class="bar" data-v="7" data-m="7"></span><span>1.21×</span></div>
+        <div class="trait"><span>colour</span><span class="bar" data-v="5" data-m="0"></span><span>mottled</span></div>
+        <div class="trait"><span>aggression</span><span class="bar" data-v="2" data-m="0"></span><span>2 / 10</span></div>
+        <ul class="bio">
+          <li><span class="yr">Y181</span>hatched on the mud bank, 1 of 7 eggs</li>
+          <li><span class="yr">Y186</span>first river crossing with the east herd</li>
+          <li><span class="yr">Y199</span>lost her tail tip to a Sickleclaw at the ford</li>
+          <li><span class="yr">Y204</span>laid 6 eggs; 3 hatched</li>
+          <li><span class="yr">Y212</span>oldest Reedback alive</li>
+        </ul>
+      </div>
+      <div class="foot"><span>alive · 31 y · seen hour 14 near the ford</span><span><button class="btn">FOLLOW</button></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2>Trait drift</h2><span class="kicker">05 · 40 generations · relative to founders = 1.00</span></div>
+  <canvas id="chart" width="480" height="150"></canvas>
+  <div class="ckey">
+    <span><i></i>Reedback size, mean</span>
+    <span><i class="b"></i>Reedback size, min–max</span>
+    <span><i class="d"></i>Reedback speed</span>
+    <span><i class="m"></i>Sickleclaw speed</span>
+  </div>
+  <p style="margin-top:12px">The arms race: prey speed follows predator speed one or two generations behind. The ash year is a bottleneck: size drops and the spread collapses, then slowly widens again through mutation.</p>
+</section>
+
+<section>
+  <div class="sh"><h2>Palette and type</h2><span class="kicker">06 · current direction</span></div>
+  <div class="sw" id="swatches"></div>
+  <div class="type">
+    <div>
+      <div class="spec-head">Lagerstätte</div>
+      <p class="spec-mono" style="margin-top:10px">Headings: <span id="headname"></span><br>Body and data: system monospace (SF Mono, Menlo).<br>Map and strata labels: a 3 × 5 pixel font drawn in code.</p>
+    </div>
+    <div>
+      <div class="kicker">3 × 5 pixel font</div>
+      <canvas id="pfont" width="160" height="28"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="notes">
+  <div class="sh"><h2>Notes</h2><span class="kicker">07</span></div>
+  <ul>
+    <li>Six invented species, no franchise names: Reedback (herd grazer), Hillmover (solitary giant), Sickleclaw (pack hunter), Ironjaw (big predator), Ashwing (flying scavenger), Mudgar (river fish).</li>
+    <li>The map is always two colours. Heat (lava, eyes) and the tracked mark are the only extra colours, so they always mean something.</li>
+    <li>Considered and set aside: Cartucho 95 (a 16-bit sports cartridge frame fights a quiet watching sim) and Corpo CRT (a megacorp ident is the wrong voice for a valley).</li>
+    <li>Everything here is drawn by code from seed 212. No images.</li>
+  </ul>
+</section>
+
+</div>
+<script>
+'use strict';
+// ---------- seeded helpers ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash2(x,y,s){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s|0,2246822519);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash2(xi,yi,s),b=hash2(xi+1,yi,s),c=hash2(xi,yi+1,s),d=hash2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s){return vnoise(x,y,s)*.6+vnoise(x*2,y*2,s+1)*.28+vnoise(x*4,y*4,s+2)*.12}
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+
+// ---------- directions ----------
+const PALS={
+  plate:{name:'Field Plate',from:'chosen · theme 1 (default) · survey notebook plate',
+    desc:'Bone paper and graphite-green ink, like a plate from an old survey notebook. Lava and night eyes are the only heat. Calm, scientific, ages well.',
+    bg:'#e6dcc2',ink:'#2b3125',hot:'#ff5e1a',eye:'#ffd23a',mark:'#b8321f',night:'#161a12',rim:'#e6dcc2',bone:'#fbf5e2',
+    page:'#efe7d2',text:'#262b20',panel:'#e4d9bd',muted:'#7d775f',line:'#2b3125',
+    head:"'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",headName:'Iowan Old Style / Palatino (serif)'},
+  alpen:{name:'Alpenglow Neon',from:'chosen · theme 2 · your Alpenglow Neon style',
+    desc:'Saturated blue valley, orange and pink rim light on every animal, as if the volcano lit the valley from below. Loud and atmospheric, best at night.',
+    bg:'#101c86',ink:'#4a78ff',hot:'#ff7a2a',eye:'#ff4fa8',mark:'#ff4fa8',night:'#040830',rim:'#ff9a4a',bone:'#ffb37a',
+    page:'#0a1158',text:'#e3e9ff',panel:'#0f1a78',muted:'#93a2ee',line:'#4a78ff',
+    head:"'Avenir Next Condensed','Helvetica Neue','Arial Narrow',sans-serif",headName:'Avenir Next Condensed (sans)'},
+  riso:{name:'Riso Strata',from:'set aside · two-drum risograph',
+    desc:'Teal and fluorescent pink on cream, as if every screen came off two drums of a risograph. Fossils print in pink overprint. Graphic and playful.',
+    bg:'#f3eee2',ink:'#1d6d77',hot:'#ff4a24',eye:'#ffcf00',mark:'#ff3f8e',night:'#0d2a2f',rim:'#f3eee2',bone:'#ff3f8e',
+    page:'#f6f1e6',text:'#173f45',panel:'#ece4d2',muted:'#6f8a8a',line:'#1d6d77',
+    head:"Futura,'Century Gothic','Trebuchet MS',sans-serif",headName:'Futura / Century Gothic (geometric sans)'}
+};
+let DIR='plate';
+
+// ---------- pixel font 3x5 ----------
+const GL={'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[7,1,7,4,7],'3':[7,1,3,1,7],'4':[5,5,7,1,1],'5':[7,4,7,1,7],'6':[7,4,7,5,7],'7':[7,1,1,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,7],
+A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],H:[5,5,7,5,5],I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],
+N:[6,5,5,5,5],O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,6,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
+' ':[0,0,0,0,0],'.':[0,0,0,0,2],':':[0,2,0,2,0],'-':[0,0,7,0,0],'·':[0,0,2,0,0],'#':[5,7,5,7,5],'/':[1,1,2,4,4],'%':[5,1,2,4,5],'+':[0,2,7,2,0],',':[0,0,0,2,4],"'":[2,2,0,0,0],'×':[0,5,2,5,0]};
+function ptext(g,s,x,y,col){g.fillStyle=col;s=String(s).toUpperCase();for(const ch of s){const gl=GL[ch]||GL[' '];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(gl[r]>>(2-c)&1)g.fillRect(x+c,y+r,1,1);x+=4}return x}
+
+// ---------- world ----------
+const W=64,H=40,PW=W*8,PH=H*8;
+const K={GROUND:0,FERN:1,CONIFER:2,MUD:3,ROCK:4,ASH:5,WATER:6,SLOPE:7,LAVA:8};
+const KN=['ground','ferns','conifers','mud','rock','ash','river','volcano','lava'];
+const VX=53,VY=8;
+const grid=new Uint8Array(W*H);
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay;let t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+const riverX=y=>18+Math.sin(y*0.2)*5+(fbm(0.5,y*0.13,7)-.5)*8+y*0.35;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const dv=Math.hypot(x-VX,(y-VY)*1.25), dr=Math.abs(x-riverX(y));
+  const e=fbm(x*.1,y*.1,3), m=fbm(x*.13,y*.13,11), dl=segDist(x,y,VX-1,VY+2,VX-10,VY+12);
+  let k=K.GROUND;
+  if(dv<1.7||dl<0.7) k=K.LAVA;
+  else if(dv<5.8) k=K.SLOPE;
+  else if((dv<9.5&&hash2(x,y,5)<0.8)||dl<2.1) k=K.ASH;
+  else if(dr<1.9) k=K.WATER;
+  else if(dr<3.3) k=K.MUD;
+  else if(e>0.63) k=K.ROCK;
+  else if(m>0.62) k=K.CONIFER;
+  else if((m>0.42&&dr<11)||m>0.5) k=K.FERN;
+  grid[y*W+x]=k;
+}
+const cellAt=(px,py)=>{const x=px>>3,y=py>>3;return(x<0||y<0||x>=W||y>=H)?K.ROCK:grid[y*W+x]};
+
+const PT={
+  fern:["........","..#..#..",".#.#.#..","#..#..#.","..#.#...","...#....","...#....","........"],
+  conifer:["...#....","..###...","...#....",".#####..","..###...","#######.","...#....","..###..."],
+  rock:["..####..",".#....#.","#......#","#.....##","##...#.#",".##.##..","..###...","........"]
+};
+function tilePixel(k,tx,ty,px,py,phase){
+  const h=hash2(tx,ty,1), gx=tx*8+px, gy=ty*8+py;
+  switch(k){
+    case K.GROUND: return hash2(gx,gy,9)<0.03;
+    case K.FERN:{const ox=(h*3|0)-1,oy=hash2(tx,ty,2)*2|0;return PT.fern[(py-oy+8)%8][(px-ox+8)%8]==='#'}
+    case K.CONIFER:{const ox=h*3|0;return PT.conifer[py][(px-ox+8)%8]==='#'}
+    case K.MUD: return (py%4===2&&(px+tx*3+ty)%6<4)||hash2(gx,gy,4)<0.06;
+    case K.ROCK: return h<0.5?PT.rock[py][px]==='#':PT.rock[(py+4)%8][(px+4)%8]==='#';
+    case K.ASH: return BAYER[py&3][px&3]===0||hash2(gx,gy,6)<0.05;
+    case K.SLOPE: return (gx>VX*8?(gx-gy):(gx+gy))%3===0||BAYER[py&3][px&3]<3;
+    case K.WATER: return !(gy%4===1&&(gx+phase+ty*3)%11<3)&&!(gy%4===3&&(gx-phase+5)%13<2);
+    case K.LAVA: return true;
+  }
+  return false;
+}
+const cache={};
+function terrain(dk,phase){const key='t'+dk+phase;if(cache[key])return cache[key];
+  const p=PALS[dk],c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),id=g.createImageData(PW,PH),d=id.data;
+  const bg=hexRGB(p.bg),ink=hexRGB(p.ink);
+  for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){const k=grid[ty*W+tx];
+    for(let py=0;py<8;py++)for(let px=0;px<8;px++){const col=tilePixel(k,tx,ty,px,py,phase)?ink:bg,i=((ty*8+py)*PW+tx*8+px)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255}}
+  g.putImageData(id,0,0);return cache[key]=c}
+const COV=[0,3,6,8,10];
+function overlay(dk,lv){const key='o'+dk+lv;if(cache[key])return cache[key];
+  const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),id=g.createImageData(PW,PH),d=id.data,n=hexRGB(PALS[dk].night);
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)if(BAYER[y&3][x&3]<COV[lv]){const i=(y*PW+x)*4;d[i]=n[0];d[i+1]=n[1];d[i+2]=n[2];d[i+3]=255}
+  g.putImageData(id,0,0);return cache[key]=c}
+function levelAt(h){h=Math.floor(h)%24;if(h>=8&&h<=16)return 0;if(h===7||h===17)return 1;if(h===6||h===18)return 2;if(h===5||h===19)return 3;return 4}
+const lavaCells=[];for(let i=0;i<W*H;i++)if(grid[i]===K.LAVA)lavaCells.push([i%W,i/W|0]);
+
+// ---------- sprites ----------
+const SP={
+  grazer:{r:[".....##","....###","######.",".#####.",".#...#."],ex:6,ey:0},
+  calf:{r:["..#","###","#.#"],ex:2,ey:0},
+  raptor:{r:["#....##","##.####",".####..","..#.#.."],ex:6,ey:0},
+  giant:{r:[".......##","......##.","..#####..",".######..","#.##.##..","..#...#.."],ex:8,ey:0},
+  fly0:{r:["#...#",".#.#.","..#.."],ex:-1},fly1:{r:[".....",".###.","#...#"],ex:-1},
+  bones:{r:["#.#.#.","######"],ex:-1}
+};
+function spr(g,s,x,y,flip,col,out){const r=s.r,w=r[0].length,h=r.length,x0=Math.round(x-w/2),y0=Math.round(y-h);
+  if(out){g.fillStyle=out;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(r[j][flip?w-1-i:i]==='#')g.fillRect(x0+i-1,y0+j-1,3,3)}
+  g.fillStyle=col;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(r[j][flip?w-1-i:i]==='#')g.fillRect(x0+i,y0+j,1,1);
+  return [x0+(flip?w-1-s.ex:s.ex),y0+s.ey]}
+
+// ---------- agents (moodboard toy, not the real sim) ----------
+const rnd=mulberry32(212);
+function cellOf(kind,near){for(let i=0;i<800;i++){const x=rnd()*W|0,y=rnd()*H|0;if(grid[y*W+x]===kind&&(!near||Math.hypot(x*8-near.x,y*8-near.y)<near.r))return{x:x*8+4,y:y*8+4}}return{x:120,y:200}}
+const animals=[];
+const herds=[0,1,2].map(i=>{const g=cellOf(K.FERN);return{gx:g.x,gy:g.y,cx:g.x,cy:g.y}});
+herds.forEach(h=>{for(let j=0;j<9;j++)animals.push({kind:'grazer',herd:h,x:h.gx+(rnd()-.5)*30,y:h.gy+(rnd()-.5)*30,vx:0,vy:0,dead:0,calf:j<2?1:0})});
+const den=cellOf(K.CONIFER);
+for(let j=0;j<4;j++)animals.push({kind:'raptor',x:den.x+j*6,y:den.y+j*3,vx:0,vy:0,dead:0});
+const giantGoal=cellOf(K.FERN);animals.push({kind:'giant',x:giantGoal.x,y:giantGoal.y,vx:0,vy:0,dead:0,gx:giantGoal.x,gy:giantGoal.y});
+const flyers=[0,1].map(i=>({x:200+i*100,y:80,vx:0,vy:0,ang:i*3,cx:250,cy:120}));
+const carcasses=[];const pack={target:null,rest:300,dx:den.x,dy:den.y};
+const blocked=(x,y)=>{const k=cellAt(x|0,y|0);return k===K.LAVA||k===K.SLOPE||x<4||y<6||x>PW-4||y>PH-2};
+
+function stepSim(lv){
+  const night=lv>=3;
+  for(const h of herds){let sx=0,sy=0,n=0;for(const a of animals)if(a.herd===h&&!a.dead){sx+=a.x;sy+=a.y;n++}
+    if(n){h.cx=sx/n;h.cy=sy/n}if(Math.hypot(h.gx-h.cx,h.gy-h.cy)<24&&rnd()<0.003){const g=cellOf(K.FERN,{x:h.cx,y:h.cy,r:160});h.gx=g.x;h.gy=g.y}}
+  const raps=animals.filter(a=>a.kind==='raptor');
+  if(pack.rest>0)pack.rest--;
+  if(pack.target&&pack.target.dead)pack.target=null;
+  if(!pack.target&&pack.rest===0&&!night){let best=null,bd=-1;for(const g of animals)if(g.kind==='grazer'&&!g.dead){const d=Math.hypot(g.x-g.herd.cx,g.y-g.herd.cy)+(g.calf?25:0);if(d>bd){bd=d;best=g}}pack.target=best}
+  if(night&&pack.target){pack.target=null;pack.rest=200}
+  for(const a of animals){
+    if(a.dead){if(a.respawn&&--a.respawn<=0){a.dead=0;a.calf=1;a.x=a.herd.cx;a.y=a.herd.cy}continue}
+    let ax=0,ay=0,max=0.2;
+    if(a.kind==='grazer'){
+      let cx=0,cy=0,avx=0,avy=0,n=0;
+      for(const b of animals){if(b===a||b.dead||b.herd!==a.herd)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+        if(d<30){cx+=b.x;cy+=b.y;avx+=b.vx;avy+=b.vy;n++;if(d<6&&d>0){ax-=dx/d*0.05;ay-=dy/d*0.05}}}
+      if(n){ax+=(cx/n-a.x)*0.0012;ay+=(cy/n-a.y)*0.0012;ax+=(avx/n-a.vx)*0.03;ay+=(avy/n-a.vy)*0.03}
+      const gdx=a.herd.gx-a.x,gdy=a.herd.gy-a.y,gd=Math.hypot(gdx,gdy)||1;if(gd>14){ax+=gdx/gd*0.005;ay+=gdy/gd*0.005}
+      a.flee=0;for(const r of raps){const dx=a.x-r.x,dy=a.y-r.y,d=Math.hypot(dx,dy),R=pack.target?44:18;if(d<R&&d>0){ax+=dx/d*0.09;ay+=dy/d*0.09;a.flee=1}}
+      ax+=(rnd()-.5)*0.02;ay+=(rnd()-.5)*0.02;
+      max=a.flee?(a.calf?0.62:0.8):(night?0.04:0.2);
+      if(a.calf&&rnd()<0.0004)a.calf=0;
+    }else if(a.kind==='raptor'){
+      const i=raps.indexOf(a),t=pack.target;
+      if(t){const dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*0.06;ay+=dy/d*0.06;max=0.86;
+        if(d<3.5){t.dead=1;t.respawn=1400;carcasses.push({x:t.x,y:t.y,t:1600});pack.target=null;pack.rest=1000}}
+      else{const lx=i?raps[0].x+((i&1)?-8:8):pack.dx,ly=i?raps[0].y+i*4:pack.dy,dx=lx-a.x,dy=ly-a.y,d=Math.hypot(dx,dy)||1;
+        if(d>4){ax+=dx/d*0.02;ay+=dy/d*0.02}max=night?0.06:0.25;
+        if(!i&&rnd()<0.002){const g=cellOf(K.CONIFER,{x:den.x,y:den.y,r:140});pack.dx=g.x;pack.dy=g.y}}
+      for(const b of raps){if(b===a)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<5&&d>0){ax-=dx/d*0.05;ay-=dy/d*0.05}}
+    }else if(a.kind==='giant'){
+      const dx=a.gx-a.x,dy=a.gy-a.y,d=Math.hypot(dx,dy)||1;if(d<8){const g=cellOf(K.FERN);a.gx=g.x;a.gy=g.y}ax+=dx/d*0.004;ay+=dy/d*0.004;max=night?0.02:0.09;
+    }
+    a.vx=(a.vx+ax)*0.97;a.vy=(a.vy+ay)*0.97;const s=Math.hypot(a.vx,a.vy);
+    const wet=cellAt(a.x|0,a.y|0)===K.WATER?0.55:1;if(s>max*wet){a.vx*=max*wet/s;a.vy*=max*wet/s}
+    const nx=a.x+a.vx,ny=a.y+a.vy;if(blocked(nx,ny)){a.vx*=-0.6;a.vy*=-0.6}else{a.x=nx;a.y=ny}
+    if(Math.abs(a.vx)>0.02)a.flip=a.vx<0;
+  }
+  for(let i=carcasses.length-1;i>=0;i--)if(--carcasses[i].t<=0)carcasses.splice(i,1);
+  flyers.forEach((f,i)=>{const c=carcasses[0];if(c){f.cx=c.x;f.cy=c.y-6}else if(rnd()<0.002){f.cx=60+rnd()*400;f.cy=40+rnd()*220}
+    f.ang+=0.018+i*0.004;const tx=f.cx+Math.cos(f.ang)*(c?14:30),ty=f.cy+Math.sin(f.ang)*(c?8:18);f.x+=(tx-f.x)*0.03;f.y+=(ty-f.y)*0.03});
+}
+
+let frame=0,hour=13,paused=false;
+const vc=document.getElementById('valley'),vg=vc.getContext('2d');
+function drawLava(g,p,lv,ox,oy){
+  const f=Math.floor(frame/8);
+  for(const [cx,cy] of lavaCells){
+    for(let py=0;py<8;py++)for(let px=0;px<8;px++){const gx=cx*8+px,gy=cy*8+py;
+      if(hash2(gx,gy,f)<(lv>=3?0.55:0.4)){g.fillStyle=p.hot;g.fillRect(gx-ox,gy-oy,1,1)}}
+    if(lv>=3)for(let py=-6;py<14;py++)for(let px=-6;px<14;px++){if(px>=0&&px<8&&py>=0&&py<8)continue;const gx=cx*8+px,gy=cy*8+py;
+      if(BAYER[gy&3][gx&3]<(lv===4?2:1)&&hash2(gx,gy,f+3)<0.6){g.fillStyle=p.hot;g.fillRect(gx-ox,gy-oy,1,1)}}
+  }
+}
+function drawValley(g,dk,lv,ox,oy,w,h,list){
+  const p=PALS[dk];
+  g.drawImage(terrain(dk,(frame>>4)&7),ox,oy,w,h,0,0,w,h);
+  for(const c of carcasses)spr(g,SP.bones,c.x-ox,c.y-oy,false,p.ink,p.rim);
+  const eyes=[];
+  const sorted=list.filter(a=>!a.dead).sort((a,b)=>a.y-b.y);
+  for(const a of sorted){
+    const s=a.kind==='grazer'?(a.calf?SP.calf:SP.grazer):SP[a.kind];
+    const col=a.kind==='raptor'?p.mark:p.ink;
+    const e=spr(g,s,a.x-ox,a.y-oy,a.flip,col,p.rim);eyes.push([e,a.kind]);
+  }
+  for(const f of flyers)spr(g,(frame>>4)&1?SP.fly0:SP.fly1,f.x-ox,f.y-oy,false,p.ink,p.rim);
+  if(lv)g.drawImage(overlay(dk,lv),ox,oy,w,h,0,0,w,h);
+  drawLava(g,p,lv,ox,oy);
+  if(lv>=3)for(const [[x,y],k] of eyes){
+    if(k==='raptor'||k==='giant'){g.fillStyle=p.hot;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const X=x+i+ox,Y=y+j+oy;if(i*i+j*j<=10&&BAYER[Y&3][X&3]<(lv===4?6:3))g.fillRect(x+i,y+j,1,1)}
+      g.fillStyle=p.eye;g.fillRect(x-1,y,2,1);g.fillRect(x-1,y+1,1,1)}
+    else{g.fillStyle=p.bg;g.fillRect(x,y,1,1)}}
+}
+const hourIn=document.getElementById('hour'),hud=document.getElementById('hud');
+hourIn.value=hour;hourIn.oninput=()=>{hour=+hourIn.value};
+vc.onclick=()=>paused=!paused;
+const SEASON=['WET','WET','WET','DRY','DRY','DRY'];
+function tick(){
+  if(!paused){frame++;hour=(hour+1/60)%24;hourIn.value=Math.floor(hour);}
+  const lv=levelAt(hour);
+  if(!paused)stepSim(lv);
+  drawValley(vg,DIR,lv,0,0,PW,PH,animals);
+  const day=143+Math.floor(frame/1440);
+  const n=animals.filter(a=>a.kind==='grazer'&&!a.dead).length;
+  hud.textContent=`YEAR 212 · DAY ${day} · HOUR ${String(Math.floor(hour)).padStart(2,'0')} · ${SEASON[0]} SEASON · REEDBACK ${n} · SICKLECLAW 4 · HILLMOVER 1 · ASHWING 2${paused?' · PAUSED':''}`;
+  if(frame%6===0)drawSteps();
+  requestAnimationFrame(tick);
+}
+
+// ---------- day/night steps ----------
+const stepsEl=document.getElementById('steps');const STEP_NAMES=['day','dusk I','dusk II','evening','night'];
+const stepCv=STEP_NAMES.map((n,i)=>{const f=document.createElement('figure'),c=document.createElement('canvas');c.width=96;c.height=60;f.append(c);const fc=document.createElement('figcaption');fc.textContent=`${i} · ${n} · ${COV[i]}/16`;f.append(fc);stepsEl.append(f);return c});
+const stepAnimals=[{kind:'raptor',x:372,y:62,flip:false},{kind:'raptor',x:381,y:66,flip:false},{kind:'grazer',x:404,y:72,flip:true},{kind:'giant',x:362,y:76,flip:false}];
+function drawSteps(){stepCv.forEach((c,i)=>drawValley(c.getContext('2d'),DIR,i,352,24,96,60,stepAnimals))}
+
+// ---------- strata ----------
+const sr=mulberry32(77),ERUPT=new Set([207,141,88,31]);
+const layers=[];
+for(let yr=212;yr>=0;yr--){const age=212-yr,r=sr();let type=ERUPT.has(yr)?'ash':r<0.13?'flood':r<0.55?'wet':'dry';
+  const base=type==='ash'?7:type==='flood'?5:4.4;layers.push({yr,type,th:Math.max(type==='ash'?2:1,Math.round(base*Math.exp(-age/52))),f:[]})}
+const SURF=16;let yy=SURF;for(const L of layers){L.y=yy;yy+=L.th}
+const SH=yy+6,SW=240,CX0=34,CX1=234;
+const scv=document.getElementById('strata');scv.height=SH;scv.style.height=SH*2+'px';
+const FG={
+  skel:["........##.",".#.#.#.####","##########.",".#.#.#.#...",".#...#....."],
+  skull:[".###.","#.#.#","####.",".#.#."],
+  fish:["#..#.#.",".######","#..#.#."],
+  eggs:[".#...#...#.","###.###.###",".#...#...#."],
+  tracks:["#.#.#...#.#.#...#.#.#",".###.....###.....###.","..#.......#.......#.."],
+  bigskull:["..#####..",".#.#...##","#########","#.#.#.#..","###.###.."],
+  wing:["#.......#",".##...##.","...###..."]
+};
+const FN={skel:'Reedback skeleton',skull:'Sickleclaw skull',fish:'Mudgar',eggs:'clutch of eggs',tracks:'trackway',bigskull:'Ironjaw skull',wing:'Ashwing'};
+for(const L of layers){const p=L.type==='ash'?1.6:L.type==='flood'?0.6:L.type==='wet'?0.18:0.06;let n=0;
+  while(sr()<p/(n+1)&&n<6){const ks=L.type==='flood'?['fish','fish','skel','eggs']:L.type==='ash'?['skel','skel','skull','wing','eggs']:['skel','skull','tracks','eggs'];
+    L.f.push({k:ks[sr()*ks.length|0],x:CX0+6+sr()*(CX1-CX0-30)|0});n++}}
+layers.find(l=>l.yr===209).f.push({k:'bigskull',x:150,note:'"Old Notch"'});
+layers.find(l=>l.yr===141).f.push({k:'skel',x:90},{k:'skel',x:108},{k:'skel',x:126});
+let dig={cx:110,yr:141},hoverL=null;
+function layerAtY(y){for(const L of layers)if(y>=L.y&&y<L.y+L.th)return L;return null}
+function texInk(L,x,y){const ry=y-L.y,age=212-L.yr,b=BAYER[y&3][(x+L.yr*3)&3],c=age>120?2:0;
+  switch(L.type){case 'wet':return b<7+c;case 'dry':return b<3+c;case 'flood':return ry%2===0?hash2(x,y,8)<0.85:b<2;case 'ash':return ry===0||hash2(x,y,6)<0.04}}
+function drawStrata(){
+  const p=PALS[DIR],g=scv.getContext('2d'),id=g.createImageData(SW,SH),d=id.data,bg=hexRGB(p.bg),ink=hexRGB(p.ink);
+  for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){let on=false;const L=layerAtY(y);
+    if(x>=CX0&&x<CX1){if(L){on=texInk(L,x,y);if(L.th>=3&&y===L.y+L.th-1&&L.type!=='ash')on=hash2(x,y,2)<0.7}else if(y>=yy)on=BAYER[y&3][x&3]<12}
+    const c=on?ink:bg,i=(y*SW+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+  g.putImageData(id,0,0);
+  // surface
+  g.fillStyle=p.ink;g.fillRect(CX0,SURF-1,CX1-CX0,1);
+  for(let x=CX0+2;x<CX1-8;x+=13){const r=PT[(x>>3)%3?'fern':'conifer'];for(let j=0;j<8;j++)for(let i=0;i<8;i++)if(r[j][i]==='#')g.fillRect(x+i,SURF-9+j,1,1)}
+  spr(g,SP.grazer,CX0+60,SURF-1,false,p.ink,p.bg);spr(g,SP.calf,CX0+52,SURF-1,false,p.ink,p.bg);spr(g,SP.raptor,CX0+150,SURF-1,true,p.mark,p.bg);
+  // fossils
+  for(const L of layers)for(const F of L.f){const r=FG[F.k],w=r[0].length,h=r.length,y0=F.k==='tracks'?L.y:Math.round(L.y+L.th/2-h/2);
+    g.fillStyle=p.ink;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(r[j][i]==='#')g.fillRect(F.x+i-1,y0+j-1,3,3);
+    g.fillStyle=p.bone;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(r[j][i]==='#')g.fillRect(F.x+i,y0+j,1,1);F.y0=y0;F.w=w;F.h=h}
+  // year labels
+  g.fillStyle=p.bg;g.fillRect(0,0,CX0,SH);
+  for(const L of layers){if((L.yr%20===0&&![...ERUPT].some(e=>Math.abs(layers[212-e].y-L.y)<7))||ERUPT.has(L.yr)||L.yr===212){const ash=ERUPT.has(L.yr);
+    ptext(g,ash?'A'+L.yr:String(L.yr),2,Math.min(Math.max(L.y-2,SURF-2),SH-6),ash?p.hot:p.ink);g.fillStyle=ash?p.hot:p.ink;g.fillRect(CX0-6,L.y,5,1)}}
+  ptext(g,'YR',2,4,p.ink);
+  // hover
+  if(hoverL){g.fillStyle=p.mark;g.fillRect(CX0,hoverL.y-1,CX1-CX0,1);g.fillRect(CX0,hoverL.y+hoverL.th,CX1-CX0,1)}
+  // dig box
+  const DL=layers.find(l=>l.yr===dig.yr),top=Math.max(SURF,DL.y-14),bot=Math.min(SH-2,DL.y+DL.th+14),x0=Math.max(CX0,dig.cx-28),x1=Math.min(CX1-1,dig.cx+28);
+  g.fillStyle=p.mark;for(let x=x0;x<=x1;x++)if((x>>1)&1){g.fillRect(x,top,1,1);g.fillRect(x,bot,1,1)}
+  for(let y=top;y<=bot;y++)if((y>>1)&1){g.fillRect(x0,y,1,1);g.fillRect(x1,y,1,1)}
+  ptext(g,'DIG 03',x0,top-7<SURF?bot+3:top-7,p.mark);
+  // finds
+  const finds=[];for(const L of layers)for(const F of L.f)if(F.x+F.w>x0&&F.x<x1&&F.y0+F.h>top&&F.y0<bot)finds.push([L,F]);
+  document.getElementById('digtitle').textContent=`Dig 03 · around year ${dig.yr}`;
+  document.getElementById('digfinds').innerHTML=finds.length?finds.map(([L,F])=>`<li><span class="yr">Year ${L.yr}</span>${FN[F.k]}${F.note?' '+F.note:''} · ${L.type} layer</li>`).join(''):'<li>Nothing in this box. Try a flood or ash layer.</li>';
+}
+const TN={wet:'wet year',dry:'dry year',flood:'flood laminae',ash:'ashfall'};
+function sPos(e){const r=scv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*SW|0,(e.clientY-r.top)/r.height*SH|0]}
+scv.onmousemove=e=>{const[x,y]=sPos(e),L=layerAtY(y);if(L!==hoverL){hoverL=L;drawStrata();
+  document.getElementById('scap').textContent=L?`Year ${L.yr} · ${TN[L.type]} · ${L.th}px thick · ${L.f.length} fossil${L.f.length===1?'':'s'}`:'Hover a layer to read it. Click to move the dig.'}};
+scv.onmouseleave=()=>{hoverL=null;drawStrata()};
+scv.onclick=e=>{const[x,y]=sPos(e),L=layerAtY(y);if(L){dig={cx:Math.max(CX0+28,Math.min(CX1-29,x)),yr:L.yr};drawStrata()}};
+
+// ---------- trait chart ----------
+const cr=mulberry32(9),G=40,SZ=[],LO=[],HI=[],SPD=[],RSP=[];
+{let size=1,sp=1,rsp=1,spread=0.17;for(let g=0;g<=G;g++){if(g===27){size-=0.1;spread=0.05}
+  size+=(cr()-.42)*0.022;rsp+=0.007+(cr()-.5)*0.012;sp+=(rsp-0.03-sp)*0.3+(cr()-.5)*0.01;spread+=(0.17-spread)*0.08;
+  SZ.push(size);LO.push(size-spread*(0.8+cr()*.4));HI.push(size+spread*(0.8+cr()*.4));SPD.push(sp);RSP.push(rsp)}}
+function drawChart(){
+  const p=PALS[DIR],c=document.getElementById('chart'),g=c.getContext('2d'),w=480,h=150,L=30,R=470,T=8,B=132;
+  g.fillStyle=p.bg;g.fillRect(0,0,w,h);
+  const X=i=>Math.round(L+(R-L)*i/G),Y=v=>Math.round(B-(B-T)*(v-0.6)/0.9);
+  g.fillStyle=p.ink;
+  for(const v of [0.8,1.0,1.2,1.4]){const y=Y(v);for(let x=L;x<R;x+=(v===1?2:4))g.fillRect(x,y,1,1);ptext(g,v.toFixed(1),4,y-2,p.ink)}
+  g.fillRect(L,B,R-L,1);for(let i=0;i<=G;i+=5){g.fillRect(X(i),B,1,3);ptext(g,'G'+i,X(i)-4,B+6,p.ink)}
+  // band
+  for(let i=0;i<G;i++)for(let x=X(i);x<X(i+1);x++){const t=(x-X(i))/(X(i+1)-X(i)),lo=Y(LO[i]+(LO[i+1]-LO[i])*t),hi=Y(HI[i]+(HI[i+1]-HI[i])*t);
+    for(let y=hi;y<=lo;y++)if(BAYER[y&3][x&3]<3)g.fillRect(x,y,1,1)}
+  // eruption marker
+  g.fillStyle=p.hot;for(let y=T;y<B;y+=3)g.fillRect(X(27),y,1,2);ptext(g,'ASHFALL Y207',X(27)+4,T+2,p.hot);
+  const line=(arr,col,th,dash)=>{g.fillStyle=col;let n=0;for(let i=0;i<G;i++){let x0=X(i),y0=Y(arr[i]),x1=X(i+1),y1=Y(arr[i+1]);
+    const steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let s=0;s<=steps;s++){n++;if(dash&&(n>>2)%2)continue;const x=Math.round(x0+(x1-x0)*s/steps),y=Math.round(y0+(y1-y0)*s/steps);g.fillRect(x,y,th,th)}}};
+  line(SZ,p.ink,2,false);line(SPD,p.ink,1,true);line(RSP,p.mark,2,false);
+  const lab=(t,x,y,c)=>{g.fillStyle=p.bg;g.fillRect(x-2,y-2,t.length*4+3,9);ptext(g,t,x,y,c)};lab('SIZE',R-18,Y(SZ[G])-9,p.ink);lab('SICKLECLAW',R-42,Y(RSP[G])-9,p.mark);
+}
+
+// ---------- notebook sprite, bars, swatches, type ----------
+const BIG=["................###.....","...............#####....","...............##.###...","..............##........","..............##........",".............###........","....#######..###........","..#############.........","################........","..##############........","....###########.........","....##.....##...........","....##.....##...........","...###....###..........."];
+function drawSprite(){const p=PALS[DIR],g=document.getElementById('sprite').getContext('2d');g.fillStyle=p.bg;g.fillRect(0,0,24,16);
+  g.fillStyle=p.ink;BIG.forEach((r,j)=>{for(let i=0;i<24;i++)if(r[i]==='#')g.fillRect(i,j+1,1,1)});
+  g.fillStyle=p.mark;g.fillRect(0,9,2,1);g.fillStyle=p.bg;g.fillRect(17,2,1,1);g.fillStyle=p.ink;for(let x=0;x<24;x+=2)g.fillRect(x,15,1,1)}
+document.querySelectorAll('.bar').forEach(b=>{const v=+b.dataset.v,m=+b.dataset.m;for(let i=1;i<=10;i++){const e=document.createElement('i');if(i<=v)e.className=i===m?'mut':'on';b.append(e)}});
+function drawSwatches(){const p=PALS[DIR],roles=[['bg','map ground'],['ink','map ink'],['night','night dither'],['hot','lava'],['eye','eyes'],['mark','tag / predator'],['bone','fossil bone']];
+  document.getElementById('swatches').innerHTML=roles.map(([k,n])=>`<div><b style="background:${p[k]}"></b><span>${n}<br>${p[k]}</span></div>`).join('');
+  document.getElementById('headname').textContent=p.headName;
+  const g=document.getElementById('pfont').getContext('2d');g.fillStyle=p.bg;g.fillRect(0,0,160,28);
+  ptext(g,'YEAR 212 · DIG 03',4,4,p.ink);ptext(g,'0123456789 ABCDEFGHIJKLM',4,12,p.ink);ptext(g,'NOPQRSTUVWXYZ +-/%',4,20,p.mark)}
+function drawLegend(){const p=PALS[DIR],el=document.getElementById('legend');el.innerHTML='';
+  const ex={};for(let i=0;i<W*H;i++)if(!(grid[i] in ex))ex[grid[i]]=i;
+  for(let k=0;k<9;k++){if(!(k in ex))continue;const s=document.createElement('span'),c=document.createElement('canvas');c.width=8;c.height=8;
+    c.getContext('2d').drawImage(terrain(DIR,0),(ex[k]%W)*8,(ex[k]/W|0)*8,8,8,0,0,8,8);if(k===K.LAVA){const g=c.getContext('2d');g.fillStyle=p.hot;for(let i=0;i<64;i++)if(hash2(i,k,1)<0.4)g.fillRect(i%8,i>>3,1,1)}
+    s.append(c,KN[k]);el.append(s)}}
+
+// ---------- direction picker ----------
+const dirsEl=document.getElementById('dirs');
+function drawThumb(c,dk){const g=c.getContext('2d');const saved=DIR;drawValley(g,dk,2,300,20,152,92,stepAnimals);}
+const thumbs={};
+for(const dk of Object.keys(PALS)){const b=document.createElement('button');b.className='dir';b.dataset.k=dk;
+  const c=document.createElement('canvas');c.width=152;c.height=92;thumbs[dk]=c;
+  b.append(c);b.insertAdjacentHTML('beforeend',`<b>${PALS[dk].name}</b><small>${PALS[dk].from}</small><small style="margin-top:6px;color:inherit">${PALS[dk].desc}</small>`);
+  b.onclick=()=>setDir(dk);dirsEl.append(b)}
+function setDir(dk){DIR=dk;const p=PALS[dk],r=document.documentElement.style;
+  for(const k of ['page','text','panel','muted','line','hot','mark'])r.setProperty('--'+k,p[k]);r.setProperty('--head',p.head);
+  document.querySelectorAll('.dir').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===dk));
+  drawStrata();drawChart();drawSprite();drawSwatches();drawLegend();drawSteps();
+  history.replaceState(null,'','#'+dk)}
+for(const dk in thumbs)drawThumb(thumbs[dk],dk);
+setDir(PALS[location.hash.slice(1)]?location.hash.slice(1):'plate');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
