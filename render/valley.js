@@ -130,7 +130,7 @@ export function createValley(canvas) {
       const k = `${theme.id}|${view}|${state.seed}|${t.year}|${t.day}|${phase}`;
       if (k !== key) { buildTerrain(state, theme, view, phase); key = k; }
       g.drawImage(off, 0, 0);
-      const eyes = creatures.draw(g, state, theme);
+      const eyes = creatures.draw(g, state, theme, frame);
       const lv = view === 'plants' ? 0 : nightLevel(hour);
       if (lv) g.drawImage(overlay(theme, lv, W, H), 0, 0);
       drawLava(theme, lv, frame);

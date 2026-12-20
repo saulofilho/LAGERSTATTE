@@ -51,12 +51,19 @@ export const RULES = deepFreeze({
     drownCrossAdult: 0.005, // in skip(): chance per crossing, adults
   },
 
+  // wanderers from outside the valley: once a year, a species with fewer
+  // than `below` animals gets a group of its `wanderers` with this chance
+  wander: { chance: 0.2, below: 2 },
+
   species: {
     reedback: {
       herd: true,             // lives in herds that flock (boids) and travel together (A*)
+      fleeRadius: 3,          // bolts from a hunter this close
       // share of each plant kind it can reach: a low grazer, ferns and ground cover
       diet: { ground: 1, fern: 1, conifer: 0.1, mud: 1, rock: 1, ash: 1 },
       founders: 30,
+      wanderers: 8,           // group size when the species comes back from outside (rules.wander)
+      wanderBelow: 8,         // a herd this small no longer recovers on its own
       spawnOn: 'fern',
       founderSpread: 4,       // founders start within this many cells of a fern patch
       founderMaxAge: 16,      // years
@@ -86,8 +93,8 @@ export const RULES = deepFreeze({
       clutchMax: 6,
       nestRange: 20,          // she looks for mud this far for the nest
       incubationDays: 24,
-      eggSurviveMud: 0.35,
-      eggSurviveOther: 0.2,
+      eggSurviveMud: 0.55,
+      eggSurviveOther: 0.3,
       hatchEnergy: 0.5,
       skipRadius: 4,          // in skip(), a herd moves to the best pasture this close
       dayWalk: 12,            // ... or, if all of it is poor, this far toward better pasture
@@ -116,9 +123,11 @@ export const RULES = deepFreeze({
     },
     hillmover: {
       herd: false,            // walks alone, with A* for long moves
+      fleeRadius: 2,
       // a tall browser: conifers first, ferns if it must
       diet: { ground: 0.02, fern: 0.1, conifer: 1, mud: 0.02, rock: 0.1, ash: 0 },
       founders: 10,
+      wanderers: 3,
       spawnOn: 'conifer',
       founderSpread: 12,
       founderMaxAge: 25,
@@ -158,6 +167,188 @@ export const RULES = deepFreeze({
       speedTravel: 0.6,
       wanderChance: 0.03,
     },
+
+    // ----- meat eaters (Phase 4). They don't graze: hunt.js feeds them. -----
+    // prey: who they can take and how easily, young and adult; 0 = never.
+    // meat (on every species): what a body leaves, adult and young.
+    sickleclaw: {
+      eats: 'meat',
+      herd: true,             // hunts in packs
+      prey: { reedback: { young: 1, adult: 0.45 }, hillmover: { young: 0.2, adult: 0 } },
+      founders: 4,
+      wanderers: 4,
+      spawnOn: 'ground',
+      founderSpread: 4,
+      founderMaxAge: 8,
+      matureYears: 3,
+      oldYears: 14,
+      oldMort: 0.0008,
+      baseMort: 0.0002,
+      juvMort: 0.0015,
+      meatValue: 1.0,         // energy per unit of meat
+      bite: 0.15,             // meat per hour when feeding
+      dailyCost: 0.012,
+      forage: 0.014,          // energy a day from small game (lizards, insects), a little more than it burns...
+      smallGame: 0.06,         // ...but the valley holds only this much a day, shared by all of them
+      forageUpTo: 0.72,       // small game alone feeds only a few, just enough for them to breed
+      juvCost: 0.6,
+      juvBite: 0.6,
+      huntBelow: 0.85,         // a pack hunts when its mean energy is below this
+      sight: 12,              // cells: how far a pack or hunter looks for prey and carcasses
+      strike: 0.35,           // chance a day's hunt succeeds against an easy target (ease 1, full pack)
+      strikeHour: 0.05,       // the same, per hour of contact, hour by hour
+      strikeDist: 1.2,        // cells: contact
+      packBonus: 0.15,        // each member past the first adds this share to the strike
+      halfPrey: 35,           // prey of one species (weighted by ease) at which it is half as easy to find as at plenty
+      failCost: 0.01,         // energy each member loses on a failed hunt
+      restAfterFail: 3,       // hours before the pack tries again
+      thirstPerHour: 0.008,
+      drinkAt: 0.45,
+      waterRange: 18,
+      breedEnergy: 0.7,
+      territory: 10,          // no laying once the valley holds this many (young too): its hunting grounds are all held
+      breedFrom: 8,
+      breedTo: 30,
+      breedEveryYears: 1,
+      layCost: 0.25,
+      mateRange: 14,
+      clutchMin: 2,
+      clutchMax: 4,
+      nestOn: 'mud',
+      nestRange: 20,
+      incubationDays: 24,
+      eggSurviveMud: 0.6,
+      eggSurviveOther: 0.4,
+      hatchEnergy: 0.6,
+      drownScale: 0.3,
+      speedGraze: 0.4,
+      speedTravel: 1.0,
+      speedHunt: 1.6,
+      maxHerd: 6,             // packs of 3 to 6
+      mergeDist: 2,
+      joinDist: 10,
+      strayDist: 8,
+      herdRadius: 1.2,
+      cohesion: 0.1,
+      alignment: 0.3,
+      separation: 0.12,
+      sepDist: 0.7,
+      seek: 0.8,
+      jitter: 0.08,
+      dayWalk: 14,
+    },
+    ironjaw: {
+      eats: 'meat',
+      herd: false,            // alone; waits at the ford for animals that come to drink
+      prey: { reedback: { young: 0.7, adult: 0.3 }, hillmover: { young: 0.6, adult: 0.06 }, sickleclaw: { young: 0.5, adult: 0.2 } },
+      ambush: 2,              // prey this many steps or fewer from the water are in reach
+      founders: 2,
+      wanderers: 2,
+      spawnOn: 'ground',
+      founderSpread: 10,
+      founderMaxAge: 20,
+      matureYears: 4,
+      oldYears: 30,
+      oldMort: 0.0005,
+      baseMort: 0.0001,
+      juvMort: 0.001,
+      meatValue: 0.8,
+      bite: 0.3,
+      dailyCost: 0.012,
+      forage: 0.014,
+      smallGame: 0.04,
+      forageUpTo: 0.72,
+      juvCost: 0.5,
+      juvBite: 0.5,
+      huntBelow: 0.85,
+      sight: 10,
+      strike: 0.15,
+      strikeHour: 0.05,
+      strikeDist: 1.5,
+      packBonus: 0,
+      halfPrey: 25,
+      failCost: 0.01,
+      restAfterFail: 4,
+      thirstPerHour: 0.005,
+      drinkAt: 0.5,
+      waterRange: 6,
+      breedEnergy: 0.7,
+      territory: 3,
+      breedFrom: 8,
+      breedTo: 30,
+      breedEveryYears: 2,
+      layCost: 0.3,
+      mateRange: 40,
+      clutchMin: 1,
+      clutchMax: 3,
+      nestOn: 'mud',
+      nestRange: 20,
+      incubationDays: 36,
+      eggSurviveMud: 0.45,
+      eggSurviveOther: 0.3,
+      hatchEnergy: 0.6,
+      drownScale: 0.1,
+      speedGraze: 0.3,
+      speedTravel: 0.7,
+      speedHunt: 1.4,
+      wanderChance: 0.02,
+      dayWalk: 10,
+    },
+    ashwing: {
+      eats: 'meat',
+      herd: false,
+      flies: true,            // crosses river, slope and rock; never lands on lava
+      prey: {},               // never hunts: lives on carcasses
+      founders: 4,
+      wanderers: 3,
+      spawnOn: 'rock',
+      founderSpread: 6,
+      founderMaxAge: 10,
+      matureYears: 2,
+      oldYears: 12,
+      oldMort: 0.001,
+      baseMort: 0.0002,
+      juvMort: 0.003,
+      meatValue: 1.2,
+      bite: 0.05,
+      dailyCost: 0.008,
+      forage: 0.01,          // fish and insects along the river
+      smallGame: 0.05,
+      forageUpTo: 0.55,
+      juvCost: 0.6,
+      juvBite: 0.6,
+      huntBelow: 0.9,         // looks for carrion below this
+      sight: 30,              // sees a carcass from far up
+      thirstPerHour: 0,       // water from its food
+      drinkAt: 2,
+      waterRange: 99,
+      breedEnergy: 0.6,
+      breedFrom: 8,
+      breedTo: 30,
+      breedEveryYears: 1,
+      layCost: 0.2,
+      mateRange: 30,
+      clutchMin: 1,
+      clutchMax: 2,
+      nestOn: 'rock',
+      nestRange: 30,
+      incubationDays: 20,
+      eggSurviveMud: 0.5,     // on its own nest ground
+      eggSurviveOther: 0.3,
+      hatchEnergy: 0.6,
+      drownScale: 0,
+      speedGraze: 0.6,
+      speedTravel: 2.0,
+      wanderChance: 0.2,
+      dayWalk: 30,
+    },
+  },
+
+  carcass: {
+    rot: 0.02,              // meat lost per day
+    keepDays: 30,           // then only bones: gone from the food supply
+    fertilize: 0.05,        // fertility a cell gains per unit of meat that rotted there
+    meat: { reedback: [3, 0.6], hillmover: [10, 1.5], sickleclaw: [1.2, 0.3], ironjaw: [6, 1], ashwing: [0.3, 0.1] },
   },
 
   genes: {
@@ -165,6 +356,9 @@ export const RULES = deepFreeze({
     base: {
       reedback: { size: 1, speed: 1, colour: 0.5, aggression: 0.2 },
       hillmover: { size: 1, speed: 1, colour: 0.3, aggression: 0.1 },
+      sickleclaw: { size: 1, speed: 1, colour: 0.6, aggression: 0.7 },
+      ironjaw: { size: 1, speed: 1, colour: 0.4, aggression: 0.8 },
+      ashwing: { size: 1, speed: 1, colour: 0.2, aggression: 0.1 },
     },
   },
 

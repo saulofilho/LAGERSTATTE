@@ -38,14 +38,22 @@ export function drawPlantYears(canvas, state, theme, span = 100) {
  * Animals per year, one band per species from the year's lowest to highest
  * count: Reedbacks in dense dither, Hillmovers in a sparse one with solid edges.
  */
-export function drawPopYears(canvas, state, theme, span = 100) {
+const HERBIVORES = { reedback: { fill: 6, edge: false, letter: 'R' }, hillmover: { fill: 1, edge: true, letter: 'H' } };
+export const HUNTERS = {
+  sickleclaw: { fill: 6, edge: false, letter: 'S' },
+  ironjaw: { fill: 1, edge: true, letter: 'I' },
+  ashwing: { fill: 0, edge: false, letter: 'A' },
+};
+
+export function drawPopYears(canvas, state, theme, span = 100, STYLE = HERBIVORES, floor = 50) {
   const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
   const L = 18, R = w - 14, T = 4, B = h - 10;
   const years = state.stats.perYear.slice(-span);
   const cur = state.stats.cur ? [{ year: state.time.year, ...state.stats.cur }] : [];
   const all = years.concat(cur).filter((y) => y.pop);
-  const hi = (y) => Math.max(0, ...Object.values(y.pop).map((b) => b[1]));
-  const top = Math.max(50, Math.ceil(Math.max(0, ...all.map(hi)) / 50) * 50);
+  const hiOf = (y) => Math.max(0, ...Object.keys(STYLE).map((sp) => (y.pop[sp] ? y.pop[sp][1] : 0)));
+  const step = floor >= 50 ? 50 : 10;
+  const top = Math.max(floor, Math.ceil(Math.max(0, ...all.map(hiOf)) / step) * step);
   g.fillStyle = theme.bg; g.fillRect(0, 0, w, h);
   const Y = (v) => Math.round(B - (B - T) * (Math.max(0, v) / top));
   g.fillStyle = theme.ink;
@@ -55,7 +63,6 @@ export function drawPopYears(canvas, state, theme, span = 100) {
   }
   const first = all.length ? all[0].year : 0;
   const X = (yr) => L + Math.round(((R - L) * (yr - first)) / Math.max(1, span - 1));
-  const STYLE = { reedback: { fill: 6, edge: false }, hillmover: { fill: 1, edge: true } };
   const last = {};
   for (const [sp, st] of Object.entries(STYLE)) {
     for (const y of all) {
@@ -73,7 +80,7 @@ export function drawPopYears(canvas, state, theme, span = 100) {
   }
   // species letters at the right edge, at their latest band
   const used = [];
-  for (const [sp, letter] of [['reedback', 'R'], ['hillmover', 'H']]) {
+  for (const [sp, { letter }] of Object.entries(STYLE)) {
     if (!last[sp]) continue;
     let yy = Y((last[sp][0] + last[sp][1]) / 2) - 2;
     while (used.some((u) => Math.abs(u - yy) < 6)) yy -= 6;

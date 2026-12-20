@@ -31,7 +31,7 @@ input{font:inherit;width:110px;border:2px solid var(--line);background:var(--pag
 #status.warn{color:var(--mark)}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;align-items:start}
 h2{font:600 19px/1.2 var(--head);margin:0 0 8px}
-#plants,#pop{width:480px;max-width:100%;height:auto;border:2px solid var(--line)}
+#plants,#pop,#hunters{width:480px;max-width:100%;height:auto;border:2px solid var(--line)}
 .keys{font-size:12px;color:var(--muted)}
 .keys b{color:var(--text);font-weight:600}
 p{margin:0 0 8px;max-width:62ch}
@@ -42,7 +42,7 @@ p{margin:0 0 8px;max-width:62ch}
 <div class="wrap">
   <header>
     <div>
-      <div class="kicker">Phase 3 of 7 · herds and A*</div>
+      <div class="kicker">Phase 4 of 7 · hunters and carcasses</div>
       <h1>LAGERSTÄTTE</h1>
     </div>
     <div class="group" role="group" aria-label="Theme">
@@ -89,6 +89,8 @@ p{margin:0 0 8px;max-width:62ch}
     <div>
       <h2>Animals by year <span style="font-weight:normal;font-size:12px;color:var(--muted)">R Reedback · H Hillmover</span></h2>
       <canvas id="pop" width="240" height="70" aria-label="Reedbacks and Hillmovers per year"></canvas>
+      <h2 style="margin-top:18px">Hunters by year <span style="font-weight:normal;font-size:12px;color:var(--muted)">S Sickleclaw · I Ironjaw · A Ashwing</span></h2>
+      <canvas id="hunters" width="240" height="70" aria-label="Sickleclaws, Ironjaws and Ashwings per year"></canvas>
       <h2 style="margin-top:18px">Plant cover by year</h2>
       <canvas id="plants" width="240" height="70" aria-label="Plant cover per year"></canvas>
       <p class="keys" style="margin-top:8px">Each column is a year, from its lowest to its highest value. The marked column is this year.</p>
@@ -97,7 +99,9 @@ p{margin:0 0 8px;max-width:62ch}
       <h2>Watching</h2>
       <p>Reedbacks live in herds. Each member steers itself, keeping close to the others, matching their pace and giving its neighbours room, while the herd decides together where to go: graze here, walk to the river to drink, or travel by the shortest safe path to fresh pasture when the grass runs out. Rivers can be waded, slowly, and the young sometimes drown. A herd that grows too big splits in two; herds that meet merge.</p>
       <p>Hillmovers are solitary giants. They browse the conifers the Reedbacks can't reach, drink deep and then go days without, and take ten years to grow up. Early in the wet season well-fed females of both kinds lay eggs on the mud bank; a few weeks later the nests hatch. The dry season is lean, and the valley finds its own numbers.</p>
-      <p>Predators and carcasses come in the next phase.</p>
+      <p>The hunters are drawn in the mark colour. Sickleclaws hunt in packs of three to six: when hungry the pack picks the weakest animal it can see, the young and the slow first, runs it down and shares the kill. Ironjaws hunt alone and wait at the ford, where everyone has to come to drink; they take the young Hillmovers too. Prey bolt from a hunter that comes close. Rare prey is hard to find, so a hunter can't eat a herd to the last; between kills they live on small game, which feeds only a few.</p>
+      <p>Every death leaves a body. It rots into the soil, which grows richer where something died. Ashwings never hunt: they circle over carcasses and eat what's left. At night the hunters' eyes glow.</p>
+      <p>The valley is small and holds only a handful of hunters, so now and then one kind dies out here. Wanderers come down from outside, sometimes, and the chronicle notes it.</p>
       <p class="keys"><b>space</b> pause · <b>1–4</b> speed · <b>D</b> skip a day · <b>Y</b> skip a year · <b>V</b> land / plants · <b>T</b> theme</p>
       <p class="keys">The valley saves itself to this browser every day. Same seed, same valley.</p>
     </div>

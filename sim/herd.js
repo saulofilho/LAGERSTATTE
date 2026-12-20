@@ -19,8 +19,20 @@ export const centre = (world, i) => ({ x: (i % world.w) + 0.5, y: ((i / world.w)
  * species reaches only its diet's share of each kind of plant.
  */
 export function edible(world, i, rules = RULES, R = null) {
-  const e = Math.max(0, world.biomass[i] - rules.plants.reserve * caps(world, rules)[i]);
-  return R && R.diet ? e * (R.diet[KINDS[world.kind[i]]] ?? 0) : e;
+  return eater(world, rules, R)(i);
+}
+
+const dietCache = new WeakMap();
+/**
+ * A fast edible(i) for one species, for loops over many cells: the caps
+ * array and the diet by kind are looked up once.
+ */
+export function eater(world, rules = RULES, R = null) {
+  const cp = caps(world, rules), res = rules.plants.reserve, bio = world.biomass, kind = world.kind;
+  if (!R || !R.diet) return (i) => Math.max(0, bio[i] - res * cp[i]);
+  let dk = dietCache.get(R);
+  if (!dk) { dk = KINDS.map((k) => R.diet[k] ?? 0); dietCache.set(R, dk); }
+  return (i) => Math.max(0, bio[i] - res * cp[i]) * dk[kind[i]];
 }
 
 /** Members of every herd, by herd id, in animal order. */
@@ -42,7 +54,7 @@ function stats(list) {
 /** Best pasture for `n` animals within `radius` of cell i: food in a 3 × 3 patch, near water, cheap to reach. */
 export function bestPasture(world, i, R, radius, rules = RULES, n = 1) {
   const { w, h } = world, x0 = i % w, y0 = (i / w) | 0, water = field(world, 'water');
-  const comp = components(world), home = comp[i];
+  const comp = components(world), home = comp[i], ed = eater(world, rules, R);
   let best = -1, score = -Infinity;
   for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
     const x = x0 + dx, y = y0 + dy;
@@ -50,7 +62,7 @@ export function bestPasture(world, i, R, radius, rules = RULES, n = 1) {
     const j = y * w + x;
     if (!walkable(world, j) || water[j] < 0 || water[j] > R.pastureWater) continue;
     let food = 0;
-    for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) food += edible(world, j + ey * w + ex, rules, R);
+    for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) food += ed(j + ey * w + ex);
     const cross = home >= 0 && comp[j] !== home ? R.crossPenalty : 0;   // the river is a cost
     const s = food / Math.max(1, n / 9) - 0.02 * Math.max(Math.abs(dx), Math.abs(dy)) - cross;
     if (s > score) { score = s; best = j; }
@@ -59,11 +71,11 @@ export function bestPasture(world, i, R, radius, rules = RULES, n = 1) {
 }
 
 function localFood(world, i, r, rules, R) {
-  const { w, h } = world, x0 = i % w, y0 = (i / w) | 0;
+  const { w, h } = world, x0 = i % w, y0 = (i / w) | 0, ed = eater(world, rules, R);
   let f = 0;
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const x = x0 + dx, y = y0 + dy;
-    if (x >= 0 && y >= 0 && x < w && y < h) f += edible(world, y * w + x, rules, R);
+    if (x >= 0 && y >= 0 && x < w && y < h) f += ed(y * w + x);
   }
   return f;
 }
@@ -77,7 +89,7 @@ export function herdHour(state, rules = RULES) {
   const water = field(world, 'water');
   for (const h of state.herds) {
     const list = members.get(h.id);
-    if (!list.length) continue;
+    if (!list.length || rules.species[h.sp].eats === 'meat') continue;   // packs: hunt.js
     const R = rules.species[h.sp], s = stats(list);
     const c = Math.floor(s.cy) * world.w + Math.floor(s.cx);
     if (h.mode === 'drink') {
@@ -121,7 +133,7 @@ export function boids(a, mates, inf, R, world, rng, rules, occ) {
   if (inf.target) {
     const dx = inf.target.x - a.x, dy = inf.target.y - a.y, d = Math.hypot(dx, dy) || 1;
     fx += (dx / d) * R.seek; fy += (dy / d) * R.seek;
-  } else {
+  } else if (R.eats !== 'meat') {
     const i = cellOf(world, a);
     if (edible(world, i, rules, R) < R.moveIfBelow) {
       // drift toward the best neighbouring cell
@@ -149,7 +161,7 @@ export function boids(a, mates, inf, R, world, rng, rules, occ) {
 // ---------- the day layer: who belongs where ----------
 
 function newHerd(state, sp) {
-  const h = { id: state.nextId++, sp, mode: 'graze', path: [] };
+  const h = { id: state.nextId++, sp, mode: 'graze', path: [], prey: null, food: null, rest: 0 };
   state.herds.push(h);
   return h;
 }

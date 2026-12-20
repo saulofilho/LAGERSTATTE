@@ -9,14 +9,14 @@ import { totals } from './sim/plants.js';
 import { census } from './sim/animals.js';
 import { THEMES, DEFAULT_THEME, applyTheme } from './render/palette.js';
 import { createValley, TILE } from './render/valley.js';
-import { drawPlantYears, drawPopYears } from './render/charts.js';
+import { drawPlantYears, drawPopYears, HUNTERS } from './render/charts.js';
 
 const SAVE_KEY = 'lagerstatte.save';
 const THEME_KEY = 'lagerstatte.theme';     // a UI preference, never part of the sim state
 const SPEEDS = [1, 6, 24, 96];              // in-game hours per real second
 
 const $ = (id) => document.getElementById(id);
-const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop');
+const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop'), huntCv = $('hunters');
 const valley = createValley(valleyCv);
 
 let state, theme, view = 'land', speedIdx = 0, paused = false, frame = 0, acc = 0, last = 0, hover = null;
@@ -97,15 +97,18 @@ function hud() {
   $('hud').textContent =
     `YEAR ${t.year} · DAY ${t.day + 1}/${RULES.time.daysPerYear} · ${pad(t.hour)}:00 · ${seasonOf(t.day).toUpperCase()} SEASON · ` +
     `REEDBACK ${c.reedback.total} (${c.reedback.young} YOUNG) IN ${c.herds} HERD${c.herds === 1 ? '' : 'S'} · ` +
-    `HILLMOVER ${c.hillmover.total} (${c.hillmover.young} YOUNG) · NESTS ${c.nests} · PLANTS ${Math.round((100 * biomass) / cap)}%` +
+    `HILLMOVER ${c.hillmover.total} (${c.hillmover.young} YOUNG) · SICKLECLAW ${c.sickleclaw.total} · IRONJAW ${c.ironjaw.total} · ` +
+    `ASHWING ${c.ashwing.total} · CARCASSES ${state.carcasses.length} · NESTS ${c.nests} · PLANTS ${Math.round((100 * biomass) / cap)}%` +
     (paused ? ' · PAUSED' : '');
   if (hover) {
     const w = state.world, i = hover.y * w.w + hover.x, k = w.kind[i], cap1 = capOf(k, w.fert[i]);
     const here = valley.animalsAt(state, hover.x, hover.y);
-    const names = { reedback: 'Reedback', hillmover: 'Hillmover' };
+    const names = { reedback: 'Reedback', hillmover: 'Hillmover', sickleclaw: 'Sickleclaw', ironjaw: 'Ironjaw', ashwing: 'Ashwing' };
     const who = Object.entries(names).map(([sp, nm]) => [here.filter((a) => a.sp === sp).length, nm]).filter(([n]) => n)
       .map(([n, nm]) => `${n} ${nm}${n > 1 ? 's' : ''}`).join(', ');
-    $('cell').textContent = `cell ${hover.x},${hover.y} · ${KINDS[k]} · food ${w.biomass[i].toFixed(2)} / ${cap1.toFixed(2)} · fertility ${w.fert[i].toFixed(2)}` + (who ? ` · ${who}` : '');
+    const body = state.carcasses.find((b) => b.x === hover.x && b.y === hover.y);
+    const dead = body ? ` · the body of a ${names[body.sp]} (${body.cause}), ${body.kg.toFixed(1)} meat left` : '';
+    $('cell').textContent = `cell ${hover.x},${hover.y} · ${KINDS[k]} · food ${w.biomass[i].toFixed(2)} / ${cap1.toFixed(2)} · fertility ${w.fert[i].toFixed(2)}` + (who ? ` · ${who}` : '') + dead;
   } else $('cell').textContent = `seed ${state.seed} · hover the map to read a cell`;
 }
 
@@ -122,7 +125,7 @@ function loop(now) {
     if (state.time.day !== dayBefore) save();
   }
   valley.draw(state, theme, { view, frame });
-  if (frame % 15 === 0) { hud(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); }
+  if (frame % 15 === 0) { hud(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); drawPopYears(huntCv, state, theme, 100, HUNTERS, 10); }
   requestAnimationFrame(loop);
 }
 

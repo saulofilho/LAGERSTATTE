@@ -8,12 +8,14 @@
 import { RULES } from './rules.js';
 import { next, int, r3 } from './rng.js';
 import { K } from './world.js';
-import { walkable, passable, besideWater, eachNeighbour, field, downhill, downhillPath, components } from './derived.js';
+import { walkable, passable, besideWater, eachNeighbour, field, downhill, downhillPath, components, nearestCell } from './derived.js';
 import { founderGenes, inherit } from './genes.js';
 import { astar } from './path.js';
-import { bumpDeath } from './stats.js';
+import { bumpDeath, countBy } from './stats.js';
+import { leaveBody } from './carcass.js';
+import { eatsMeat, packHour, hunterSteer, contacts, threats } from './hunt.js';
 import {
-  cellOf, centre, edible, membersByHerd, herdHour, boids, joinHerds, herdsDay, placeHerd,
+  cellOf, centre, edible, eater, membersByHerd, herdHour, boids, joinHerds, herdsDay, placeHerd,
 } from './herd.js';
 
 export { edible, cellOf };
@@ -26,15 +28,15 @@ export const isAdult = (a, time, rules = RULES) =>
 function newAnimal(state, sp, sex, born, mother, x, y, energy, genes) {
   return {
     id: state.nextId++, sp, sex, born, mother, x, y, vx: 0, vy: 0, energy, thirst: 0, genes,
-    clutchYear: -99, fx: 1, herd: null, path: null, go: null,
+    clutchYear: -99, fx: 1, herd: null, path: null, go: null, prey: null, rest: 0,
   };
 }
 
 // ---------- founders ----------
 
-function spawnSpecies(state, sp, rules) {
+function spawnSpecies(state, sp, rules, count = rules.species[sp].founders) {
   const { world, rng } = state, R = rules.species[sp], D = rules.time.daysPerYear;
-  if (!R.founders) return;
+  if (!count) return;
   const water = field(world, 'water');
   // the richest 5 × 5 stand of the species' food within reach of water (first found wins ties)
   const want = K[R.spawnOn.toUpperCase()], { w, h } = world;
@@ -49,7 +51,7 @@ function spawnSpecies(state, sp, rules) {
   }
   if (c < 0) for (let i = 0; i < water.length && c < 0; i++) if (water[i] === 0) c = i;
   const cx = c % world.w, cy = (c / world.w) | 0, now = absDay(state.time, rules);
-  for (let n = 0; n < R.founders; n++) {
+  for (let n = 0; n < count; n++) {
     let x = cx, y = cy;
     for (let tries = 0; tries < 50; tries++) {
       const tx = cx + int(rng, R.founderSpread * 2 + 1) - R.founderSpread;
@@ -62,6 +64,33 @@ function spawnSpecies(state, sp, rules) {
     state.animals.push(newAnimal(state, sp, n % 2 ? 'm' : 'f', now - age * D - int(rng, D), null,
       x + 0.5, y + 0.5, 0.7, founderGenes(sp, rng, rules)));
   }
+}
+
+/**
+ * The valley is not closed. Once a year, a species down to fewer than
+ * rules.wander.below animals (or its own wanderBelow), or with no male and
+ * female left to breed, may get a small group of wanderers from
+ * outside (chance rules.wander.chance). Counted in stats and the chronicle,
+ * so a run can tell a species that held on from one that was rescued.
+ */
+export function wanderIn(state, rules = RULES) {
+  const W = rules.wander;
+  if (!W || !W.chance) return;
+  const n = countBy(state.animals), pair = {};
+  for (const a of state.animals) {
+    if (!isAdult(a, state.time, rules) && a.born <= absDay(state.time, rules) - rules.time.daysPerYear) continue;
+    (pair[a.sp] ||= new Set()).add(a.sex);
+  }
+  for (const sp of Object.keys(rules.species)) {
+    const R = rules.species[sp];
+    // too few, or no pair left to breed (adults, or young of a year and more)
+    const stuck = n[sp] < (R.wanderBelow ?? W.below) || !pair[sp] || pair[sp].size < 2;
+    if (!R.wanderers || !stuck || next(state.rng) >= W.chance) continue;
+    spawnSpecies(state, sp, rules, R.wanderers);
+    state.stats.cur.arrivals[sp] += R.wanderers;
+    state.chronicle.push({ year: state.time.year, day: state.time.day, kind: 'arrival', sp, n: R.wanderers });
+  }
+  joinHerds(state, rules);
 }
 
 /** Every species' founding group. Herd species form their herds at once. */
@@ -81,14 +110,14 @@ function occupancy(state) {
 
 /** Best food cell for a solo animal within radius r, by food and crowding, near water. */
 function bestFoodCell(world, i, R, water, occ, r, rules) {
-  const { w, h } = world, x = i % w, y = (i / w) | 0;
-  let best = i, score = edible(world, i, rules, R) / (1 + R.crowding * Math.max(0, occ[i] - 1));
+  const { w, h } = world, x = i % w, y = (i / w) | 0, ed = eater(world, rules, R);
+  let best = i, score = ed(i) / (1 + R.crowding * Math.max(0, occ[i] - 1));
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const nx = x + dx, ny = y + dy;
     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
     const j = ny * w + nx;
     if (!walkable(world, j) || water[j] < 0 || water[j] > R.waterRange) continue;
-    const food = edible(world, j, rules, R);
+    const food = ed(j);
     if (food <= score) continue;
     const s = food / (1 + R.crowding * occ[j]) - 0.01 * Math.max(Math.abs(dx), Math.abs(dy));
     if (s > score) { score = s; best = j; }
@@ -135,12 +164,13 @@ function soloSteer(state, a, R, rules, occ, water) {
  * Apply a velocity; refuse to step onto lava or slope or off the map, and
  * into the river unless the animal is on its way somewhere (wading is for crossing).
  */
-function move(world, a, rules, mayWade) {
+function move(world, a, rules, mayWade, flies) {
   const here = cellOf(world, a);
-  const k = world.kind[here] === K.WATER ? rules.river.speed : 1;
+  const k = !flies && world.kind[here] === K.WATER ? rules.river.speed : 1;
   const ok = (x, y) => {
     if (x < 0.05 || y < 0.05 || x > world.w - 0.05 || y > world.h - 0.05) return false;
     const j = Math.floor(y) * world.w + Math.floor(x);
+    if (flies) return world.kind[j] !== K.LAVA;
     if (!passable(world, j)) return false;
     return mayWade || world.kind[j] !== K.WATER || world.kind[here] === K.WATER;
   };
@@ -168,7 +198,9 @@ export function hourStep(state, rules = RULES) {
   const water = field(world, 'water');
   const occ = occupancy(state);
   const info = herdHour(state, rules);
+  for (const [id, v] of packHour(state, rules)) info.set(id, v);
   const herds = membersByHerd(state);
+  const danger = threats(state, rules, info);
   const rng = () => next(state.rng);
   const dead = new Set();
 
@@ -178,7 +210,7 @@ export function hourStep(state, rules = RULES) {
     if (a.thirst > 0.15 && atWater(world, i)) a.thirst = 0;
 
     const adult = isAdult(a, time, rules);
-    if (a.energy < 1) {
+    if (a.energy < 1 && !eatsMeat(R)) {
       const bite = Math.min(edible(world, i, rules, R), R.bite * (adult ? 1 : R.juvBite));
       world.biomass[i] = r3(world.biomass[i] - bite);
       a.energy = r3(Math.min(1, a.energy + bite * R.foodValue));
@@ -186,7 +218,19 @@ export function hourStep(state, rules = RULES) {
 
     let vmax;
     const inf = a.herd !== null ? info.get(a.herd) : null;
-    if (inf) {
+    // prey bolt from a hunter that comes close
+    // (one dying of thirst goes to the water anyway)
+    let threat = null;
+    if (R.fleeRadius && a.thirst < 0.85) {
+      let td = R.fleeRadius;
+      for (const t of danger) { const d = Math.hypot(t.x - a.x, t.y - a.y); if (d < td) { td = d; threat = t; } }
+    }
+    if (threat) {
+      const dx = a.x - threat.x, dy = a.y - threat.y, d = Math.hypot(dx, dy) || 1;
+      a.vx = (dx / d) * R.speedTravel;
+      a.vy = (dy / d) * R.speedTravel;
+      vmax = R.speedTravel;
+    } else if (inf) {
       // at the river each thirsty member finds its own way to the bank, and
       // a very thirsty one breaks off toward the river at any time: the herd's
       // pull is dropped so it can't hold them a step short of the water
@@ -198,12 +242,12 @@ export function hourStep(state, rules = RULES) {
         vmax = R.speedTravel;
       } else {
         const [fx, fy] = boids(a, herds.get(a.herd), inf, R, world, rng, rules, occ);
-        vmax = inf.target ? R.speedTravel : R.speedGraze;
+        vmax = inf.speed ?? (inf.target ? R.speedTravel : R.speedGraze);
         a.vx = a.vx * 0.6 + fx;
         a.vy = a.vy * 0.6 + fy;
       }
     } else {
-      const [fx, fy, v] = soloSteer(state, a, R, rules, occ, water);
+      const [fx, fy, v] = eatsMeat(R) ? hunterSteer(state, a, R, rules, water) : soloSteer(state, a, R, rules, occ, water);
       vmax = v;
       a.vx += fx;
       a.vy += fy;
@@ -212,15 +256,16 @@ export function hourStep(state, rules = RULES) {
     if (sp > vmax) { a.vx *= vmax / sp; a.vy *= vmax / sp; }
     a.vx = r3(a.vx); a.vy = r3(a.vy);
     const before = cellOf(world, a);
-    move(world, a, rules, inf ? !!inf.target : !!a.path);
+    move(world, a, rules, !threat && (inf ? !!inf.target : !!a.path || a.go === 'h' || a.go === 'c'), !!R.flies);   // no bolting into the river
     const after = cellOf(world, a);
     if (after !== before) { occ[before]--; occ[after]++; }
 
-    if (world.kind[after] === K.WATER) {
+    if (world.kind[after] === K.WATER && !R.flies) {
       const p = (adult ? rules.river.drownAdult : rules.river.drownYoung) * R.drownScale;
       if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
     }
   }
+  contacts(state, rules, info, dead);
   if (dead.size) state.animals = state.animals.filter((a) => !dead.has(a));
 }
 
@@ -239,10 +284,14 @@ export function skipGraze(state, rules = RULES) {
     if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
   };
   const members = membersByHerd(state);
-  for (const h of state.herds) { const l = members.get(h.id); if (l.length) placeHerd(state, h, l, rules, onCross); }
+  for (const h of state.herds) {
+    const l = members.get(h.id);
+    if (l.length && !eatsMeat(rules.species[h.sp])) placeHerd(state, h, l, rules, onCross);
+  }
   const comp = components(world);
   for (const a of state.animals) {
     const R = rules.species[a.sp];
+    if (eatsMeat(R)) continue;   // hunt.huntDay
     let i = cellOf(world, a);
     if (a.herd === null) {
       let goal = bestFoodCell(world, i, R, water, occ, R.skipRadius, rules);
@@ -282,29 +331,18 @@ export function skipGraze(state, rules = RULES) {
 
 // ---------- the day layer ----------
 
-function nearestCell(world, i, ok, radius) {
-  const { w, h } = world, x = i % w, y = (i / w) | 0;
-  for (let r = 0; r <= radius; r++) {
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-      const j = ny * w + nx;
-      if (ok(j)) return j;
-    }
-  }
-  return -1;
-}
-
 /** Dawn: daily cost, deaths, breeding, nests and hatching, herds. */
 export function animalsDay(state, rules = RULES) {
   const { world, rng, time } = state, D = rules.time.daysPerYear;
   const now = absDay(time, rules), cur = state.stats.cur;
 
-  const alive = [];
+  const alive = [], count = {};
+  for (const a of state.animals) count[a.sp] = (count[a.sp] || 0) + 1;
   for (const a of state.animals) {
     const R = rules.species[a.sp];
     const adult = isAdult(a, time, rules);
+    // small game, every day: a fixed supply shared by the whole species
+    if (R.forage && a.energy < R.forageUpTo) a.energy = r3(Math.min(R.forageUpTo, a.energy + Math.min(R.forage, R.smallGame / count[a.sp])));
     a.energy = r3(a.energy - R.dailyCost * (adult ? 1 : R.juvCost) * a.genes.size);
     const years = ageDays(a, time, rules) / D;
     let cause = null;
@@ -315,21 +353,24 @@ export function animalsDay(state, rules = RULES) {
       if (years > R.oldYears) p += (years - R.oldYears) * R.oldMort;
       if (next(rng) < p) cause = !adult ? 'young' : years > R.oldYears ? 'old' : 'misfortune';
     }
-    if (cause) bumpDeath(state, a.sp, cause);
+    if (cause) { bumpDeath(state, a.sp, cause); leaveBody(state, a, cause, rules); }
     else alive.push(a);
   }
   state.animals = alive;
 
   // breeding, in each species' window
   const males = alive.filter((a) => a.sex === 'm' && isAdult(a, time, rules));
+  const held = countBy(alive);
   for (const a of alive) {
     const R = rules.species[a.sp];
     if (a.sex !== 'f' || time.day < R.breedFrom || time.day >= R.breedTo) continue;
+    if (R.territory && held[a.sp] >= R.territory) continue;   // the valley's hunting grounds are all held
     if (time.year - a.clutchYear < R.breedEveryYears || a.energy < R.breedEnergy || !isAdult(a, time, rules)) continue;
     const mate = males.find((m) => m.sp === a.sp && Math.hypot(m.x - a.x, m.y - a.y) <= R.mateRange);
     if (!mate) continue;
     const here = cellOf(world, a);
-    let spot = nearestCell(world, here, (j) => world.kind[j] === K.MUD, R.nestRange);
+    const nestKind = K[(R.nestOn || 'mud').toUpperCase()];
+    let spot = nearestCell(world, here, (j) => world.kind[j] === nestKind, R.nestRange);
     if (spot < 0) spot = nearestCell(world, here, (j) => walkable(world, j), 64);
     if (spot < 0) continue;
     const eggs = R.clutchMin + int(rng, R.clutchMax - R.clutchMin + 1);
@@ -344,7 +385,7 @@ export function animalsDay(state, rules = RULES) {
   for (const n of state.nests) {
     const R = rules.species[n.sp];
     if (now - n.laid < R.incubationDays) { keep.push(n); continue; }
-    const onMud = world.kind[n.y * world.w + n.x] === K.MUD;
+    const onMud = world.kind[n.y * world.w + n.x] === K[(R.nestOn || 'mud').toUpperCase()];
     const mother = alive.find((a) => a.id === n.mother);
     for (let e = 0; e < n.eggs; e++) {
       if (next(rng) >= (onMud ? R.eggSurviveMud : R.eggSurviveOther)) continue;

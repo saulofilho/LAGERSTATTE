@@ -15,6 +15,13 @@ function entry(world) {
 
 export function invalidate(world) { cache.delete(world); }
 
+/** Change one cell's fertility and keep the cached caps right (no full rebuild). */
+export function setFert(world, i, f, rules = RULES) {
+  world.fert[i] = f;
+  const e = cache.get(world);
+  if (e && e.caps) e.caps[i] = capOf(world.kind[i], f, e.capsRules || rules);
+}
+
 export function caps(world, rules = RULES) {
   const e = entry(world);
   if (!e.caps || e.capsRules !== rules) {
@@ -111,4 +118,19 @@ export function components(world) {
     label++;
   }
   return (e.comp = c);
+}
+
+/** The nearest cell (by rings) within `radius` of i that passes `ok`, or -1. */
+export function nearestCell(world, i, ok, radius) {
+  const { w, h } = world, x = i % w, y = (i / w) | 0;
+  for (let r = 0; r <= radius; r++) {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const j = ny * w + nx;
+      if (ok(j)) return j;
+    }
+  }
+  return -1;
 }

@@ -8,10 +8,11 @@ import { spawnFounders } from './animals.js';
 import { passable } from './derived.js';
 import { isSpecies } from './species.js';
 import { validGenes } from './genes.js';
-import { freshYear } from './stats.js';
+import { freshYear, fillYear } from './stats.js';
+import { K } from './world.js';
 import { joinHerds } from './herd.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function createState(seed, rules = RULES) {
   seed = seed >>> 0;
@@ -69,6 +70,22 @@ export function migrate(o, rules = RULES) {
       o.animals = keep.concat(o.animals);
     }
     joinHerds(o, rules);
+  }
+  if (o.v === 3 && Array.isArray(o.animals) && Array.isArray(o.herds)) {
+    // v4: the meat eaters arrive; carcasses; hunting state on animals and herds
+    o.v = 4;
+    for (const a of o.animals) Object.assign(a, { prey: a.prey ?? null, rest: a.rest ?? 0 });
+    for (const h of o.herds) Object.assign(h, { prey: h.prey ?? null, food: h.food ?? null, rest: h.rest ?? 0 });
+    if (!Array.isArray(o.carcasses)) o.carcasses = [];
+    if (o.stats && Array.isArray(o.stats.perYear)) o.stats.perYear.forEach(fillYear);
+    if (o.stats && o.stats.cur) fillYear(o.stats.cur);
+    const arrive = Object.keys(rules.species).filter((sp) => rules.species[sp].eats === 'meat' && !o.animals.some((a) => a.sp === sp));
+    if (arrive.length) {
+      const keep = o.animals;
+      o.animals = [];
+      spawnFounders(o, { ...rules, species: Object.fromEntries(arrive.map((sp) => [sp, rules.species[sp]])) });
+      o.animals = keep.concat(o.animals);
+    }
   }
   return o;
 }
@@ -130,8 +147,10 @@ export function validate(s, rules = RULES) {
     for (const [n, h] of s.herds.entries()) {
       if (!isObj(h) || !isInt(h.id, 1, s.nextId - 1) || herdIds.has(h.id)) { e.push(`herds[${n}].id invalid`); continue; }
       herdIds.add(h.id); ids.add(h.id);
-      if (!isSpecies(h.sp) || !['graze', 'travel', 'drink'].includes(h.mode) || !Array.isArray(h.path)
+      if (!isSpecies(h.sp) || !['graze', 'travel', 'drink', 'hunt', 'feed', 'rest'].includes(h.mode) || !Array.isArray(h.path)
         || !h.path.every((c) => isInt(c, 0, s.world.w * s.world.h - 1))) e.push(`herds[${n}] fields invalid`);
+      if ((h.prey !== null && !isInt(h.prey, 1, s.nextId - 1)) || (h.food !== null && !isInt(h.food, 1, s.nextId - 1)) || !isInt(h.rest, 0, 1000))
+        e.push(`herds[${n}] hunting fields invalid`);
     }
     const inMap = (x, y) => isInt(x, 0, s.world.w - 1) && isInt(y, 0, s.world.h - 1);
     for (const [n, a] of s.animals.entries()) {
@@ -143,8 +162,11 @@ export function validate(s, rules = RULES) {
       if (a.sex !== 'f' && a.sex !== 'm') e.push(`${at}.sex invalid`);
       if (!isInt(a.born, -1000 * D, s.time.year * D + s.time.day)) e.push(`${at}.born invalid`);
       if (a.mother !== null && !isInt(a.mother, 1, s.nextId - 1)) e.push(`${at}.mother invalid`);
+      const flies = rules.species[a.sp] && rules.species[a.sp].flies;
       if (typeof a.x !== 'number' || typeof a.y !== 'number' || !(a.x >= 0 && a.x < s.world.w && a.y >= 0 && a.y < s.world.h)
-        || !passable(s.world, Math.floor(a.y) * s.world.w + Math.floor(a.x))) e.push(`${at} stands off the land`);
+        || (flies ? s.world.kind[Math.floor(a.y) * s.world.w + Math.floor(a.x)] === K.LAVA : !passable(s.world, Math.floor(a.y) * s.world.w + Math.floor(a.x))))
+        e.push(`${at} stands off the land`);
+      if ((a.prey !== null && !isInt(a.prey, 1, s.nextId - 1)) || !isInt(a.rest, 0, 1000)) e.push(`${at} hunting fields invalid`);
       if (typeof a.vx !== 'number' || typeof a.vy !== 'number' || !Number.isFinite(a.vx + a.vy)) e.push(`${at} velocity invalid`);
       if (a.herd !== null && !herdIds.has(a.herd)) e.push(`${at}.herd unknown`);
       if (a.herd !== null && rules.species[a.sp] && !rules.species[a.sp].herd) e.push(`${at} is solitary but in a herd`);
@@ -154,6 +176,13 @@ export function validate(s, rules = RULES) {
       if (!validGenes(a.genes)) e.push(`${at}.genes invalid`);
       if (!Number.isInteger(a.clutchYear) || (a.fx !== 1 && a.fx !== -1)) e.push(`${at} fields invalid`);
       if (e.length > 20) break;
+    }
+    for (const [n, c] of s.carcasses.entries()) {
+      const at = `carcasses[${n}]`;
+      if (!isObj(c) || !isInt(c.id, 1, s.nextId - 1) || ids.has(c.id)) { e.push(`${at}.id invalid`); continue; }
+      ids.add(c.id);
+      if (!isSpecies(c.sp) || !inMap(c.x, c.y) || typeof c.kg !== 'number' || !(c.kg >= 0 && c.kg <= 100) || !Number.isInteger(c.died) || typeof c.cause !== 'string')
+        e.push(`${at} fields invalid`);
     }
     for (const [n, x] of s.nests.entries()) {
       const at = `nests[${n}]`;

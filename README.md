@@ -6,7 +6,7 @@ You don't control the valley. You keep a paleontologist's notebook: tag an anima
 
 ## Status
 
-**Phase 3 of 7 — herds and A\*.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
+**Phase 4 of 7 — hunters and carcasses.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
 
 What works now:
 
@@ -18,9 +18,14 @@ What works now:
 - Time in two layers: one tick per hour, one day step at dawn. Skip a day, a season, a year or ten years: skipping runs the day steps without walking the hours; a herd jumps to good pasture nearby, or a day's walk toward better grass.
 - Two themes you can switch between: **Field Plate** (bone paper and graphite-green ink, the default) and **Alpenglow Neon** (saturated blue with orange and pink rim light). Night falls in five dither steps; the lava keeps glowing.
 - A plants view that shows each cell's food as dither, and charts of both species and of plant cover per year.
-- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers.
+- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers, Phase 3 saves get the hunters.
 
-Predators and carcasses come next.
+- **Sickleclaws** hunt in packs of three to six. A hungry pack picks the weakest animal it can see (the young and slow first), runs it down and shares the kill. **Ironjaws** hunt alone and wait at the ford, where everyone comes to drink; they take young Hillmovers too. Prey bolt from a hunter that comes close. Rare prey is hard to find (a Holling type III response, per prey species), so a hunter can't eat a herd to the last. Between kills hunters live on small game, which feeds only a few of them. A full valley holds only so many hunters: past that they stop laying.
+- Every death leaves a body that rots into the soil, which grows richer where something died. **Ashwings** never hunt: they fly, circle over carcasses and eat what's left. At night the hunters' eyes glow.
+- The valley is small and holds a handful of hunters, so a kind sometimes dies out here, or is left with no pair to breed. Now and then a small group of wanderers comes in from outside; the chronicle notes it, and the runner counts it.
+- Charts for the grazers and the hunters, a HUD count of every species and of carcasses, and the cell readout names a body and its meat.
+
+Genes, mutation and the trait charts come next.
 
 ### Controls
 
@@ -44,17 +49,27 @@ They check that a seed always gives the same valley, that save → load → cont
 
 Phase 2 adds the animals' checks: founders start on dry land near water, nests go on the mud in the early wet season and hatch, 30 years hour by hour keep both species alive without thirst deaths.
 
-Phase 3 adds A\* on hand-made maps (shortest path, around a lava wall, wading versus walking round, no way through, same answer every time), and checks that nobody ever stands on lava or slope, herds stay valid (one species, never over 40, split and merge), herds travel and animals cross the river, a skip leaves everyone on dry land, and Phase 2 saves upgrade. The exit test runs 300 years on 20 seeds and fails if any species dies out or runs away; it is split over `test/exit-1…4.test.mjs` so the seeds run in parallel. The whole suite takes about 5 minutes.
+Phase 3 adds A\* on hand-made maps (shortest path, around a lava wall, wading versus walking round, no way through, same answer every time), and checks that nobody ever stands on lava or slope, herds stay valid (one species, never over 40, split and merge), herds travel and animals cross the river, a skip leaves everyone on dry land, and Phase 2 saves upgrade. 
+
+Phase 4 checks founders of every hunter, bodies sized by species and age (the drowned leave none), rot feeding the soil, kills counted for the hunter, hunting hour by hour, wanderers, Phase 3 saves upgrading, bad carcasses refused, and save → load → continue with hunting. The exit test (`test/exit.test.mjs`) runs the headless runner, 500 years × 20 seeds: every species alive at year 500 in at least 18 seeds, at least two predator–prey cycles in at least 18, Hillmovers never lost and Reedbacks rarely, wanderers needed in at most a tenth of the years, and nothing running away. The whole suite takes about 40 seconds.
 
 For a quick look at the populations without the tests: `node tools/check.mjs 300 1 2 3` (years, then seeds), or `node tools/check.mjs --hourly 40 1` to walk every hour.
 
+The headless runner runs many seeds at once, one process each, and writes `tools/out/headless.csv` and `headless.json`:
+
+```bash
+node tools/headless.mjs --years 500 --seeds 1-20
+```
+
+Add `--rules over.json` to try other values without touching `sim/rules.js`.
+
 ## Layout
 
-- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (fixed traits for now), `animals` (whole lives), `herd` (boids, herd decisions, split and merge), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
+- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (fixed traits for now), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
 - `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`.
 - `main.js` — the real clock, input, localStorage.
 - `test/` — `node:test` checks.
-- `tools/` — `serve.py` (a local server that never lets the browser cache modules), `check.mjs` (population over the years).
+- `tools/` — `serve.py` (a local server that never lets the browser cache modules), `check.mjs` (population over the years), `headless.mjs` (the many-seed runner).
 
 ## Principles
 

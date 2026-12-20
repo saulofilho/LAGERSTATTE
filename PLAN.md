@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 3 done (herds and A*).** Next: Phase 4, predator and carcass, with the headless runner. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **Phase 4 done (hunters and carcasses).** Next: Phase 5, genes and trait charts. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -159,11 +159,24 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Recorded bands (exit test, seeds 1–20, years 50–299, skip): Reedbacks 14 to 146, Hillmovers 15 to 131; the test allows 5–300 and 3–200. Hour by hour (40 years, seeds 1–6): Reedbacks 17 to 110, Hillmovers 19 to 47, no deaths from thirst.
 - Known limits: hourly and skipped runs settle at different levels (skipped Hillmovers do better, since a skipped day has no commute between water and forest); the full suite takes about 5 minutes, the exit test split over four files so they run in parallel.
 
-### Phase 4 — Predator and carcass
+### Phase 4 — Predator and carcass ✅
 - `hunt`, `carcass`; Sickleclaw pack first, then Ironjaw and Ashwing.
 - **`tools/headless.mjs` before any visual polish**: runs 500 years × 20 seeds with `skip`, prints per seed: survival of each species, min/max population, number of predator–prey cycles, years to extinction if any. Writes a CSV and a small summary.
 - **Exit test**: predator–prey oscillation without collapse: every species alive at year 500 in at least 18 of 20 seeds; at least two clear cycles in the predator–prey series.
 - Only after that: hunting visuals, carcass sprites, scavenger circles.
+
+- Built with: `hunt.js` (packs and solitary hunters; hourly: pack modes rest, drink, feed, hunt, travel; Ironjaw waits at the bank; prey bolt from a hunter within `fleeRadius`, never into the river, unless dying of thirst) and `carcass.js` (every death but drowning leaves a body sized by species and age; it rots `carcass.rot` a day into the cell's fertility, through `setFert`, which keeps the cached caps right). In `skip()` each hungry hunting unit eats from a carcass in sight or makes one strike, else walks a day toward prey. Save v4: v3 saves get the hunters, carcasses and hunting fields.
+- What it took to make hunters and prey live together (the runner showed each failure):
+  1. A Reedback gave too little meat (1 unit, a pack needed a kill every 3 days). Meat per body went up (Reedback 3, Hillmover 10) and hunters' upkeep down.
+  2. Choosing prey by meat had hunters kill every adult Reedback, leaving young with no breeders. Prey is now chosen by ease and weakness, size counting only as a fourth root: the young and weak first.
+  3. A Holling type III response (`halfPrey`), **per prey species**: with one shared count, plentiful young Hillmovers kept Reedbacks easy to find down to the last eight.
+  4. Small game (`forage`, shared from a fixed `smallGame` supply, only up to `forageUpTo`): a few hunters can live and breed between hunts; many can't.
+  5. `territory`: no laying once the valley holds that many of a hunter (Sickleclaw 10, Ironjaw 3); without it packs overshot to 18 and ate the Reedbacks out.
+  6. Ironjaw takes young Hillmovers; adult Reedbacks are hard for it.
+  7. Wanderers (`rules.wander`): once a year a species with fewer than 2 (Reedbacks: 8) or with no breeding pair has a 0.2 chance of a small group coming in from outside. The last Sickleclaws of a seed were often all males; that, not hunger, ended them.
+- Recorded (headless, 500 years × 20 seeds, skip): alive at year 500 — Reedback, Hillmover, Sickleclaw, Ironjaw 20/20, Ashwing 19/20; never locally extinct — Hillmover 20, Reedback 15, Ashwing 8, Sickleclaw 7, Ironjaw 1 of 20; Sickleclaw cycles 3–10 per seed; wanderers came in at most 41 of 500 years for any species. Bands from year 50: Reedback 0–150, Hillmover 7–93, Sickleclaw 0–21, Ironjaw 0–6, Ashwing 0–79. Hour by hour (40 years, seeds 1–4): Reedback 5–72, Hillmover 17–39, every species alive, thirst under 2% of deaths.
+- The exit test is the plan's, plus: Hillmovers never lost, Reedbacks held in at least 12 seeds, wanderers in at most 10% of years, caps on every species.
+- Known limits: the valley holds a handful of hunters (Ironjaw 2–5), so they live as a sink kept by wanderers more than as a closed population; Reedbacks run lower than in Phase 3 (they were 14–146 alone). Hour by hour, hunting near the ford is a little harder on Reedbacks than skipped days are. The suite is down to about 40 seconds (the herds and hunters cost less now that predators keep numbers down).
 
 ### Phase 5 — Genes and trait charts
 - Real `genes`: inheritance, mutation, trait costs; lineages (mother ids).

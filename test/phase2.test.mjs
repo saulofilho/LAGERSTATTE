@@ -65,16 +65,18 @@ test('females lay on mud in the early wet season, and nests hatch', () => {
   assert.ok(nests.every((n) => n.laid >= RULES.species.reedback.breedFrom && n.laid < RULES.species.reedback.breedTo));
 });
 
-// Hourly runs, recorded 2026-12-19 over 40 years on seeds 1-6: Reedbacks
-// 17..110, Hillmovers 19..47, no deaths from thirst.
+// Hourly runs, recorded 2026-12-20 over 40 years on seeds 1-4 (Phase 4,
+// with hunters): Reedbacks 5..72, Hillmovers 17..39, Sickleclaws 1..8,
+// Ironjaws 1..4, Ashwings 5..22; thirst under 2% of deaths.
 test('hourly life: 30 years on two seeds, no extinction, the river keeps them alive', () => {
   for (const seed of [1, 2]) {
     const s = hours(createState(seed), 24 * D * 30);
     for (const sp of Object.keys(RULES.species)) {
       assert.ok(s.animals.some((a) => a.sp === sp), `seed ${seed}: ${sp} extinct`);
+      const floor = RULES.species[sp].eats === 'meat' ? 0 : 3;   // a handful of hunters may dip to none for a while
       for (const y of s.stats.perYear.slice(5)) {
         const [lo, hi] = y.pop[sp];
-        assert.ok(lo >= 3 && hi <= 300, `seed ${seed} ${sp} year ${y.year}: ${lo}..${hi}`);
+        assert.ok(lo >= floor && hi <= 300, `seed ${seed} ${sp} year ${y.year}: ${lo}..${hi}`);
       }
       const d = deathsOf(s, sp), all = Object.values(d).reduce((a, b) => a + b, 0);
       assert.ok((d.thirst || 0) <= all * 0.05, `seed ${seed}: ${d.thirst} of ${all} ${sp} deaths from thirst`);
@@ -83,7 +85,7 @@ test('hourly life: 30 years on two seeds, no extinction, the river keeps them al
 });
 
 // The Phase 2 exit test (Reedbacks, 300 years × 20 seeds) now runs for
-// every species in exit-*.test.mjs.
+// every species, 500 years, in exit.test.mjs.
 
 test('a version 1 save is migrated, not refused', () => {
   const s = JSON.parse(serialize(createState(6)));
@@ -105,5 +107,6 @@ test('bad animals are refused', () => {
   assert.throws(() => parse(bad((o) => { o.animals[0].genes = { size: 1 }; })), /genes/);
   assert.throws(() => parse(bad((o) => { o.animals[0].sex = 'x'; })), SaveError);
   assert.doesNotThrow(() => parse(serialize(good)));
-  assert.equal(census(good).reedback.total + census(good).hillmover.total, good.animals.length);
+  const c = census(good);
+  assert.equal(Object.keys(RULES.species).reduce((n, sp) => n + c[sp].total, 0), good.animals.length);
 });
