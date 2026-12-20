@@ -4,14 +4,20 @@
 import { RULES } from './rules.js';
 import { r3 } from './rng.js';
 import { setFert } from './derived.js';
+import { buryDeath, buryScraps } from './fossil.js';
 
 const D = (rules) => rules.time.daysPerYear;
 const isAdultAt = (a, time, rules) =>
   time.year * D(rules) + time.day - a.born >= rules.species[a.sp].matureYears * D(rules);
 
-/** Leave a body. Drowned animals are carried off by the river. Returns the carcass or null. */
+/**
+ * Leave a body, and roll for a fossil. Drowned animals are carried off by
+ * the river (no body; they may still settle in its silt). Returns the
+ * carcass or null.
+ */
 export function leaveBody(state, a, cause, rules = RULES) {
-  if (cause === 'drowned') return null;
+  if (cause === 'drowned') { buryDeath(state, a, 'drowned', rules); return null; }
+  const fos = buryDeath(state, a, null, rules);
   const [adult, young] = rules.carcass.meat[a.sp];
   const c = {
     id: state.nextId++, sp: a.sp, cause,
@@ -20,6 +26,7 @@ export function leaveBody(state, a, cause, rules = RULES) {
     kg: isAdultAt(a, state.time, rules) ? adult : young,
     died: state.time.year * D(rules) + state.time.day,
   };
+  if (fos) c.fos = true;      // already in the record whole: its scraps don't count again
   state.carcasses.push(c);
   return c;
 }
@@ -48,6 +55,7 @@ export function rotDay(state, rules = RULES) {
       if (f !== world.fert[i]) setFert(world, i, r3(f), rules);
     }
     if (c.kg > 0 && now - c.died < C.keepDays) keep.push(c);
+    else buryScraps(state, c, rules);
   }
   state.carcasses = keep;
 }

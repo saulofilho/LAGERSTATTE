@@ -11,6 +11,8 @@ import { freshYear, countBy } from './stats.js';
 import { traitStats } from './genes.js';
 import { huntDay } from './hunt.js';
 import { rotDay } from './carcass.js';
+import { openYear, closeYear, climateDay } from './climate.js';
+import { layerNow } from './fossil.js';
 
 export { seasonOf };
 
@@ -32,12 +34,17 @@ function recordDaily(state, rules) {
 export function dayStep(state, rules = RULES) {
   const t = state.time;
   if (t.day === 0 && t.year > 0) {
-    state.stats.perYear.push({ year: t.year - 1, ...state.stats.cur, popEnd: countBy(state.animals), traits: traitStats(state.animals) });
+    closeYear(state, rules);
+    const L = layerNow(state);
+    state.stats.perYear.push({ year: t.year - 1, ...state.stats.cur, popEnd: countBy(state.animals), traits: traitStats(state.animals),
+      layer: L.type, fossils: L.fossils.length, fish: Math.round(state.fish) });
     state.stats.cur = freshYear();
     yearStep(state, rules);
     wanderIn(state, rules);
+    openYear(state, rules);
   }
-  growDay(state.world, seasonOf(t.day, rules), rules);
+  climateDay(state, rules);
+  growDay(state.world, seasonOf(t.day, rules), rules, state.climate.rain);
   rotDay(state, rules);
   animalsDay(state, rules);
   recordDaily(state, rules);

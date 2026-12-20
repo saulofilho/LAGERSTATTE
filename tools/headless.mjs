@@ -82,7 +82,7 @@ if (isChild) {
   const sps = Object.keys(rules.species);
   process.send({
     seed, ms: Date.now() - t0,
-    years: s.stats.perYear.map((y) => ({ year: y.year, end: y.popEnd, pop: y.pop, kills: y.kills, deaths: y.deaths, arrivals: y.arrivals, traits: y.traits })),
+    years: s.stats.perYear.map((y) => ({ year: y.year, end: y.popEnd, pop: y.pop, kills: y.kills, deaths: y.deaths, arrivals: y.arrivals, traits: y.traits, layer: y.layer, fossils: y.fossils })),
     species: sps,
   }, () => process.exit(0));   // exit only once the message is out
 }
@@ -144,6 +144,10 @@ async function main() {
       row.species[sp] = { alive: end[end.length - 1] > 0, held: extinctions === 0, min: lo, max: hi,
         extinctYear: gone >= 0 ? gone : null, extinctions, rescues, cycles: cycles(end.slice(50)), kills, traits };
     }
+    // the record: fossils per full century, and the year types
+    row.centuries = [];
+    for (let c = 0; c + 100 <= r.years.length; c += 100) row.centuries.push(r.years.slice(c, c + 100).reduce((a, y) => a + (y.fossils || 0), 0));
+    row.layers = r.years.reduce((m, y) => ((m[y.layer] = (m[y.layer] || 0) + 1), m), {});
     summary.perSeed.push(row);
     for (const y of r.years) csv.push(`${r.seed},${y.year},` + r.species.map((sp) => `${y.end[sp] ?? 0},${y.pop[sp][0]},${y.pop[sp][1]}`).join(','));
     lines.push(`seed ${String(r.seed).padStart(2)} (${(r.ms / 1000).toFixed(1)} s) ` + r.species.map((sp) => {
@@ -152,13 +156,16 @@ async function main() {
     }).join(' | ') + '\n         speed ' + r.species.map((sp) => {
       const v = row.species[sp].traits.speed;
       return v ? `${sp.slice(0, 5)} ${v[0].toFixed(2)}→${v[1].toFixed(2)}` : `${sp.slice(0, 5)} -`;
-    }).join('  '));
+    }).join('  ') + `\n         fossils per century ${row.centuries.join(' ')} · layers ${['dry', 'wet', 'flood', 'ash'].map((t) => `${t} ${row.layers[t] || 0}`).join(', ')}`);
   }
   const sps = results[0].species;
   summary.alive = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].alive).length]));
   // prey speed: in how many seeds the late mean is above the first year's
   summary.faster = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].traits.speed && r.species[sp].traits.speed[1] > r.species[sp].traits.speed[0]).length]));
   summary.held = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].held).length]));
+  const cent = summary.perSeed.flatMap((r) => r.centuries);
+  summary.fossilsPerCentury = cent.length ? [Math.min(...cent), Math.max(...cent)] : null;
+  summary.eruptions = summary.perSeed.reduce((a, r) => a + (r.layers.ash || 0), 0);
   summary.allAlive = summary.perSeed.filter((r) => sps.every((sp) => r.species[sp].alive)).length;
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/headless.csv`, csv.join('\n') + '\n');
@@ -168,5 +175,6 @@ async function main() {
     + ` · every species: ${summary.allAlive}/${seeds.length}\n`
     + `never locally extinct: ` + sps.map((sp) => `${sp} ${summary.held[sp]}/${seeds.length}`).join(', ')
     + `\nfaster at the end than at the start: ` + sps.map((sp) => `${sp} ${summary.faster[sp]}/${seeds.length}`).join(', ')
+    + (summary.fossilsPerCentury ? `\nfossils per century: ${summary.fossilsPerCentury.join('..')} · eruptions in all seeds: ${summary.eruptions}` : '')
     + ` · x = local extinctions, r = years wanderers came · ${((Date.now() - t0) / 1000).toFixed(0)} s on ${jobs} cores`);
 }

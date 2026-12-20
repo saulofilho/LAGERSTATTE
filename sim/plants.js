@@ -9,9 +9,9 @@ import { next, r3 } from './rng.js';
 export const seasonOf = (day, rules = RULES) => (day < rules.time.wetDays ? 'wet' : 'dry');
 
 /** One dawn of growth: logistic toward the cell's cap, plus seed rain, minus dry-season wilt. */
-export function growDay(world, season, rules = RULES) {
+export function growDay(world, season, rules = RULES, rain = 1) {
   const P = rules.plants;
-  const rate = season === 'wet' ? P.growWet : P.growDry;
+  const rate = season === 'wet' ? P.growWet * rain : P.growDry;
   const wilt = season === 'dry' ? P.wiltDry : 0;
   const { biomass, kind } = world;
   const wiltK = KINDS.map((k) => (P.wiltBy && P.wiltBy[k] !== undefined ? P.wiltBy[k] : 1));
@@ -25,14 +25,16 @@ export function growDay(world, season, rules = RULES) {
   }
 }
 
-/** Once a year: ash fields slowly turn back to fertile ground. Uses the state's rng. */
+/** Once a year: ash fields slowly weather back into what grew there before (or ground). Uses the state's rng. */
 export function yearStep(state, rules = RULES) {
   const { world } = state;
   const P = rules.plants;
   for (let i = 0; i < world.kind.length; i++) {
     if (world.kind[i] !== K.ASH) continue;
     if (next(state.rng) < P.ashRecover) {
-      world.kind[i] = K.GROUND;
+      const was = world.buried && world.buried[i];
+      world.kind[i] = was ?? K.GROUND;
+      if (was !== undefined) delete world.buried[i];
       world.fert[i] = P.ashFertility;
       invalidate(world);
     }

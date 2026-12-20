@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 5 done (genes and trait drift).** Next: Phase 6, climate, eruption, fossils and the strata view. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **Phase 6 done (climate, fossils and the strata).** Next: Phase 7, chronicle, notebook, sound and save. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -189,11 +189,19 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Recorded (500 years × 20 seeds): Reedback speed up in 20/20 seeds (by 0.03 to 0.24 over 300 years), size up too; Hillmover speed up in 18/20; the hunters' speed doesn't follow much (Sickleclaw up in 8/20: too few of them, too often renewed by wanderers). Alive at year 500: all 20/20 but Ironjaw and Ashwing 19/20; never locally extinct: Hillmover 20, Reedback 16. Neutral (300 years × 20 seeds, selection off): grazer traits up in 7–13 of 20 seeds, mean change at most 0.012.
 - Known limits: the arms race is one-sided, prey evolve and hunters mostly don't; colour is neutral until night ambush can use it (Phase 6 or later).
 
-### Phase 6 — Climate, eruption, fossils, strata view
+### Phase 6 — Climate, eruption, fossils, strata view ✅
 - `climate` (seasons, floods, eruption), `fossil`, strata layers in state.
 - The strata view: layers, compaction, fossils, hover, dig box.
 - Mudgar in the river.
 - Tests: a forced eruption in a test seed makes an ash layer and a fossil cluster; fossil counts per 100 years land in a band.
+
+- Built with: `climate.openYear` at each year's first dawn draws rain (0.8–1.2 × wet-season growth), a flood day (chance 0.14, days 12–47) and an eruption day (chance 0.008), and opens the year's layer: ash if it erupts, else flood, else dry or wet by the rain. `climateDay` runs them. A flood covers the flood plain (dry land within 2 steps of the bank): drowns 12% of the young and 2% of the adults caught there (cause `flood`), buries every nest and body there, adds 0.12 fertility, strands 12% of the Mudgar (up to 14 bodies of 0.4 meat). An eruption turns ground, ferns and conifers within 16 cells to ash (more often near the cone), remembering what grew there (`world.buried`: ash weathers back into it, not into ground); kills with chance 0.7 × (1 − d/16) under the cone plus 0.06 anywhere (fumes); kills 35% of the Mudgar, up to 12 of them into the ash layer.
+- Mudgar: one number, `state.fish`, logistic growth in the wet season (cap 400), 0.4% loss a dry day; not animals, no SPECIES entry (they'd need their own movement and they'd crowd the herd code). Fish carcasses and fish fossils carry `sp: 'mudgar'`.
+- Fossils (`fossil.js`): every death rolls once, at the cell where it happened: 0.18 on mud, river or bank, 0.008 elsewhere, 0.3 drowned, 0.55 in a flood, 0.9 under ash. A body that wasn't fossilized whole may leave fragments when it's gone (0.04 wet, × 0.2 dry). Lost clutches 0.3. Some 0.2% of the Mudgar a year settle in the silt. A fossil is { sp, id, part, x }; layers are { year, type, th, fossils }. Save v6.
+- Strata view (`render/strata.js`): 4 px per valley column; thickness `th × e^(−age/45)`, at least 1 px (2 for ash); patterns by type (dry sparse, wet dense, flood laminae, ash pale with a hard base); fossils as bone glyphs with an ink outline, a dot when their layer is thinner than the glyph; year labels every 20 years and on ash; dig box ±6 columns and ±10 px, its finds grouped in a list. The dig lives in `state.notebook.dig` (the sim never reads it).
+- What changed on the way: eruptions first killed nobody: the herds keep away from the bare cone, and the river was out of the ash's reach. The valley-wide fumes and ash on the whole river made every eruption a real cluster (13–20 fossils against a median of 1 a year).
+- Recorded (500 years × 20 seeds): fossils per century 105..240; 89 eruptions; layers about 42% dry, 42% wet, 14% flood, 1% ash. Every species alive at year 500 in 18–20 seeds; Reedbacks faster in 19/20, Hillmovers 18/20.
+- Known limits: the flood doesn't move the water on the map, it acts for one dawn; trackways aren't recorded yet.
 
 ### Phase 7 — Chronicle, notebook, sound, save
 - `chronicle` records and their sentences; the chronicle panel.

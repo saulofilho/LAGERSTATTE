@@ -11,8 +11,11 @@ import { validGenes } from './genes.js';
 import { freshYear, fillYear } from './stats.js';
 import { K } from './world.js';
 import { joinHerds } from './herd.js';
+import { openYear } from './climate.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
+export const LAYER_TYPES = Object.freeze(['dry', 'wet', 'flood', 'ash']);
+export const PARTS = Object.freeze(['skel', 'juv', 'frag', 'eggs', 'fish']);
 
 export function createState(seed, rules = RULES) {
   seed = seed >>> 0;
@@ -31,8 +34,11 @@ export function createState(seed, rules = RULES) {
     chronicle: [],
     stats: { perYear: [], cur: freshYear() },
     notebook: { tagged: [], dig: null },
+    climate: null,
+    fish: rules.fish.start,
   };
   spawnFounders(state, rules);
+  openYear(state, rules);
   return state;
 }
 
@@ -102,6 +108,15 @@ export function migrate(o, rules = RULES) {
       n.mg ??= { ...(m ? m.genes : base) };
       n.fg ??= { ...(f ? f.genes : base) };
     }
+  }
+  if (o.v === 5 && o.time && o.world && o.stats && Array.isArray(o.stats.perYear)) {
+    // v6: climate, the Mudgar, and the strata (earlier years get plain layers with nothing in them)
+    o.v = 6;
+    o.fish ??= rules.fish.start;
+    o.climate ??= { rain: 1, flood: -1, erupt: -1 };
+    o.world.buried ??= {};
+    if (!Array.isArray(o.strata) || !o.strata.length)
+      o.strata = Array.from({ length: o.time.year + 1 }, (_, y) => ({ year: y, type: 'wet', th: rules.fossil.thick.wet, fossils: [] }));
   }
   return o;
 }
@@ -198,7 +213,7 @@ export function validate(s, rules = RULES) {
       const at = `carcasses[${n}]`;
       if (!isObj(c) || !isInt(c.id, 1, s.nextId - 1) || ids.has(c.id)) { e.push(`${at}.id invalid`); continue; }
       ids.add(c.id);
-      if (!isSpecies(c.sp) || !inMap(c.x, c.y) || typeof c.kg !== 'number' || !(c.kg >= 0 && c.kg <= 100) || !Number.isInteger(c.died) || typeof c.cause !== 'string')
+      if (!(isSpecies(c.sp) || c.sp === 'mudgar') || !inMap(c.x, c.y) || typeof c.kg !== 'number' || !(c.kg >= 0 && c.kg <= 100) || !Number.isInteger(c.died) || typeof c.cause !== 'string')
         e.push(`${at} fields invalid`);
     }
     for (const [n, x] of s.nests.entries()) {
@@ -209,6 +224,24 @@ export function validate(s, rules = RULES) {
         e.push(`${at} fields invalid`);
       if (!isInt(x.line, 1, s.nextId - 1) || !validGenes(x.mg, rules) || !validGenes(x.fg, rules)) e.push(`${at} genomes invalid`);
     }
+  }
+  if (!e.length) {
+    // the record: one layer per year so far, in order, the last one this year's
+    if (s.strata.length !== s.time.year + 1) e.push(`strata has ${s.strata.length} layers for ${s.time.year + 1} years`);
+    let bad = 0;
+    for (const [n, L] of s.strata.entries()) {
+      if (bad > 3) break;
+      if (!isObj(L) || L.year !== n || !LAYER_TYPES.includes(L.type) || !isInt(L.th, 1, 50) || !Array.isArray(L.fossils)) { e.push(`strata[${n}] invalid`); bad++; continue; }
+      for (const f of L.fossils)
+        if (!isObj(f) || !(isSpecies(f.sp) || f.sp === 'mudgar') || !PARTS.includes(f.part) || !isInt(f.x, 0, s.world.w - 1) || !isInt(f.id, 0, s.nextId - 1)) { e.push(`strata[${n}] has a bad fossil`); bad++; break; }
+    }
+    const c = s.climate;
+    if (!isObj(c) || typeof c.rain !== 'number' || !(c.rain > 0 && c.rain < 5) || !isInt(c.flood, -1, rules.time.daysPerYear - 1) || !isInt(c.erupt, -1, rules.time.daysPerYear - 1))
+      e.push('climate invalid');
+    if (typeof s.fish !== 'number' || !(s.fish >= 0 && s.fish <= rules.fish.cap + 1)) e.push('fish invalid');
+    const b = s.world.buried;
+    if (b !== undefined && (!isObj(b) || Object.entries(b).some(([i, k]) => !isInt(+i, 0, s.world.w * s.world.h - 1) || !isInt(k, 0, KINDS.length - 1))))
+      e.push('world.buried invalid');
   }
   if (!isObj(s.stats) || !Array.isArray(s.stats.perYear)) e.push('stats.perYear missing');
   if (!isObj(s.notebook) || !Array.isArray(s.notebook.tagged)) e.push('notebook missing');

@@ -103,6 +103,21 @@ export function createValley(canvas) {
     og.putImageData(id, 0, 0);
   }
 
+  // Mudgar: a glint for every ten fish, moving through the river cells
+  let water = null, waterKey = '';
+  function drawFish(state, theme, frame) {
+    const w = state.world, wk = `${state.seed}|${w.kind.length}`;
+    if (wk !== waterKey) { water = []; for (let i = 0; i < w.kind.length; i++) if (w.kind[i] === K.WATER) water.push(i); waterKey = wk; }
+    if (!water.length) return;
+    const n = Math.round(state.fish / 10), f = frame >> 5;
+    g.fillStyle = theme.bone;
+    for (let k = 0; k < n; k++) {
+      const i = water[Math.floor(hash(k, f + (k % 7), 91) * water.length)];
+      const x = (i % w.w) * TILE + 1 + Math.floor(hash(k, f, 92) * 5), y = ((i / w.w) | 0) * TILE + 1 + Math.floor(hash(k, f, 93) * 6);
+      g.fillRect(x, y, 2, 1);
+    }
+  }
+
   function drawLava(theme, lv, frame) {
     const f = Math.floor(frame / 8);
     g.fillStyle = theme.hot;
@@ -130,6 +145,7 @@ export function createValley(canvas) {
       const k = `${theme.id}|${view}|${state.seed}|${t.year}|${t.day}|${phase}`;
       if (k !== key) { buildTerrain(state, theme, view, phase); key = k; }
       g.drawImage(off, 0, 0);
+      drawFish(state, theme, frame);
       const eyes = creatures.draw(g, state, theme, frame);
       const lv = view === 'plants' ? 0 : nightLevel(hour);
       if (lv) g.drawImage(overlay(theme, lv, W, H), 0, 0);

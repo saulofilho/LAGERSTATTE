@@ -7,7 +7,7 @@ export const SPECIES = Object.freeze({
   sickleclaw: Object.freeze({ name: 'Sickleclaw', role: 'pack hunter', diet: 'meat', nests: 'mud' }),
   ironjaw: Object.freeze({ name: 'Ironjaw', role: 'ambush predator', diet: 'meat', nests: 'mud' }),
   ashwing: Object.freeze({ name: 'Ashwing', role: 'flying scavenger', diet: 'carrion', nests: 'rock' }),
-  // mudgar     (river fish)         — Phase 6
+  // mudgar (river fish) are not animals here: a count in state.fish (sim/climate.js)
 });
 
 export const isSpecies = (sp) => Object.prototype.hasOwnProperty.call(SPECIES, sp);

@@ -349,7 +349,7 @@ export const RULES = deepFreeze({
     rot: 0.02,              // meat lost per day
     keepDays: 30,           // then only bones: gone from the food supply
     fertilize: 0.05,        // fertility a cell gains per unit of meat that rotted there
-    meat: { reedback: [3, 0.6], hillmover: [10, 1.5], sickleclaw: [1.2, 0.3], ironjaw: [6, 1], ashwing: [0.3, 0.1] },
+    meat: { reedback: [3, 0.6], hillmover: [10, 1.5], sickleclaw: [1.2, 0.3], ironjaw: [6, 1], ashwing: [0.3, 0.1], mudgar: [0.4, 0.4] },
   },
 
   genes: {
@@ -374,6 +374,46 @@ export const RULES = deepFreeze({
       ironjaw: { size: 1, speed: 1, colour: 0.4, aggression: 0.8 },
       ashwing: { size: 1, speed: 1, colour: 0.2, aggression: 0.1 },
     },
+  },
+
+  climate: {
+    rain: [0.8, 1.2],       // each year's wet-season growth × a draw from this range
+    dryBelow: 1,            // a year with less rain than this lays down a dry layer
+    flood: 0.14,            // chance a year floods, once, some day in the wet season
+    floodDays: [12, 48],    // ...between these days
+    floodReach: 2,          // steps from the river bank the water spreads
+    floodDrownYoung: 0.12,  // chance to drown for a juvenile caught on the flood plain
+    floodDrownAdult: 0.02,
+    floodFertility: 0.12,   // silt added to every flooded cell
+    erupt: 0.008,           // chance a year the volcano erupts (about one in 125)
+    ashRadius: 16,          // cells; ash falls thinner toward this edge
+    ashKill: 0.7,           // chance to die right under the cone, falling to 0 at the edge
+    ashFall: 0.06,          // chance to die anywhere in the valley under the thin ash and the fumes
+    ashFish: 0.35,          // share of the Mudgar killed when ash falls on the river
+    ashFishFossils: 12,     // most of those that settle into the ash layer
+  },
+
+  fish: {                   // the Mudgar: schools in the river, counted not walked
+    start: 240,
+    cap: 400,
+    growWet: 0.03,          // logistic rate per wet day
+    lossDry: 0.004,         // share lost per dry day (the river shrinks)
+    strand: 0.12,           // share stranded on the flood plain by a flood
+    strandBodies: 14,       // most bodies a flood leaves (each holds `meat`)
+    meat: 0.4,
+  },
+
+  fossil: {
+    // chance a death becomes a fossil in this year's layer, by where it happened
+    wet: 0.18,              // on mud, in the river or on its bank
+    dry: 0.008,             // anywhere else
+    drowned: 0.3,           // carried off and sunk in river silt
+    flood: 0.55,            // bodies and nests buried by a flood
+    ash: 0.9,               // buried by an eruption
+    frag: 0.04,             // a scavenged body's last bones, on wet ground (× 0.2 on dry)
+    eggs: 0.3,              // a drowned or buried clutch
+    fishYear: 0.002,        // share of the Mudgar that end up in the silt each year
+    thick: { dry: 3, wet: 4, flood: 6, ash: 9 },   // a layer's thickness, before compaction
   },
 
   fertility: {

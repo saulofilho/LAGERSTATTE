@@ -266,7 +266,7 @@ export function hourStep(state, rules = RULES) {
 
     if (world.kind[after] === K.WATER && !R.flies) {
       const p = (adult ? rules.river.drownAdult : rules.river.drownYoung) * R.drownScale;
-      if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
+      if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); leaveBody(state, a, 'drowned', rules); }
     }
   }
   contacts(state, rules, info, dead);
@@ -285,7 +285,7 @@ export function skipGraze(state, rules = RULES) {
   const onCross = (a) => {
     const R = rules.species[a.sp];
     const p = (isAdult(a, time, rules) ? rules.river.drownCrossAdult : rules.river.drownCrossYoung) * R.drownScale;
-    if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); }
+    if (next(state.rng) < p) { dead.add(a); bumpDeath(state, a.sp, 'drowned'); leaveBody(state, a, 'drowned', rules); }
   };
   const members = membersByHerd(state);
   for (const h of state.herds) {
