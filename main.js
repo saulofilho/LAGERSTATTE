@@ -13,6 +13,7 @@ import { drawPlantYears, drawPopYears, drawTraitYears, HUNTERS } from './render/
 import { createStrata, LEFT, CELL } from './render/strata.js';
 import { sentence, card, NAMES } from './render/notebook.js';
 import { createSound } from './render/sound.js';
+import { createViews, VIEW_NAMES } from './render/views/index.js';
 
 const SAVE_KEY = 'lagerstatte.save';
 const THEME_KEY = 'lagerstatte.theme';     // a UI preference, never part of the sim state
@@ -21,6 +22,11 @@ const SPEEDS = [1, 6, 24, 96];              // in-game hours per real second
 const $ = (id) => document.getElementById(id);
 const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop'), huntCv = $('hunters'), traitCv = $('traits');
 const valley = createValley(valleyCv);
+const views = createViews();
+const VIEW_KEY = 'lagerstatte.view';      // a UI preference, like the theme
+const ALL_VIEWS = ['land', 'plants', ...Object.keys(VIEW_NAMES)];
+/** The renderer for the current view: the map draws land and plants, the rest have their own. */
+const drawer = () => views[view] || valley;
 const strataCv = $('strata'), strata = createStrata(strataCv);
 const PARTS = { skel: 'skeleton', juv: 'young skeleton', frag: 'bone fragments', eggs: 'clutch of eggs', fish: 'fish' };
 const LAYERS = { dry: 'dry year', wet: 'wet year', flood: 'flood', ash: 'ash fall' };
@@ -155,9 +161,11 @@ function setTrait(t) {
 }
 
 function setView(v) {
-  view = v;
+  view = ALL_VIEWS.includes(v) ? v : 'land';
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+  try { localStorage.setItem(VIEW_KEY, view); } catch {}
   valley.invalidate();
+  views[view]?.invalidate();
 }
 function setSpeed(i) {
   speedIdx = i;
@@ -217,7 +225,10 @@ function loop(now) {
     while (acc >= 1 && n < 400) { tick(state); acc -= 1; n++; }
     if (state.time.day !== dayBefore) save();
   }
-  valley.draw(state, theme, { view, frame, tagged: state.notebook.tagged, selected });
+  views.trails.observe(state);   // tracks build up whatever view is on screen
+  const opts = { view, frame, tagged: state.notebook.tagged, selected };
+  if (views[view]) views[view].draw(valleyCv.getContext('2d'), state, theme, opts);
+  else valley.draw(state, theme, opts);
   sound.update(state, state.chronicle.slice(soundSeen), paused);
   soundSeen = state.chronicle.length;
   if (frame % 15 === 0) { hud(); drawChronicle(); if (selected !== null) drawNotebook(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); drawPopYears(huntCv, state, theme, 100, HUNTERS, 10); }
@@ -244,15 +255,11 @@ $('skip10').onclick = () => doSkip(RULES.time.daysPerYear * 10, 'ten years');
 $('newSeed').onclick = () => newValley(Number($('seed').value) >>> 0);
 $('randSeed').onclick = () => newValley(crypto.getRandomValues(new Uint32Array(1))[0]);
 
-valleyCv.onmousemove = (e) => {
-  const r = valleyCv.getBoundingClientRect();
-  const x = Math.floor(((e.clientX - r.left) / r.width) * state.world.w), y = Math.floor(((e.clientY - r.top) / r.height) * state.world.h);
-  hover = x >= 0 && y >= 0 && x < state.world.w && y < state.world.h ? { x, y } : null;
-};
+const canvasXY = (e) => { const r = valleyCv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * valleyCv.width, ((e.clientY - r.top) / r.height) * valleyCv.height]; };
+valleyCv.onmousemove = (e) => { hover = drawer().cellAt(state, ...canvasXY(e)); };
 valleyCv.onmouseleave = () => (hover = null);
 valleyCv.onclick = (e) => {
-  const r = valleyCv.getBoundingClientRect();
-  const a = valley.nearest(state, ((e.clientX - r.left) / r.width) * valleyCv.width, ((e.clientY - r.top) / r.height) * valleyCv.height, 12);
+  const a = drawer().nearest(state, ...canvasXY(e), 12);
   if (a) { tag(a.id); status(`Tagged ${NAMES[a.sp]} #${a.id}. Its card is in the notebook below.`); }
 };
 
@@ -324,7 +331,7 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ') { e.preventDefault(); togglePause(); }
   else if (e.key >= '1' && e.key <= '4') setSpeed(+e.key - 1);
   else if (e.key === 't' || e.key === 'T') setTheme(theme.id === 'plate' ? 'alpen' : 'plate');
-  else if (e.key === 'v' || e.key === 'V') setView(view === 'land' ? 'plants' : 'land');
+  else if (e.key === 'v' || e.key === 'V') setView(ALL_VIEWS[(ALL_VIEWS.indexOf(view) + (e.shiftKey ? ALL_VIEWS.length - 1 : 1)) % ALL_VIEWS.length]);
   else if (e.key === 'd' || e.key === 'D') doSkip(1, 'a day');
   else if (e.key === 'y' || e.key === 'Y') doSkip(RULES.time.daysPerYear, 'a year');
 });
@@ -333,7 +340,9 @@ addEventListener('pagehide', save);
 let savedTheme = DEFAULT_THEME;
 try { savedTheme = localStorage.getItem(THEME_KEY) || DEFAULT_THEME; } catch {}
 setTheme(savedTheme);
-setView('land');
+let savedView = 'land';
+try { savedView = localStorage.getItem(VIEW_KEY) || 'land'; } catch {}
+setView(savedView);
 setSpeed(0);
 boot();
 hud();

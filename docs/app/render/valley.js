@@ -179,6 +179,13 @@ export function createValley(canvas) {
       }
       return best;
     },
+    /** The cell under canvas pixel (px, py), or null. */
+    cellAt(state, px, py) {
+      const x = Math.floor(px / TILE), y = Math.floor(py / TILE);
+      return x >= 0 && y >= 0 && x < state.world.w && y < state.world.h ? { x, y } : null;
+    },
+    /** Where an animal was last drawn, in canvas pixels, or null. */
+    where: (id) => creatures.where(id),
     /** Animals standing on a cell. */
     animalsAt: (state, x, y) => creatures.at(state, x, y),
     /** Force a rebuild on the next draw (after a load or a skip). */

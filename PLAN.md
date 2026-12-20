@@ -117,6 +117,7 @@ Every number lives in `sim/rules.js`: growth rates, hunger per hour, bite size, 
 - **valley view**: the 2-colour tilemap, animal sprites, carcasses, night in five Bayer dither steps, lava and predator eyes drawn on top of the dark.
 - **strata view**: the signature screen. A vertical cut, one layer per year, thickness by year type, older layers compacted. Fossils drawn where they were buried. Hover a layer to read it; click to place the dig box, which lists what is in it.
 - charts, notebook card, chronicle panel: all read-only views of state.
+- **six other views** (after v1, from [moodboard-views.html](moodboard-views.html)): diorama, side cut, engraving, trails, survey, characters, in `render/views/`. Each has the map's shape (`draw`, `cellAt`, `where`, `nearest`, `invalidate`), so hover and tagging work the same in all of them; each caches its still parts per day and draws the animals every frame. `test/views.test.mjs` reads their source: they never write the state, use no randomness or clock, and are all registered with a button.
 
 ### Themes
 

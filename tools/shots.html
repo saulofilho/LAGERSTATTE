@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Renders still images of the sample valley (docs/specimen.json) for the
      README and the share card. tools/shots.sh opens it in headless Chrome:
-     ?shot=valley|strata|og|icon &theme=plate|alpen -->
+     ?shot=valley|strata|og|view &view=<id> &theme=plate|alpen &hour= -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -27,6 +27,8 @@ import { parse } from '../sim/state.js';
 import { THEMES } from '../render/palette.js';
 import { createValley } from '../render/valley.js';
 import { createStrata } from '../render/strata.js';
+import { createViews } from '../render/views/index.js';
+import { tick } from '../sim/sim.js';
 
 const q = new URLSearchParams(location.search), shot = q.get('shot') || 'valley', theme = THEMES[q.get('theme') || 'plate'];
 document.body.style.background = theme.page; document.body.style.color = theme.text;
@@ -36,7 +38,13 @@ const cv = (id, w, h) => { const c = document.createElement('canvas'); c.id = id
 function valley(c) { createValley(c).draw(s, theme, { hour: 12, frame: 0, tagged: [] }); return c; }
 function strata(c) { createStrata(c).draw(s, theme, {}); return c; }
 
-if (shot === 'valley') {
+if (shot === 'view') {
+  // one of the extra views, at noon (or ?hour=), drawn a few frames so the animals settle
+  const v = createViews()[q.get('view')], c = cv('v', 512, 320), g = c.getContext('2d');
+  if (v.observe) for (let h = 0; h < 48; h++) { tick(s); v.observe(s); }   // the trails need two days of watching
+  for (let f = 0; f < 40; f++) v.draw(g, s, theme, { frame: f, hour: +(q.get('hour') ?? 12), tagged: s.notebook.tagged });
+  c.style.width = '1024px'; c.style.height = '640px'; root.append(c);
+} else if (shot === 'valley') {
   const c = valley(cv('v', 512, 320)); c.style.width = '1024px'; c.style.height = '640px'; root.append(c);
 } else if (shot === 'strata') {
   const c = strata(cv('s', 278, 380)); c.style.width = '556px'; c.style.height = '760px'; root.append(c);

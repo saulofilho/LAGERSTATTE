@@ -51,9 +51,33 @@ What works now:
 - **Sound** (off until you turn it on; Web Audio, render side only): wind that rises in the afternoon and at night, the river, calls at dusk echoing up the valley and the hunters' at night, a rumble when the volcano erupts and a swell when the river floods.
 - **Save files**: "save to file" downloads the valley as JSON; "open a file" loads one, and a file that isn't a valid valley is refused with the reason, leaving the valley you had.
 
+### Eight ways to look at it
+
+Besides the map (`land`) and its `plants` view, the valley can be drawn six other ways. Every view reads the same state and none changes it; each keeps night, the animals, hover and the notebook's tags, and works in both themes. The choice is remembered in the browser, like the theme. The six were picked from sketches in [moodboard-views.html](moodboard-views.html).
+
+- **diorama**: the valley as a block in a museum case. Every cell is a column with its height, the cone stands up, the river is cut into the ground, and the two front faces are cut through the rock, so the strata and the fossils show under the valley. At night only the block goes dark; the case stays lit.
+- **side cut**: the valley from the side, along one row. Plants, river and animals on the ground line, the land behind as a pale far ridge (the cone shows even when the cut misses it), and under the ground the layers of the years, with their fossils. The cut follows the selected tagged animal; with none, the row the most animals are near.
+- **engraving**: a plate from an old monograph. Hatching in place of dither, cross-hatched forest, stippled mud, wavy water, hachures down the cone, inked edges, a ruled frame and a caption; tagged animals are labelled FIG. 1, FIG. 2 … and named in it.
+- **trails**: telemetry. Every animal leaves the track of its last 48 hours (the last day solid, the day before fading) over a ghost of the map; hunters in the mark colour, a cross where a track ended in a death. Tracks build up while the valley runs, in any view; a skip starts them over.
+- **survey**: a surveyor's chart. Contour lines from the relief (every fifth heavier), the river as a double line, map signs for forest, fern, mud, rock and ash, a numbered grid; grazers are dots, Hillmovers rings, hunters triangles, Ashwings a v.
+- **characters**: the valley as a terminal would print it, one glyph of a 5 × 7 font per cell (`~` water, `^` conifer, `"` fern, `#` rock, `*` lava, `/ \` the cone), animals as their letters (R H S I A, lower case for the young), `+` a body, `o` a nest.
+
+<p>
+  <img src="docs/img/view-diorama.png" width="49%" alt="Diorama: the valley as an isometric block with its relief, the cone and lava at the back, herds on top, and the strata on the two cut faces.">
+  <img src="docs/img/view-side.png" width="49%" alt="Side cut: a herd walking on the ground line, a far ridge with the cone behind, and the layers of the years under them.">
+</p>
+<p>
+  <img src="docs/img/view-engraving.png" width="49%" alt="Engraving: the valley hatched like an old plate, with a ruled frame, a caption and three tagged animals labelled FIG. 1 to 3.">
+  <img src="docs/img/view-survey.png" width="49%" alt="Survey: contour lines with a tight ring of them around the cone, the river as a double line, tree signs and a numbered grid.">
+</p>
+<p>
+  <img src="docs/img/view-trails.png" width="49%" alt="Trails: the tracks of the last two days over a faint map, hunters' tracks in red.">
+  <img src="docs/img/view-glyphs.png" width="49%" alt="Characters: the valley printed in glyphs, the river in tildes, the cone in slashes, animals as letters.">
+</p>
+
 ### Controls
 
-`space` pause · `1`–`4` speed · `D` skip a day · `Y` skip a year · `V` land / plants view · `T` theme. Hover the map to read a cell; click an animal to tag it. Hover the strata to read a layer; click to dig. Add `?seed=123` to the URL to start a given valley.
+`space` pause · `1`–`4` speed · `D` skip a day · `Y` skip a year · `V` next view (`shift+V` the one before) · `T` theme. Hover the map to read a cell; click an animal to tag it. Hover the strata to read a layer; click to dig. Add `?seed=123` to the URL to start a given valley.
 
 ## Run locally
 
@@ -109,6 +133,8 @@ sh tools/shots.sh
 
 ## Layout
 
+- `render/views/` — the six other views (`diorama`, `side`, `engraving`, `trails`, `survey`, `glyphs`), their shared parts (`common`: relief, layer stack, gliding positions, night on drawn pixels) and the registry (`index`).
+- `moodboard-views.html` — the sketches the six views were chosen from.
 - `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (inheritance, mutation, what traits cost and buy, trait means), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `climate` (rain, floods, eruptions, the Mudgar), `fossil` (layers and what gets buried), `chronicle` (yearly records, the page for tagged dead), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
 - `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`, `strata` (the cut, fossils, dig box), `notebook` (chronicle sentences and field cards), `sound` (the Web Audio sketch).
 - `main.js` — the real clock, input, localStorage.
