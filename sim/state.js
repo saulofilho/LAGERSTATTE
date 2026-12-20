@@ -12,8 +12,9 @@ import { freshYear, fillYear } from './stats.js';
 import { K } from './world.js';
 import { joinHerds } from './herd.js';
 import { openYear } from './climate.js';
+import { freshRecords, founding, CHRONICLE_KINDS } from './chronicle.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const LAYER_TYPES = Object.freeze(['dry', 'wet', 'flood', 'ash']);
 export const PARTS = Object.freeze(['skel', 'juv', 'frag', 'eggs', 'fish']);
 
@@ -33,12 +34,14 @@ export function createState(seed, rules = RULES) {
     strata: [],
     chronicle: [],
     stats: { perYear: [], cur: freshYear() },
-    notebook: { tagged: [], dig: null },
+    notebook: { tagged: [], dig: null, dead: {} },
     climate: null,
     fish: rules.fish.start,
+    records: freshRecords(),
   };
   spawnFounders(state, rules);
   openYear(state, rules);
+  founding(state);
   return state;
 }
 
@@ -117,6 +120,12 @@ export function migrate(o, rules = RULES) {
     o.world.buried ??= {};
     if (!Array.isArray(o.strata) || !o.strata.length)
       o.strata = Array.from({ length: o.time.year + 1 }, (_, y) => ({ year: y, type: 'wet', th: rules.fossil.thick.wet, fossils: [] }));
+  }
+  if (o.v === 6) {
+    // v7: chronicle records kept between years, and the notebook's own page for the tagged dead
+    o.v = 7;
+    o.records ??= freshRecords();
+    if (o.notebook && typeof o.notebook === 'object') o.notebook.dead ??= {};
   }
   return o;
 }
@@ -244,7 +253,18 @@ export function validate(s, rules = RULES) {
       e.push('world.buried invalid');
   }
   if (!isObj(s.stats) || !Array.isArray(s.stats.perYear)) e.push('stats.perYear missing');
-  if (!isObj(s.notebook) || !Array.isArray(s.notebook.tagged)) e.push('notebook missing');
+  const nb = s.notebook;
+  if (!isObj(nb) || !Array.isArray(nb.tagged) || !isObj(nb.dead)) e.push('notebook missing');
+  else {
+    if (!nb.tagged.every((id) => isInt(id, 1, Number.MAX_SAFE_INTEGER)) || nb.tagged.length > 12) e.push('notebook.tagged invalid');
+    if (nb.dig !== null && (!isObj(nb.dig) || !isInt(nb.dig.x, 0, 511) || !isInt(nb.dig.year, 0, 1e7))) e.push('notebook.dig invalid');
+    for (const [id, d] of Object.entries(nb.dead))
+      if (!isInt(+id, 1, Number.MAX_SAFE_INTEGER) || !isObj(d) || !isSpecies(d.sp) || typeof d.cause !== 'string' || !isInt(d.year, 0, 1e7) || typeof d.fossil !== 'boolean' || !validGenes(d.genes, rules)) { e.push('notebook.dead invalid'); break; }
+  }
+  if (!isObj(s.records) || !isObj(s.records.elder) || !isObj(s.records.lines) || !isObj(s.records.trait)) e.push('records missing');
+  if (Array.isArray(s.chronicle))
+    for (const c of s.chronicle)
+      if (!isObj(c) || !CHRONICLE_KINDS.includes(c.kind) || !isInt(c.year, 0, 1e7) || !isInt(c.day, 0, rules.time.daysPerYear - 1)) { e.push('chronicle has a bad entry'); break; }
   return e;
 }
 

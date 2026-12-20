@@ -103,6 +103,20 @@ export function createValley(canvas) {
     og.putImageData(id, 0, 0);
   }
 
+  // tagged animals: corner brackets in the mark colour, above the night; the selected one blinks
+  function drawTags(state, theme, tagged, selected, frame) {
+    g.fillStyle = theme.mark;
+    for (const id of tagged) {
+      const p = creatures.where(id);
+      if (!p || (id === selected && (frame >> 4) % 4 === 3)) continue;
+      const x0 = Math.round(p.x) - 7, y0 = Math.round(p.y) - 10, x1 = x0 + 13, y1 = y0 + 12;
+      for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+        g.fillRect(dx > 0 ? x : x - 2, y, 3, 1);
+        g.fillRect(x, dy > 0 ? y : y - 2, 1, 3);
+      }
+    }
+  }
+
   // Mudgar: a glint for every ten fish, moving through the river cells
   let water = null, waterKey = '';
   function drawFish(state, theme, frame) {
@@ -137,7 +151,7 @@ export function createValley(canvas) {
 
   return {
     /** Draw the valley. `frame` only drives animation (water, lava flicker). */
-    draw(state, theme, { view = 'land', frame = 0, hour = state.time.hour } = {}) {
+    draw(state, theme, { view = 'land', frame = 0, hour = state.time.hour, tagged = [], selected = null } = {}) {
       const world = state.world, W = world.w * TILE, H = world.h * TILE;
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
       const phase = frame >> 4;
@@ -151,7 +165,19 @@ export function createValley(canvas) {
       if (lv) g.drawImage(overlay(theme, lv, W, H), 0, 0);
       drawLava(theme, lv, frame);
       if (lv >= 3) creatures.drawEyes(g, eyes, theme);
+      drawTags(state, theme, tagged, selected, frame);
       return lv;
+    },
+    /** The animal drawn nearest to canvas pixel (px, py), within `r` pixels, or null. */
+    nearest(state, px, py, r = 10) {
+      let best = null, bd = r;
+      for (const a of state.animals) {
+        const p = creatures.where(a.id);
+        if (!p) continue;
+        const d = Math.hypot(p.x - px, p.y - 3 - py);
+        if (d < bd) { bd = d; best = a; }
+      }
+      return best;
     },
     /** Animals standing on a cell. */
     animalsAt: (state, x, y) => creatures.at(state, x, y),

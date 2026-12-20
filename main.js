@@ -11,6 +11,8 @@ import { THEMES, DEFAULT_THEME, applyTheme } from './render/palette.js';
 import { createValley, TILE } from './render/valley.js';
 import { drawPlantYears, drawPopYears, drawTraitYears, HUNTERS } from './render/charts.js';
 import { createStrata, LEFT, CELL } from './render/strata.js';
+import { sentence, card, NAMES } from './render/notebook.js';
+import { createSound } from './render/sound.js';
 
 const SAVE_KEY = 'lagerstatte.save';
 const THEME_KEY = 'lagerstatte.theme';     // a UI preference, never part of the sim state
@@ -20,10 +22,11 @@ const $ = (id) => document.getElementById(id);
 const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop'), huntCv = $('hunters'), traitCv = $('traits');
 const valley = createValley(valleyCv);
 const strataCv = $('strata'), strata = createStrata(strataCv);
-const NAMES = { reedback: 'Reedback', hillmover: 'Hillmover', sickleclaw: 'Sickleclaw', ironjaw: 'Ironjaw', ashwing: 'Ashwing', mudgar: 'Mudgar' };
 const PARTS = { skel: 'skeleton', juv: 'young skeleton', frag: 'bone fragments', eggs: 'clutch of eggs', fish: 'fish' };
 const LAYERS = { dry: 'dry year', wet: 'wet year', flood: 'flood', ash: 'ash fall' };
-let strataRows = [], layerHover = null, seenChronicle = 0;
+let strataRows = [], layerHover = null, seenChronicle = 0, shownChronicle = -1, soundSeen = 0, selected = null;
+const sound = createSound();
+const MAX_TAGS = 6;
 
 let trait = 'speed';
 let state, theme, view = 'land', speedIdx = 0, paused = false, frame = 0, acc = 0, last = 0, hover = null;
@@ -40,7 +43,7 @@ function newValley(seed) {
   $('seed').value = state.seed;
   save();
   valley.invalidate();
-  seenChronicle = state.chronicle.length;
+  loaded();
   status(`New valley from seed ${state.seed}.`);
 }
 
@@ -67,14 +70,49 @@ function readLayer(L) {
   const by = {};
   for (const f of L.fossils) { const k = f.part === 'fish' ? 'Mudgar' : NAMES[f.sp]; by[k] = (by[k] || 0) + 1; }
   const what = Object.entries(by).map(([k, n]) => `${n} ${k}`).join(', ');
-  const ev = state.chronicle.filter((c) => c.year === L.year && (c.kind === 'flood' || c.kind === 'eruption')).map(story).join(' ');
+  const ev = state.chronicle.filter((c) => c.year === L.year && (c.kind === 'flood' || c.kind === 'eruption')).map(sentence).join(' ');
   return `Year ${L.year} · ${LAYERS[L.type]} · ${L.fossils.length} fossil${L.fossils.length === 1 ? '' : 's'}` + (what ? ` (${what})` : '') + (ev ? ` · ${ev}` : '');
 }
-function story(c) {
-  if (c.kind === 'flood') return `The river flooded on day ${c.day + 1}: ${c.drowned} drowned, ${c.nests} nest${c.nests === 1 ? '' : 's'} lost, ${c.fish} fish stranded.`;
-  if (c.kind === 'eruption') return `The volcano erupted on day ${c.day + 1}: ash on ${c.cells} cells, ${c.killed} buried alive.`;
-  if (c.kind === 'arrival') return `${c.n} ${NAMES[c.sp]}s came down into the valley.`;
-  return '';
+
+// ---------- notebook and chronicle ----------
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+/** After a new or loaded state: forget what the page had shown of the old one. */
+function loaded() {
+  seenChronicle = soundSeen = state.chronicle.length;
+  shownChronicle = -1;
+  selected = state.notebook.tagged.at(-1) ?? null;
+  valley.invalidate();
+  drawChronicle();
+  drawNotebook();
+}
+
+function drawChronicle() {
+  if (state.chronicle.length === shownChronicle) return;
+  shownChronicle = state.chronicle.length;
+  const recent = state.chronicle.slice(-250).reverse();
+  $('chron').innerHTML = recent.map((c) => `<li class="k-${c.kind}"><span class="yr">Year ${c.year}</span>${esc(sentence(c))}</li>`).join('');
+}
+
+function drawNotebook() {
+  const tags = state.notebook.tagged;
+  $('tags').innerHTML = tags.map((id) => {
+    const c = card(state, id), sp = c ? c.sp : 'reedback';
+    return `<button data-tag="${id}" aria-pressed="${id === selected}">${NAMES[sp]} #${id}${c && !c.alive ? ' †' : ''}</button>`;
+  }).join('') || '<span class="muted">Click an animal in the valley to tag it.</span>';
+  document.querySelectorAll('[data-tag]').forEach((b) => (b.onclick = () => { selected = +b.dataset.tag; drawNotebook(); }));
+  const c = selected !== null ? card(state, selected) : null;
+  $('card').innerHTML = c ? c.lines.map((l) => `<li>${esc(l)}</li>`).join('') : '';
+  $('untag').hidden = !c;
+  $('digBones').hidden = !(c && c.dig);
+}
+
+function tag(id) {
+  const t = state.notebook.tagged;
+  if (!t.includes(id)) { t.push(id); while (t.length > MAX_TAGS) t.shift(); }
+  selected = id;
+  save();
+  drawNotebook();
 }
 
 function save() {
@@ -88,7 +126,7 @@ function boot() {
   if (text) {
     try {
       state = parse(text);
-      seenChronicle = state.chronicle.length;
+      loaded();
       $('seed').value = state.seed;
       status(`Resumed the valley from seed ${state.seed}, year ${state.time.year}.`);
       return;
@@ -140,7 +178,9 @@ function doSkip(days, label) {
   drawCut();
   const big = state.chronicle.slice(before).filter((c) => c.kind === 'eruption').at(-1);
   seenChronicle = state.chronicle.length;
-  status(`Skipped ${label} in ${Math.round(performance.now() - t0)} ms.` + (big ? ` Year ${big.year}: ${story(big)}` : ''));
+  drawChronicle();
+  drawNotebook();
+  status(`Skipped ${label} in ${Math.round(performance.now() - t0)} ms.` + (big ? ` Year ${big.year}: ${sentence(big)}` : ''));
 }
 
 // ---------- HUD ----------
@@ -177,13 +217,15 @@ function loop(now) {
     while (acc >= 1 && n < 400) { tick(state); acc -= 1; n++; }
     if (state.time.day !== dayBefore) save();
   }
-  valley.draw(state, theme, { view, frame });
-  if (frame % 15 === 0) { hud(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); drawPopYears(huntCv, state, theme, 100, HUNTERS, 10); }
+  valley.draw(state, theme, { view, frame, tagged: state.notebook.tagged, selected });
+  sound.update(state, state.chronicle.slice(soundSeen), paused);
+  soundSeen = state.chronicle.length;
+  if (frame % 15 === 0) { hud(); drawChronicle(); if (selected !== null) drawNotebook(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); drawPopYears(huntCv, state, theme, 100, HUNTERS, 10); }
   if (frame % 60 === 0) { drawTraitYears(traitCv, state, theme, trait); drawCut(); }
   if (state.chronicle.length > seenChronicle) {
     const c = state.chronicle.at(-1);
     seenChronicle = state.chronicle.length;
-    if (c.kind !== 'arrival') { status(`Year ${c.year}: ${story(c)}`); drawCut(); }
+    if (c.kind === 'flood' || c.kind === 'eruption') { status(`Year ${c.year}: ${sentence(c)}`); drawCut(); }
   }
   requestAnimationFrame(loop);
 }
@@ -208,6 +250,59 @@ valleyCv.onmousemove = (e) => {
   hover = x >= 0 && y >= 0 && x < state.world.w && y < state.world.h ? { x, y } : null;
 };
 valleyCv.onmouseleave = () => (hover = null);
+valleyCv.onclick = (e) => {
+  const r = valleyCv.getBoundingClientRect();
+  const a = valley.nearest(state, ((e.clientX - r.left) / r.width) * valleyCv.width, ((e.clientY - r.top) / r.height) * valleyCv.height, 12);
+  if (a) { tag(a.id); status(`Tagged ${NAMES[a.sp]} #${a.id}. Its card is in the notebook below.`); }
+};
+
+$('untag').onclick = () => {
+  state.notebook.tagged = state.notebook.tagged.filter((id) => id !== selected);
+  selected = state.notebook.tagged.at(-1) ?? null;
+  save();
+  drawNotebook();
+};
+$('digBones').onclick = () => {
+  const c = card(state, selected);
+  if (!c || !c.dig) return;
+  state.notebook.dig = c.dig;
+  save();
+  drawCut();
+  strataCv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+// ---------- sound and save files ----------
+$('sound').onclick = () => {
+  const on = sound.toggle();
+  $('sound').setAttribute('aria-pressed', String(on));
+  $('sound').textContent = on ? 'sound on' : 'sound off';
+};
+$('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([serialize(state)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `lagerstatte-seed-${state.seed}-year-${state.time.year}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status(`Saved the valley to ${a.download}.`);
+};
+$('import').onclick = () => $('importFile').click();
+$('importFile').onchange = async () => {
+  const f = $('importFile').files[0];
+  $('importFile').value = '';
+  if (!f) return;
+  try {
+    const next = parse(await f.text());
+    state = next;
+    $('seed').value = state.seed;
+    save();
+    loaded();
+    drawCut();
+    status(`Opened ${f.name}: seed ${state.seed}, year ${state.time.year}.`);
+  } catch (err) {
+    const why = err instanceof SaveError ? err.errors.slice(0, 3).join('; ') : 'not a valley file';
+    status(`${f.name} was refused (${why}). The valley you had is still here.`, true);
+  }
+};
 
 const cutY = (e) => { const r = strataCv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * strataCv.width, ((e.clientY - r.top) / r.height) * strataCv.height]; };
 strataCv.onmousemove = (e) => {

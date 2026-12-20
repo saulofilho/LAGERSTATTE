@@ -115,6 +115,12 @@ export function createCreatures() {
       }
     },
 
+    /** Where an animal was last drawn, in canvas pixels, or null. */
+    where(id) {
+      const p = shown.get(id);
+      return p ? { x: p.x, y: p.y } : null;
+    },
+
     /** Animals standing on cell (x, y). */
     at(state, x, y) {
       return state.animals.filter((a) => Math.floor(a.x) === x && Math.floor(a.y) === y);

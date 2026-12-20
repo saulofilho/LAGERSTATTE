@@ -17,7 +17,7 @@ const isAdultAt = (a, time, rules) =>
  */
 export function leaveBody(state, a, cause, rules = RULES) {
   if (cause === 'drowned') { buryDeath(state, a, 'drowned', rules); return null; }
-  const fos = buryDeath(state, a, null, rules);
+  const fos = buryDeath(state, a, null, rules, cause);
   const [adult, young] = rules.carcass.meat[a.sp];
   const c = {
     id: state.nextId++, sp: a.sp, cause,

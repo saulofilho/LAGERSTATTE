@@ -416,6 +416,17 @@ export const RULES = deepFreeze({
     thick: { dry: 3, wet: 4, flood: 6, ash: 9 },   // a layer's thickness, before compaction
   },
 
+  chronicle: {
+    hardMin: 8,             // a hard year: at least this many of a kind died,
+    hardShare: 0.5,         // at least this share of the most there were that year,
+    hardDrop: 0.4,          // and the year ended with at least this share fewer than the last
+    elderEvery: 5,          // the oldest yet is said again only every this many more years
+    lineMin: 5,             // "one line left" only for a kind at least this many
+    traits: ['size', 'speed'],
+    traitMin: 8,            // trait milestones only for a kind at least this many
+    step: 0.05,             // a trait milestone every this much change from the kind's base
+  },
+
   fertility: {
     ground: 0.4, fern: 0.6, conifer: 0.5, mud: 0.9, rock: 0.1, ash: 0.8, water: 0, slope: 0.05, lava: 0,
     riverBonus: 0.25,     // added near the river, fading over riverReach cells

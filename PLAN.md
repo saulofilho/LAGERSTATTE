@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 6 done (climate, fossils and the strata).** Next: Phase 7, chronicle, notebook, sound and save. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **All 7 phases done (v1).** A Pages site in `docs/` is the one optional item left. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -203,12 +203,17 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Recorded (500 years × 20 seeds): fossils per century 105..240; 89 eruptions; layers about 42% dry, 42% wet, 14% flood, 1% ash. Every species alive at year 500 in 18–20 seeds; Reedbacks faster in 19/20, Hillmovers 18/20.
 - Known limits: the flood doesn't move the water on the map, it acts for one dawn; trackways aren't recorded yet.
 
-### Phase 7 — Chronicle, notebook, sound, save
+### Phase 7 — Chronicle, notebook, sound, save ✅
 - `chronicle` records and their sentences; the chronicle panel.
 - Notebook: tag, follow, biography, dig readout.
 - Sound: small Web Audio sketch (wind, river, distant calls at dusk, eruption rumble), off by default; render-side only.
 - Save/load UI with validation messages; export/import of the save JSON.
-- Pages site in `docs/` if wanted.
+- Pages site in `docs/` if wanted. (Not built: waiting for the user.)
+
+- Built with: `sim/chronicle.js` adds the year-end records (gone, hard, elder, line, trait; thresholds in `RULES.chronicle`) and keeps what it has already said in `state.records`, so nothing repeats; floods, eruptions and wanderers were already recorded where they happen. Every death passes through `fossil.buryDeath` once, which now also calls `obituary`: if the animal is tagged, the notebook gets its page (species, sex, birth, mother, line, genes, cause, place, fossil or not). That's the one place the sim reads the notebook; it uses no randomness, and a test runs the same seed with and without tags to the same state. Save v7.
+- `render/notebook.js` (pure, tested): `sentence(record)` and `card(state, id)`. `render/sound.js`: brown-noise wind through a wandering low-pass, band-passed white noise for the river, triangle calls with vibrato into a feedback delay, a sine-and-noise rumble, a river swell; built on the first click.
+- Tuning on the way: "hard years" first fired 64 times in 300 years, every ordinary predation year; they now also need the year to end 40% down. Trait milestones fired at year 0 from two founders' noise; they now need 8 of a kind.
+- Known limits: the chronicle panel shows the last 250 records; following an animal marks it but doesn't pan (the valley is all on screen).
 
 ---
 

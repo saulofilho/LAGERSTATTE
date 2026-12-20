@@ -6,6 +6,7 @@ import { RULES } from './rules.js';
 import { next } from './rng.js';
 import { K } from './world.js';
 import { besideWater } from './derived.js';
+import { obituary } from './chronicle.js';
 
 const D = (rules) => rules.time.daysPerYear;
 
@@ -38,16 +39,17 @@ export function partOf(a, state, rules = RULES) {
 }
 
 /**
- * Roll for one death. `how` overrides where it happened ('drowned',
- * 'flood', 'ash'). Returns true if it fossilized whole.
+ * Roll for one death. Every death passes here once. `how` overrides where
+ * it happened ('drowned', 'flood', 'ash'). Returns true if it fossilized whole.
  */
-export function buryDeath(state, a, how = null, rules = RULES) {
+export function buryDeath(state, a, how = null, rules = RULES, cause = how) {
   const F = rules.fossil;
   const x = clampX(state, a.x), y = Math.min(state.world.h - 1, Math.max(0, Math.floor(a.y)));
   const p = how ? F[how] : F[groundOf(state.world, x, y)];
-  if (next(state.rng) >= p) return false;
-  addFossil(state, { sp: a.sp, id: a.id, part: partOf(a, state, rules), x });
-  return true;
+  const fos = next(state.rng) < p;
+  if (fos) addFossil(state, { sp: a.sp, id: a.id, part: partOf(a, state, rules), x });
+  obituary(state, a, cause, fos);
+  return fos;
 }
 
 /** A body that rotted or was eaten away: sometimes its last bones stay. */

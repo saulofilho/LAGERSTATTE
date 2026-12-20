@@ -13,6 +13,7 @@ import { huntDay } from './hunt.js';
 import { rotDay } from './carcass.js';
 import { openYear, closeYear, climateDay } from './climate.js';
 import { layerNow } from './fossil.js';
+import { yearChronicle } from './chronicle.js';
 
 export { seasonOf };
 
@@ -38,6 +39,8 @@ export function dayStep(state, rules = RULES) {
     const L = layerNow(state);
     state.stats.perYear.push({ year: t.year - 1, ...state.stats.cur, popEnd: countBy(state.animals), traits: traitStats(state.animals),
       layer: L.type, fossils: L.fossils.length, fish: Math.round(state.fish) });
+    const py = state.stats.perYear;
+    yearChronicle(state, py[py.length - 1], py.length > 1 ? py[py.length - 2] : null, rules);
     state.stats.cur = freshYear();
     yearStep(state, rules);
     wanderIn(state, rules);

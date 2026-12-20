@@ -37,6 +37,17 @@ h2{font:600 19px/1.2 var(--head);margin:0 0 8px}
 .dig ul{list-style:none;padding:0;margin:0 0 12px;max-height:420px;overflow:auto}
 .dig li{margin:0 0 4px}
 .dig .yr{display:inline-block;min-width:76px;color:var(--muted)}
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.muted{color:var(--muted)}
+.card{list-style:none;padding:10px 12px;margin:0 0 10px;border:2px solid var(--line);background:var(--panel);min-height:44px}
+.card:empty{display:none}
+.card li{margin:0 0 4px}
+.chron{list-style:none;padding:0;margin:0;max-height:330px;overflow:auto;border-top:2px solid var(--line)}
+.chron li{padding:5px 0;border-bottom:1px solid var(--muted)}
+.chron .yr{display:inline-block;min-width:80px;color:var(--muted)}
+.chron .k-eruption,.chron .k-gone{color:var(--mark)}
+@media (max-width:820px){.book{grid-template-columns:1fr}}
 .sub{font-weight:normal;font-size:12px;color:var(--muted);font-family:var(--mono)}
 @media (max-width:820px){.cut{grid-template-columns:1fr}}
 #plants,#pop,#hunters,#traits{width:480px;max-width:100%;height:auto;border:2px solid var(--line)}
@@ -50,7 +61,7 @@ p{margin:0 0 8px;max-width:62ch}
 <div class="wrap">
   <header>
     <div>
-      <div class="kicker">Phase 6 of 7 · climate, fossils and the strata</div>
+      <div class="kicker">v1 · a Cretaceous valley over deep time</div>
       <h1>LAGERSTÄTTE</h1>
     </div>
     <div class="group" role="group" aria-label="Theme">
@@ -90,6 +101,13 @@ p{margin:0 0 8px;max-width:62ch}
       <button id="newSeed">new valley</button>
       <button id="randSeed">random</button>
     </div>
+    <div class="group" role="group" aria-label="File and sound">
+      <span>file</span>
+      <button id="export">save to file</button>
+      <button id="import">open a file</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <button id="sound" aria-pressed="false">sound off</button>
+    </div>
   </div>
   <div id="status" role="status"></div>
 
@@ -104,6 +122,19 @@ p{margin:0 0 8px;max-width:62ch}
       <ul id="digFinds"></ul>
       <p>Each year lays down a layer. Wet years are dense, dry years sparse, flood years fine laminae of silt, and an eruption a thick pale band of ash. Older layers are pressed thinner, until a year is a single line. Bones are never placed: they are deaths that happened near mud or water, in a flood or under the ash, in that year, and they lie where the body lay across the valley.</p>
       <p>The Mudgar are the river's fish. They breed in the wet season and thin out in the dry; a flood strands them on the mud, where the Ashwings and the Ironjaws find them, and many end up in the silt.</p>
+    </div>
+  </section>
+
+  <section class="book">
+    <div>
+      <h2>Notebook <span class="sub">click an animal in the valley to tag it</span></h2>
+      <div class="tags" id="tags"></div>
+      <ul class="card" id="card"></ul>
+      <div class="group"><button id="untag" hidden>untag</button><button id="digBones" hidden>dig up its bones</button></div>
+    </div>
+    <div>
+      <h2>Chronicle <span class="sub">newest first</span></h2>
+      <ul class="chron" id="chron"></ul>
     </div>
   </section>
 
@@ -135,8 +166,9 @@ p{margin:0 0 8px;max-width:62ch}
       <p>Every animal carries four traits: size, speed, colour and aggression. A hatchling gets the midpoint of its parents, nudged a little at random. Size and speed cost food, and the fast wear out sooner; but the fast and the big are harder to bring down, and hunters go for the slow and the small. So, over generations, the Reedbacks get faster and bigger, unless the hunters keep up. Colour does nothing yet: it only drifts. The trait chart follows each kind's mean over the whole record; the Reedbacks' band is their spread.</p>
       <p>Some years are wetter than others. Now and then the river floods: it drowns the nests on the bank and whatever young are caught there, buries the bodies, and leaves silt that feeds the next year's ferns. Very rarely the volcano erupts, and the ash buries the land around it; the forest grows back over decades.</p>
       <p>The valley is small and holds only a handful of hunters, so now and then one kind dies out here. Wanderers come down from outside, sometimes, and the chronicle notes it.</p>
+      <p>Click an animal to tag it: the notebook keeps its card while it lives and after it dies, and if its bones were kept it can take you to them in the cut. The chronicle notes what happened: floods and eruptions, hard years, the oldest animals, a kind gone or a line that has outlasted all the others, and the traits as they move. The sound is off until you turn it on: wind, the river, calls at dusk, and the volcano.</p>
       <p class="keys"><b>space</b> pause · <b>1–4</b> speed · <b>D</b> skip a day · <b>Y</b> skip a year · <b>V</b> land / plants · <b>T</b> theme</p>
-      <p class="keys">The valley saves itself to this browser every day. Same seed, same valley.</p>
+      <p class="keys">The valley saves itself to this browser every day; "save to file" keeps a copy you can open again anywhere. A file that isn't a valid valley is refused, and the valley you had stays. Same seed, same valley.</p>
     </div>
   </div>
 </div>

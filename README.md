@@ -6,7 +6,7 @@ You don't control the valley. You keep a paleontologist's notebook: tag an anima
 
 ## Status
 
-**Phase 6 of 7 — climate, fossils and the strata.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
+**All 7 phases built (v1).** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
 
 What works now:
 
@@ -18,7 +18,7 @@ What works now:
 - Time in two layers: one tick per hour, one day step at dawn. Skip a day, a season, a year or ten years: skipping runs the day steps without walking the hours; a herd jumps to good pasture nearby, or a day's walk toward better grass.
 - Two themes you can switch between: **Field Plate** (bone paper and graphite-green ink, the default) and **Alpenglow Neon** (saturated blue with orange and pink rim light). Night falls in five dither steps; the lava keeps glowing.
 - A plants view that shows each cell's food as dither, and charts of both species and of plant cover per year.
-- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers, Phase 3 saves get the hunters, Phase 4 saves get lineages and nest genomes, Phase 5 saves get a calm climate, the Mudgar and a plain layer for every year so far.
+- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers, Phase 3 saves get the hunters, Phase 4 saves get lineages and nest genomes, Phase 5 saves get a calm climate, the Mudgar and a plain layer for every year so far, Phase 6 saves get the chronicle's records and the notebook's page for the dead.
 
 - **Sickleclaws** hunt in packs of three to six. A hungry pack picks the weakest animal it can see (the young and slow first), runs it down and shares the kill. **Ironjaws** hunt alone and wait at the ford, where everyone comes to drink; they take young Hillmovers too. Prey bolt from a hunter that comes close. Rare prey is hard to find (a Holling type III response, per prey species), so a hunter can't eat a herd to the last. Between kills hunters live on small game, which feeds only a few of them. A full valley holds only so many hunters: past that they stop laying.
 - Every death leaves a body that rots into the soil, which grows richer where something died. **Ashwings** never hunt: they fly, circle over carcasses and eat what's left. At night the hunters' eyes glow.
@@ -34,11 +34,14 @@ What works now:
 - **Fossils and the strata.** Each year lays down a layer, typed by its climate: dry, wet, flood or ash. A death on mud, in the river or on its bank fossilizes far more often than one on dry ground; floods and ash bury bodies and nests whole; scavenged bodies sometimes leave their last bones, and some of the river's fish settle into its silt every year. A fossil keeps what died, which part is left (skeleton, young skeleton, fragments, eggs, fish) and where across the valley the body lay. An eruption leaves a thick pale ash band with a cluster of fossils (13 to 20 against one or two in an ordinary year).
 - **The strata view**: the cut, newest layer on top, older layers pressed thinner until a year is one line; fossils where they lie. Hover a layer to read it (its year, kind, fossils and what happened that year); click to dig, and the box lists what it holds.
 
-The chronicle, the notebook (tag and follow an animal), sound and save files come next.
+- **The chronicle** notes what happened, as plain records (ids and numbers) that the page turns into sentences: the founding, wanderers, floods, eruptions, a kind gone from the valley, a hard year (half of a kind dead and the year ending 40% down), the oldest animal yet (once per animal, again every 5 years it adds), every living animal of a kind descended from one founder, and a trait mean moving every 5% from where the kind started.
+- **The notebook**: click an animal in the valley to tag it (up to six). Tagged animals wear corner brackets on the map, above the night; the selected one blinks. Its card gives its origin (founder, wanderer, or hatched on a given day to a given mother), its line, its genes, its age, energy and herd, its young and its kin alive; after it dies, how, where and at what age, and whether its bones were kept. If they were, "dig up its bones" puts the dig box on them. Tagging never changes the valley: the sim only writes the page for a tagged animal's death, and draws nothing from the random stream for it.
+- **Sound** (off until you turn it on; Web Audio, render side only): wind that rises in the afternoon and at night, the river, calls at dusk echoing up the valley and the hunters' at night, a rumble when the volcano erupts and a swell when the river floods.
+- **Save files**: "save to file" downloads the valley as JSON; "open a file" loads one, and a file that isn't a valid valley is refused with the reason, leaving the valley you had.
 
 ### Controls
 
-`space` pause · `1`–`4` speed · `D` skip a day · `Y` skip a year · `V` land / plants view · `T` theme. Hover the map to read a cell. Add `?seed=123` to the URL to start a given valley.
+`space` pause · `1`–`4` speed · `D` skip a day · `Y` skip a year · `V` land / plants view · `T` theme. Hover the map to read a cell; click an animal to tag it. Hover the strata to read a layer; click to dig. Add `?seed=123` to the URL to start a given valley.
 
 ## Run locally
 
@@ -64,7 +67,9 @@ Phase 4 checks founders of every hunter, bodies sized by species and age (the dr
 
 Phase 5 checks the Gaussian draws, inheritance (midpoint, mutation spread, never out of range), founders' variation, lineages and nest genomes, that every trait effect is neutral with selection off and points the right way with it on (the Ironjaw, an ambush hunter, minds prey speed less), the yearly trait means, Phase 4 saves upgrading and bad genomes refused. `test/drift.test.mjs` runs 300 years × 20 seeds with selection off: no grazer trait may go up in fewer than 4 or more than 16 seeds, or move more than 0.02 on average. The exit test now also wants Reedbacks faster in at least 16 seeds and Hillmovers in 14. 
 
-Phase 6 checks one layer per year in order with the right thickness and the same record from the same seed; a forced eruption (ash on the land, a cluster of at least 8 fossils with fish among them, and the ash growing back into exactly the ferns and conifers it buried); a forced flood (nests on the plain lost, fish stranded, silt); fossils per century within 60..320 in three seeds and every kind of part found; the Mudgar's seasons; Phase 5 saves upgrading; and bad records refused. The exit test also wants every century of every seed within 60..320 fossils (recorded: 105..240) and at least 20 eruptions over 20 × 500 years (recorded: 89). The whole suite takes about a minute.
+Phase 6 checks one layer per year in order with the right thickness and the same record from the same seed; a forced eruption (ash on the land, a cluster of at least 8 fossils with fish among them, and the ash growing back into exactly the ferns and conifers it buried); a forced flood (nests on the plain lost, fish stranded, silt); fossils per century within 60..320 in three seeds and every kind of part found; the Mudgar's seasons; Phase 5 saves upgrading; and bad records refused. The exit test also wants every century of every seed within 60..320 fossils (recorded: 105..240) and at least 20 eruptions over 20 × 500 years (recorded: 89). 
+
+Phase 7 checks that the chronicle starts with the founding, holds only plain records in year order and is the same from the same seed; that every kind of record happens over 900 years and reads as a sentence with nothing missing; a kind dying out noted, and the oldest yet not repeated; that tagging and digging never change the valley (the same seed with and without tags gives the same state, notebook aside); that a tagged animal's page of death agrees with the fossil record and its card; Phase 6 saves upgrading and bad notebooks or chronicles refused; and that `sim/` never imports from `render/` or touches the page. The whole suite takes about a minute.
 
 For a quick look at the populations without the tests: `node tools/check.mjs 300 1 2 3` (years, then seeds), or `node tools/check.mjs --hourly 40 1` to walk every hour.
 
@@ -78,8 +83,8 @@ Add `--rules over.json` to try other values without touching `sim/rules.js`.
 
 ## Layout
 
-- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (inheritance, mutation, what traits cost and buy, trait means), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `climate` (rain, floods, eruptions, the Mudgar), `fossil` (layers and what gets buried), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
-- `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`, `strata` (the cut, fossils, dig box).
+- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (inheritance, mutation, what traits cost and buy, trait means), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `climate` (rain, floods, eruptions, the Mudgar), `fossil` (layers and what gets buried), `chronicle` (yearly records, the page for tagged dead), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
+- `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`, `strata` (the cut, fossils, dig box), `notebook` (chronicle sentences and field cards), `sound` (the Web Audio sketch).
 - `main.js` — the real clock, input, localStorage.
 - `test/` — `node:test` checks.
 - `tools/` — `serve.py` (a local server that never lets the browser cache modules), `check.mjs` (population over the years), `headless.mjs` (the many-seed runner).
