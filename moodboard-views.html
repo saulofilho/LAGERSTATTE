@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAGERSTÄTTE · other ways to draw the valley</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--page:#efe7d2;--text:#262b20;--panel:#e4d9bd;--muted:#7d775f;--line:#2b3125;--mark:#b8321f;--head:'Iowan Old Style',Palatino,Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:13px/1.55 var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 24px 64px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
+h1{font:700 40px/1 var(--head);margin:0}
+h2{font:600 22px/1.15 var(--head);margin:0}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:var(--muted)}
+.lede{font:18px/1.45 var(--head);max-width:70ch;margin:6px 0 22px}
+.group{display:flex;gap:4px;align-items:center}
+.group>span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:12px;border:2px solid var(--line);background:var(--page);color:var(--text);padding:3px 9px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--line);color:var(--page)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.card{border:2px solid var(--line);background:var(--panel);padding:12px 14px 14px}
+.card.rec{outline:3px solid var(--mark);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.num{font:600 22px/1 var(--head);color:var(--muted);margin-right:8px}
+.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.rec .tag.r{color:var(--mark)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid var(--line);background:var(--page)}
+.card p{margin:8px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:600}
+footer{margin-top:34px;color:var(--muted);font-size:12px;max-width:80ch}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">LAGERSTÄTTE · moodboard 2 · views</div>
+      <h1>Other ways to draw the valley</h1>
+    </div>
+    <div class="group" role="group" aria-label="Theme">
+      <span>theme</span>
+      <button data-theme="plate">Field Plate</button>
+      <button data-theme="alpen">Alpenglow Neon</button>
+    </div>
+  </header>
+  <p class="lede">The two themes change the colours. These change the drawing: six views of the same valley (seed 213, year 300), each a rough sketch drawn live from the simulation's state, with the same two-colour rule and both themes. The plan is to ship two of them beside the current map. Recommended pair outlined: the side cut and the engraving.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Each view only reads the state, like the current map: none of them changes the simulation, saves or replays. These are sketches; the chosen two would get the same care as the current map (night, sprites, hover, the tag marks).</footer>
+</div>
+
+<script type="module">
+import { parse } from './sim/state.js';
+import { tick } from './sim/sim.js';
+import { K } from './sim/world.js';
+import { fbm, hash } from './sim/rng.js';
+import { isAdult } from './sim/animals.js';
+import { THEMES, applyTheme } from './render/palette.js';
+import { createValley } from './render/valley.js';
+import { SPRITES, sprite } from './render/creatures.js';
+import { shown } from './render/strata.js';
+import { BAYER } from './render/tiles.js';
+import { ptext } from './render/font.js';
+
+const VIEWS = [
+  { id: 'side', n: 1, name: 'Side cut', rec: true, effort: 'medium',
+    what: 'The valley seen from the side along one row: the ground line with ferns, conifers, the river and the cone, the animals walking on it, and under their feet the layers of the years they are becoming.',
+    good: 'the whole idea in one picture: life on top, the record below' },
+  { id: 'engraving', n: 2, name: 'Engraving', rec: true, effort: 'medium',
+    what: 'A plate from an old monograph: hatching instead of dither, cross-hatched forest, stippled mud, wavy-line water, edges inked like a drawing, a numbered frame and figure labels for the tagged animals.',
+    good: 'the most beautiful still; takes "Field Plate" literally' },
+  { id: 'trails', n: 3, name: 'Telemetry trails', rec: false, effort: 'low',
+    what: 'Every animal leaves the track of its last two days, fading as it ages; hunters in the mark colour, deaths as crosses, the map faded to a ghost under them.',
+    good: 'seeing behaviour: herds moving as one, the paths they choose, where the hunts happen' },
+  { id: 'topo', n: 4, name: 'Survey map', rec: false, effort: 'medium',
+    what: 'A surveyor\'s chart: contour lines from the terrain, the river as a double line, a coordinate grid, grazers as dots and hunters as triangles, names in the pixel font.',
+    good: 'reading the land: where the high ground, the ford and the herds are' },
+  { id: 'ascii', n: 5, name: 'Characters', rec: false, effort: 'low',
+    what: 'Every cell a glyph: ~ water, ^ conifer, " fern, . ground, * lava; animals as their letters, R H S I A, the young in lower case.',
+    good: 'a terminal look, kin to the Cellframe and ASCII///LAB projects; the cheapest to build' },
+  { id: 'iso', n: 6, name: 'Diorama', rec: false, effort: 'high',
+    what: 'The valley as a museum diorama: cells as blocks with their height, the cone standing up, the river cut into the ground, the animals on top.',
+    good: 'a striking still; the furthest from the current flat language' },
+];
+
+const $ = (id) => document.getElementById(id);
+let theme;
+const sample = parse(await (await fetch('docs/specimen.json')).text());
+const W = sample.world, S = sample.seed;
+
+// ---------- shared ----------
+const frac = (i) => { const k = W.kind[i]; const caps = { 1: 1, 2: 1, 0: 0.3, 3: 0.4 }; const c = caps[k]; return c ? Math.min(1, W.biomass[i] / (c * 0.75)) : 0; };
+const at = (x, y) => W.kind[y * W.w + x];
+/** Height of the land at (x, y) in cells, continuous: the noise the terrain came from, the cone, the river cut. */
+function elev(x, y) {
+  const e = fbm(x * 0.1, y * 0.1, S * 31 + 3);
+  const dv = Math.hypot(x - W.vx, (y - W.vy) * 1.25);
+  const cone = dv < 10 ? Math.pow(1 - dv / 10, 1.4) * 1.25 : 0;
+  const cx = Math.min(W.w - 1, Math.max(0, Math.floor(x))), cy = Math.min(W.h - 1, Math.max(0, Math.floor(y)));
+  const k = at(cx, cy);
+  return 0.55 * e + cone + (k === K.WATER ? -0.16 : k === K.MUD ? -0.06 : 0);
+}
+function canvasFor(card, w, h) { const c = card.querySelector('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = theme.bg; g.fillRect(0, 0, w, h); return g; }
+const isHunter = (sp) => sp === 'sickleclaw' || sp === 'ironjaw';
+function line(g, x0, y0, x1, y1, keep = () => true) {
+  x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx + dy, n = 0;
+  for (;;) { if (keep(x0, y0, n++)) g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function layerInk(type, x, y, r) {
+  const b = BAYER[y & 3][x & 3];
+  return type === 'dry' ? b < (r ? 3 : 7) : type === 'wet' ? b < (r ? 7 : 11) : type === 'flood' ? (r % 2 ? b < 2 : b < 13) : r === 0 || b < 1;
+}
+
+// ---------- 0: the current map, for reference ----------
+function drawCurrent(card) {
+  const c = card.querySelector('canvas');
+  createValley(c).draw(sample, theme, { hour: 12, frame: 0 });
+}
+
+// ---------- 1: side cut ----------
+function drawSide(card) {
+  // drawn at half resolution, so the sprites read at the same size as on the map
+  const w = 256, h = 160, g = canvasFor(card, w, h), PX = w / W.w;
+  // a row near the cone, with the river in it and the most animals around it
+  let row = W.vy, best = -1;
+  for (let y = 3; y < W.h - 3; y++) {
+    const n = sample.animals.filter((a) => a.sp !== 'ashwing' && Math.abs(a.y - y) < 3).length + (Array.from({ length: W.w }, (_, x) => at(x, y)).includes(K.WATER) ? 6 : 0) + (Math.abs(y - W.vy) <= 1 ? 10 : Math.abs(y - W.vy) <= 3 ? 5 : 0);
+    if (n > best) { best = n; row = y; }
+  }
+  const raw = []; for (let px = 0; px < w; px++) raw.push(elev(px / PX, row + 0.5));
+  const lo = Math.min(...raw), hi = Math.max(...raw), surf = raw.map((e) => Math.round(96 - ((e - lo) / (hi - lo || 1)) * 52));
+  // sky: dither thinning toward the ground
+  g.fillStyle = theme.ink;
+  for (let y = 0; y < 26; y++) for (let x = 0; x < w; x++) if (BAYER[y & 3][x & 3] < (26 - y) / 9) g.fillRect(x, y, 1, 1);
+  // the layers under the ground, newest just below it, thinner the older
+  const rows = []; let d = 2;
+  for (let n = sample.strata.length - 1; n >= 0 && d < h; n--) { const L = sample.strata[n], t = Math.max(1, shown(L, sample.time.year - L.year) >> 1); rows.push({ L, d, t }); d += t; }
+  for (let px = 0; px < w; px++) {
+    for (let y = surf[px]; y < h; y++) {
+      const dd = y - surf[px];
+      if (dd < 2) { g.fillRect(px, y, 1, 1); continue; }
+      const r = rows.find((q) => dd >= q.d && dd < q.d + q.t);
+      if (r && layerInk(r.L.type, px, y, dd - r.d)) g.fillRect(px, y, 1, 1);
+    }
+  }
+  // water stands in the river bed, level with its banks
+  for (let x = 0; x < W.w; x++) if (at(x, row) === K.WATER) {
+    const x0 = Math.round(x * PX), lvl = Math.min(surf[Math.max(0, x0 - 1)], surf[Math.min(w - 1, x0 + PX)]) + 1;
+    for (let px = x0; px < x0 + PX; px++) for (let y = lvl; y < surf[px]; y++) if ((y + px) % 3 === 0 || y === lvl) g.fillRect(px, y, 1, 1);
+  }
+  // fossils where they lie across the valley
+  for (const r of rows) for (const f of r.L.fossils) {
+    const px = Math.min(w - 3, Math.round(f.x * PX + 2)), y = surf[px] + r.d + (r.t >> 1);
+    if (y < h - 2) { g.fillStyle = theme.ink; g.fillRect(px - 2, y - 1, 5, 3); g.fillStyle = theme.bone; g.fillRect(px - 1, y, 3, 1); }
+  }
+  // plants on the ground line
+  g.fillStyle = theme.ink;
+  for (let x = 0; x < W.w; x++) {
+    const i = row * W.w + x, k = W.kind[i], f = frac(i);
+    for (let s = 0; s < PX; s++) {
+      const px = Math.round(x * PX + s), y0 = surf[px];
+      if (k === K.FERN && hash(px, row, 5) < 0.35 + f * 0.5) { const n = 1 + Math.round(f * 3 * hash(px, 1, 9)); for (let j = 1; j <= n; j++) g.fillRect(px + (j === n ? (px % 2 ? 1 : -1) : 0), y0 - j, 1, 1); }
+      if (k === K.GROUND && hash(px, row, 6) < f * 0.35) g.fillRect(px, y0 - 1, 1, 1);
+    }
+    if (k === K.CONIFER && f > 0.15) {
+      const cx = Math.round(x * PX + 2), y0 = surf[cx], hgt = 9 + Math.round(hash(x, row, 3) * 8 * f);
+      for (let j = 0; j < hgt - 2; j++) { const half = Math.round(((j + 1) / hgt) * 3); g.fillRect(cx - half, y0 - hgt + j, half * 2 + 1, 1); }
+      g.fillRect(cx, y0 - 2, 1, 2);
+    }
+  }
+  // the cone: lava where it runs, a plume over the vent
+  g.fillStyle = theme.hot;
+  for (let x = 0; x < W.w; x++) if (at(x, row) === K.LAVA) for (let s = 0; s < PX; s++) { const px = Math.round(x * PX + s); for (let y = surf[px] - 1; y < surf[px] + 3; y++) if (hash(px, y, 4) < 0.7) g.fillRect(px, y, 1, 1); }
+  const vx = Math.round((W.vx + 0.5) * PX);
+  if (Math.abs(row - W.vy) <= 3) for (let y = 4; y < surf[vx] - 2; y++) { const r = (surf[vx] - y) * 0.18; for (let x = -r; x <= r; x++) if (hash(vx + x | 0, y, 12) < 0.25 * (1 - Math.abs(x) / (r + 1))) { g.fillStyle = y > surf[vx] - 8 ? theme.hot : theme.ink; g.fillRect(vx + x | 0, y, 1, 1); } }
+  // the animals near the row, standing on the line, the far ones first
+  for (const a of sample.animals.filter((a) => Math.abs(a.y - row) < 4).sort((p, q) => p.y - q.y)) {
+    const px = Math.max(5, Math.min(w - 6, Math.round(a.x * PX)));
+    if (a.sp === 'ashwing') { sprite(g, SPRITES.ashwing, px, 20 + hash(a.id, 1, 1) * 20, false, theme.mark, theme.rim, 1); continue; }
+    const s = isAdult(a, sample.time) ? SPRITES[a.sp] : SPRITES[a.sp + 'Young'];
+    sprite(g, s, px, surf[px] - 1, a.fx < 0, isHunter(a.sp) ? theme.mark : theme.ink, theme.rim, 1);
+  }
+  ptext(g, `ROW ${row} · YEAR ${sample.time.year}`, 3, h - 7, theme.bone);
+}
+
+// ---------- 2: engraving ----------
+function drawEngraving(card) {
+  const w = 512, h = 320, g = canvasFor(card, w, h), F = 16, T = (w - 2 * F) / W.w, TH = (h - 2 * F - 8) / W.h;
+  g.fillStyle = theme.ink;
+  const mapX = (px) => Math.floor((px - F) / T), mapY = (py) => Math.floor((py - F) / TH);
+  for (let py = F; py < h - F - 8; py++) for (let px = F; px < w - F; px++) {
+    const x = mapX(px), y = mapY(py);
+    if (x < 0 || y < 0 || x >= W.w || y >= W.h) continue;
+    const i = y * W.w + x, k = W.kind[i], f = frac(i);
+    let ink = false;
+    switch (k) {
+      case K.FERN: { const sp = 7 - Math.round(f * 4); ink = (px + py) % sp === 0; break; }
+      case K.CONIFER: { const sp = 6 - Math.round(f * 3); ink = (px + py) % sp === 0 || (px - py + 999) % sp === 0; break; }
+      case K.GROUND: ink = f > 0.4 ? (px + py) % 9 === 0 && hash(px, py, 2) < 0.8 : hash(px, py, 3) < 0.03; break;
+      case K.MUD: ink = px % 2 === 0 && py % 2 === 0 && hash(px, py, 4) < 0.45; break;
+      case K.ROCK: ink = py % 3 === 0 && hash(px >> 2, py, 5) < 0.6; break;
+      case K.WATER: ink = (py + Math.round(Math.sin(px * 0.35 + py * 0.2) * 1.5)) % 3 === 0; break;
+      case K.ASH: ink = hash(px, py, 6) < 0.05; break;
+      case K.SLOPE: { const a = Math.atan2(py - (F + (W.vy + 0.5) * TH), px - (F + (W.vx + 0.5) * T)); ink = Math.floor((a / Math.PI) * 36 + 99) % 3 === 0 && hash(px, py, 7) < 0.85; break; }
+    }
+    // inked edges where the land changes
+    const xr = mapX(px + 1), yd = mapY(py + 1);
+    if (xr < W.w && at(xr, y) !== k && (k === K.WATER || at(xr, y) === K.WATER || k === K.CONIFER || at(xr, y) === K.CONIFER)) ink = true;
+    if (yd < W.h && at(x, yd) !== k && (k === K.WATER || at(x, yd) === K.WATER || k === K.CONIFER || at(x, yd) === K.CONIFER)) ink = true;
+    if (k === K.LAVA) { g.fillStyle = theme.hot; if (hash(px, py, 8) < 0.5) g.fillRect(px, py, 1, 1); g.fillStyle = theme.ink; continue; }
+    if (ink) g.fillRect(px, py, 1, 1);
+  }
+  // the animals: inked silhouettes, a white halo
+  const ax = (a) => F + a.x * T, ay = (a) => F + a.y * TH;
+  for (const a of [...sample.animals].sort((p, q) => p.y - q.y)) {
+    const s = isAdult(a, sample.time) ? SPRITES[a.sp] : SPRITES[a.sp + 'Young'];
+    sprite(g, a.sp === 'ashwing' ? SPRITES.ashwing : s, ax(a), ay(a) - (a.sp === 'ashwing' ? 6 : 0), a.fx < 0, theme.ink, theme.bg, 1);
+  }
+  // figure labels for three animals, with leaders
+  const figs = [...sample.animals].filter((a) => a.sp !== 'ashwing').sort((p, q) => p.born - q.born).slice(0, 3);
+  figs.forEach((a, n) => {
+    const x = ax(a), y = ay(a), lx = x + (n % 2 ? -26 : 22), ly = y - 16 - n * 3;
+    g.fillStyle = theme.mark;
+    line(g, x + (n % 2 ? -3 : 3), y - 5, lx + (n % 2 ? 9 : 0), ly + 6);
+    g.fillStyle = theme.bg; g.fillRect(lx - 2, ly - 2, 25, 9);
+    ptext(g, `FIG.${n + 1}`, lx, ly, theme.mark);
+  });
+  // the plate's frame and caption
+  g.fillStyle = theme.ink;
+  for (const [o, t] of [[6, 2], [11, 1]]) { g.fillRect(o, o, w - 2 * o, t); g.fillRect(o, h - o - t, w - 2 * o, t); g.fillRect(o, o, t, h - 2 * o); g.fillRect(w - o - t, o, t, h - 2 * o); }
+  ptext(g, `PL. XIII · THE VALLEY OF SEED ${S}, YEAR ${sample.time.year}`, F, h - F - 5, theme.ink);
+  ptext(g, 'FIG. 1-3 SPECIMENS', w - F - 74, h - F - 5, theme.mark);
+}
+
+// ---------- 3: telemetry trails ----------
+let trailsCache = null;
+function trails() {
+  if (trailsCache) return trailsCache;
+  const s = parse(JSON.stringify(sample)), track = new Map(), HOURS = 48;
+  const rec = () => { for (const a of s.animals) { let t = track.get(a.id); if (!t) track.set(a.id, (t = { sp: a.sp, p: [] })); t.p.push([a.x, a.y]); } };
+  rec();
+  for (let i = 0; i < HOURS; i++) { tick(s); rec(); }
+  const alive = new Set(s.animals.map((a) => a.id));
+  const kills = s.carcasses.filter((c) => !sample.carcasses.some((k) => k.id === c.id));
+  return (trailsCache = { track, alive, kills, HOURS });
+}
+function drawTrails(card) {
+  const w = 512, h = 320, g = canvasFor(card, w, h), T = 8, { track, alive, kills, HOURS } = trails();
+  // the map as a ghost: river and cone outlines, sparse
+  g.fillStyle = theme.ink;
+  for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) {
+    const k = at(x, y);
+    for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) {
+      const gx = x * T + px, gy = y * T + py, b = BAYER[gy & 3][gx & 3];
+      if ((k === K.WATER && b < 3) || ((k === K.SLOPE || k === K.LAVA) && b < 2) || (k === K.CONIFER && b < 1)) g.fillRect(gx, gy, 1, 1);
+    }
+  }
+  for (const [id, t] of track) {
+    g.fillStyle = isHunter(t.sp) ? theme.mark : t.sp === 'ashwing' ? theme.mark : theme.ink;
+    const p = t.p;
+    for (let i = 1; i < p.length; i++) {
+      const age = (p.length - 1 - i) / HOURS;   // 0 newest .. 1 oldest
+      line(g, p[i - 1][0] * T, p[i - 1][1] * T, p[i][0] * T, p[i][1] * T, (x, y) => BAYER[y & 3][x & 3] / 16 >= age * 0.9);
+    }
+    const [x, y] = p[p.length - 1];
+    if (!alive.has(id)) { g.fillStyle = theme.mark; for (let d = -2; d <= 2; d++) { g.fillRect(x * T + d, y * T + d, 1, 1); g.fillRect(x * T + d, y * T - d, 1, 1); } }
+    else g.fillRect(Math.round(x * T) - 1, Math.round(y * T) - 1, 3, 3);
+  }
+  for (const c of kills) { g.fillStyle = theme.bone; g.fillRect(c.x * T + 2, c.y * T + 3, 4, 1); g.fillRect(c.x * T + 3, c.y * T + 2, 2, 3); }
+  ptext(g, `LAST ${HOURS} HOURS · ${track.size} TRACKS`, 4, h - 8, theme.ink);
+}
+
+// ---------- 4: survey map ----------
+function drawTopo(card) {
+  const w = 512, h = 320, g = canvasFor(card, w, h), T = 8, L = 9;
+  const lev = (px, py) => Math.floor(elev(px / T, py / T) * L);
+  const E = []; for (let py = 0; py <= h; py++) { const r = []; for (let px = 0; px <= w; px++) r.push(lev(px, py)); E.push(r); }
+  g.fillStyle = theme.ink;
+  // the survey grid
+  for (let x = 0; x < w; x += 64) for (let y = 0; y < h; y += 2) g.fillRect(x, y, 1, 1);
+  for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 2) g.fillRect(x, y, 1, 1);
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const e = E[py][px], k = at(Math.floor(px / T), Math.floor(py / T));
+    if (k === K.WATER) continue;
+    if (e !== E[py][px + 1] || e !== E[py + 1][px]) { const idx = Math.max(e, E[py][px + 1], E[py + 1][px]) % 5 === 0; g.fillRect(px, py, 1, 1); if (idx) g.fillRect(px + 1, py, 1, 1); }
+  }
+  // the river: a double line, its bed left clear but for a centre dash
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const x = Math.floor(px / T), y = Math.floor(py / T);
+    if (at(x, y) !== K.WATER) continue;
+    const xl = Math.floor((px - 1) / T), xr = Math.floor((px + 1) / T);
+    if ((xl >= 0 && at(xl, y) !== K.WATER) || (xr < W.w && at(xr, y) !== K.WATER)) g.fillRect(px, py, 1, 1);
+  }
+  g.fillStyle = theme.hot;
+  for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) if (at(x, y) === K.LAVA) for (let d = 0; d < 8; d += 2) g.fillRect(x * T + d, y * T + d, 2, 1);
+  for (const a of sample.animals) {
+    const x = Math.round(a.x * T), y = Math.round(a.y * T);
+    if (isHunter(a.sp)) { g.fillStyle = theme.mark; g.fillRect(x, y - 2, 1, 1); g.fillRect(x - 1, y - 1, 3, 1); g.fillRect(x - 2, y, 5, 1); }
+    else if (a.sp === 'ashwing') { g.fillStyle = theme.mark; g.fillRect(x - 2, y - 6, 2, 1); g.fillRect(x + 1, y - 6, 2, 1); }
+    else { g.fillStyle = theme.ink; g.fillRect(x - 1, y - 1, a.sp === 'hillmover' ? 3 : 2, a.sp === 'hillmover' ? 3 : 2); }
+  }
+  const lab = (t, x, y, c = theme.ink) => { g.fillStyle = theme.bg; g.fillRect(x - 1, y - 1, t.length * 4 + 1, 7); ptext(g, t, x, y, c); };
+  const rx = Array.from({ length: W.w }, (_, x) => x).find((x) => at(x, 6) === K.WATER) ?? 10;
+  lab('RIVER', rx * T + 12, 6 * T, theme.ink);
+  lab('THE CONE', W.vx * T - 14, W.vy * T + 54, theme.ink);
+  lab(`SEED ${S} · YEAR ${sample.time.year} · CONTOUR EVERY 1/${L}`, 4, h - 8);
+  for (let x = 64; x < w; x += 64) lab(String(x / T), x + 2, 2);
+}
+
+// ---------- 5: characters ----------
+function drawAscii(card) {
+  const CW = 9, CH = 12, w = W.w * CW, h = W.h * CH, g = canvasFor(card, w, h);
+  g.font = `bold 11px ui-monospace,'SF Mono',Menlo,monospace`; g.textBaseline = 'top';
+  const glyph = (x, y) => {
+    const i = y * W.w + x, k = W.kind[i], f = frac(i), r = hash(x, y, 11);
+    switch (k) {
+      case K.WATER: return (x + y) % 3 ? '~' : '≈';
+      case K.MUD: return r < 0.5 ? ',' : '.';
+      case K.FERN: return f > 0.6 ? '"' : f > 0.25 ? "'" : '.';
+      case K.CONIFER: return f > 0.4 ? '^' : 'i';
+      case K.GROUND: return f > 0.6 ? ':' : r < 0.4 ? '.' : ' ';
+      case K.ROCK: return r < 0.5 ? '#' : '%';
+      case K.ASH: return r < 0.3 ? '`' : ' ';
+      case K.SLOPE: return x < W.vx ? '/' : x > W.vx ? '\\' : '|';
+      case K.LAVA: return '*';
+    }
+    return ' ';
+  };
+  for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) {
+    const k = at(x, y);
+    g.fillStyle = k === K.LAVA ? theme.hot : theme.ink;
+    g.fillText(glyph(x, y), x * CW + 1, y * CH);
+  }
+  const L = { reedback: 'R', hillmover: 'H', sickleclaw: 'S', ironjaw: 'I', ashwing: 'A' };
+  for (const a of sample.animals) {
+    const x = Math.floor(a.x), y = Math.floor(a.y), ch = isAdult(a, sample.time) ? L[a.sp] : L[a.sp].toLowerCase();
+    g.fillStyle = theme.bg; g.fillRect(x * CW, y * CH, CW, CH);
+    g.fillStyle = isHunter(a.sp) || a.sp === 'ashwing' ? theme.mark : theme.ink;
+    g.fillText(ch, x * CW + 1, y * CH);
+  }
+  for (const c of sample.carcasses) { g.fillStyle = theme.bg; g.fillRect(c.x * CW, c.y * CH, CW, CH); g.fillStyle = theme.mark; g.fillText('+', c.x * CW + 1, c.y * CH); }
+}
+
+// ---------- 6: diorama ----------
+function drawIso(card) {
+  const w = 436, h = 272, g = canvasFor(card, w, h), HS = 34, ox = 12 + W.h * 4, oy = 46;
+  const top = (x, y) => [ox + (x - y) * 4, oy + (x + y) * 2 - Math.round(Math.max(0, elev(x + 0.5, y + 0.5) + 0.1) * HS)];
+  const base = (x, y) => oy + (x + y) * 2 + 12;
+  const cells = [];
+  for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) cells.push([x, y]);
+  cells.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[1] - b[1]);
+  const ROWS = [[2, 4], [0, 8], [0, 8], [2, 4]];
+  for (const [x, y] of cells) {
+    const [sx, sy] = top(x, y), k = at(x, y), i = y * W.w + x, f = frac(i), by = base(x, y);
+    // sides: left solid ink, right dithered
+    for (let yy = sy + 2; yy < by; yy++) for (let xx = 0; xx < 8; xx++) {
+      const gx = sx + xx, left = xx < 4;
+      g.fillStyle = left ? theme.ink : (BAYER[yy & 3][gx & 3] < 8 ? theme.ink : theme.bg);
+      g.fillRect(gx, yy, 1, 1);
+    }
+    // top face
+    ROWS.forEach(([a, n], r) => {
+      for (let xx = a; xx < a + n; xx++) {
+        const gx = sx + xx, gy = sy + r, b = BAYER[gy & 3][gx & 3];
+        let ink;
+        switch (k) {
+          case K.WATER: ink = (gx + gy) % 3 !== 0; break;
+          case K.CONIFER: ink = b < 6 + f * 6; break;
+          case K.FERN: ink = b < 2 + f * 6; break;
+          case K.MUD: ink = b < 4; break;
+          case K.ROCK: ink = b < 3; break;
+          case K.SLOPE: ink = b < 5; break;
+          case K.GROUND: ink = b < f * 3; break;
+          default: ink = false;
+        }
+        g.fillStyle = k === K.LAVA ? theme.hot : ink ? theme.ink : theme.bg;
+        g.fillRect(gx, gy, 1, 1);
+      }
+    });
+    if (k === K.CONIFER && f > 0.3 && hash(x, y, 2) < 0.6) { g.fillStyle = theme.ink; g.fillRect(sx + 3, sy - 6, 2, 6); g.fillRect(sx + 2, sy - 3, 4, 2); }
+  }
+  for (const a of [...sample.animals].sort((p, q) => p.x + p.y - (q.x + q.y))) {
+    const [sx, sy] = top(Math.floor(a.x), Math.floor(a.y)), s = isAdult(a, sample.time) ? SPRITES[a.sp] : SPRITES[a.sp + 'Young'];
+    sprite(g, a.sp === 'ashwing' ? SPRITES.ashwing : s, sx + 4, sy + 1 - (a.sp === 'ashwing' ? 10 : 0), a.fx < 0, isHunter(a.sp) || a.sp === 'ashwing' ? theme.mark : theme.ink, theme.rim, theme.halo);
+  }
+}
+
+const DRAW = { side: drawSide, engraving: drawEngraving, trails: drawTrails, topo: drawTopo, ascii: drawAscii, iso: drawIso };
+
+// ---------- the page ----------
+const grid = $('grid');
+const cur = document.createElement('div');
+cur.className = 'card';
+cur.innerHTML = `<div class="top"><h2><span class="num">0</span>Today: the map</h2><span class="tag">for reference</span></div><canvas></canvas>
+  <p>The current view: a two-colour pixel map seen from above, plants as dither, night in five steps.</p>`;
+grid.append(cur);
+for (const v of VIEWS) {
+  const el = document.createElement('div');
+  el.className = 'card' + (v.rec ? ' rec' : '');
+  el.dataset.view = v.id;
+  el.innerHTML = `<div class="top"><h2><span class="num">${v.n}</span>${v.name}</h2><span class="tag ${v.rec ? 'r' : ''}">${v.rec ? 'recommended' : ''}</span></div>
+    <canvas></canvas><p>${v.what}</p>
+    <div class="meta"><span><b>Good for</b> ${v.good}</span><span><b>Effort</b> ${v.effort}</span></div>`;
+  grid.append(el);
+}
+
+function drawAll() {
+  drawCurrent(cur);
+  for (const v of VIEWS) DRAW[v.id](grid.querySelector(`[data-view="${v.id}"]`));
+}
+function setTheme(id) {
+  theme = THEMES[id] || THEMES.plate;
+  applyTheme(theme);
+  document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === theme.id));
+  try { localStorage.setItem('lagerstatte.theme', theme.id); } catch {}
+  drawAll();
+}
+document.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => setTheme(b.dataset.theme)));
+let saved = 'plate';
+try { saved = localStorage.getItem('lagerstatte.theme') || 'plate'; } catch {}
+setTheme(saved);
+</script>
+</body>
+</html>
