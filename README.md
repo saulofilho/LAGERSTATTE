@@ -4,6 +4,13 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 You don't control the valley. You keep a paleontologist's notebook: tag an animal to follow its life, and dig into the strata to see who was buried there.
 
+**[Open the valley →](https://saulofilho.github.io/LAGERSTATTE/app/)** · [about](https://saulofilho.github.io/LAGERSTATTE/)
+
+<p>
+  <img src="docs/img/valley-plate.png" width="49%" alt="The valley in the Field Plate theme: a two-colour pixel map with a river, ferns, conifers, rock and a volcano with its lava flow.">
+  <img src="docs/img/valley-alpen.png" width="49%" alt="The same valley in the Alpenglow Neon theme: blue ground, light blue ink, orange lava.">
+</p>
+
 ## Status
 
 **All 7 phases built (v1).** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
@@ -32,6 +39,11 @@ What works now:
 - **Climate.** Every year draws its rain, which sets how fast the wet season grows. About one year in seven the river floods, once, some day in the wet season: it drowns the nests and some of the young on the flood plain, buries the bodies there, strands fish on the mud and leaves silt. About one year in 125 the volcano erupts: ash buries the land around the cone (ferns and conifers grow back as the ash weathers), kills what stands under it, and thinner ash and fumes reach the whole valley and the river.
 - **The Mudgar**, the river's fish, are counted, not walked: they breed in the wet season, thin out in the dry, and glint in the river. Stranded by a flood they are food for Ashwings and Ironjaws.
 - **Fossils and the strata.** Each year lays down a layer, typed by its climate: dry, wet, flood or ash. A death on mud, in the river or on its bank fossilizes far more often than one on dry ground; floods and ash bury bodies and nests whole; scavenged bodies sometimes leave their last bones, and some of the river's fish settle into its silt every year. A fossil keeps what died, which part is left (skeleton, young skeleton, fragments, eggs, fish) and where across the valley the body lay. An eruption leaves a thick pale ash band with a cluster of fossils (13 to 20 against one or two in an ordinary year).
+<p>
+  <img src="docs/img/strata-plate.png" width="40%" alt="The strata of a sample valley over 300 years: one layer per year, the newest on top, ash layers marked in red with clusters of fossils.">
+  <img src="docs/img/strata-alpen.png" width="40%" alt="The same strata in the Alpenglow Neon theme.">
+</p>
+
 - **The strata view**: the cut, newest layer on top, older layers pressed thinner until a year is one line; fossils where they lie. Hover a layer to read it (its year, kind, fossils and what happened that year); click to dig, and the box lists what it holds.
 
 - **The chronicle** notes what happened, as plain records (ids and numbers) that the page turns into sentences: the founding, wanderers, floods, eruptions, a kind gone from the valley, a hard year (half of a kind dead and the year ending 40% down), the oldest animal yet (once per animal, again every 5 years it adds), every living animal of a kind descended from one founder, and a trait mean moving every 5% from where the kind started.
@@ -80,6 +92,20 @@ node tools/headless.mjs --years 500 --seeds 1-20
 ```
 
 Add `--rules over.json` to try other values without touching `sim/rules.js`.
+
+## Site
+
+`docs/` is the GitHub Pages site (from `main`, folder `/docs`): a landing page that runs a sample valley with the app's own renderers, and a copy of the app in `docs/app/`. After changing the app, rebuild it, and the images if the look changed:
+
+```bash
+node tools/build-site.mjs
+```
+
+```bash
+sh tools/shots.sh
+```
+
+`build-site.mjs` copies the app and writes `docs/specimen.json` (the first seed from 212 with an eruption in its last 150 of 300 years). `shots.sh` needs the dev server and Google Chrome; it renders `tools/shots.html` headless into `docs/img/` (the README pictures), `docs/og.png` (the 1200 × 630 share card) and `docs/apple-touch-icon.png`. The tab icon is `icon.svg`, linked by path.
 
 ## Layout
 

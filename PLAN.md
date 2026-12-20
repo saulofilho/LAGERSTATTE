@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **All 7 phases done (v1).** A Pages site in `docs/` is the one optional item left. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **All 7 phases done (v1), with the Pages site in `docs/`** (landing page, a copy of the app, README images, share card, icon). Pages must be turned on for `main` /`docs` in the repo settings. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -208,7 +208,7 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - Notebook: tag, follow, biography, dig readout.
 - Sound: small Web Audio sketch (wind, river, distant calls at dusk, eruption rumble), off by default; render-side only.
 - Save/load UI with validation messages; export/import of the save JSON.
-- Pages site in `docs/` if wanted. (Not built: waiting for the user.)
+- Pages site in `docs/` if wanted. Built after v1: `docs/index.html` + `site.js` (a sample valley drawn live with the app's renderers, its strata, charts, chronicle and a notebook page), `docs/app/` (copied by `tools/build-site.mjs`), images by `tools/shots.sh` (headless Chrome on `tools/shots.html`), `og.png` share card, `icon.svg` favicon.
 
 - Built with: `sim/chronicle.js` adds the year-end records (gone, hard, elder, line, trait; thresholds in `RULES.chronicle`) and keeps what it has already said in `state.records`, so nothing repeats; floods, eruptions and wanderers were already recorded where they happen. Every death passes through `fossil.buryDeath` once, which now also calls `obituary`: if the animal is tagged, the notebook gets its page (species, sex, birth, mother, line, genes, cause, place, fossil or not). That's the one place the sim reads the notebook; it uses no randomness, and a test runs the same seed with and without tags to the same state. Save v7.
 - `render/notebook.js` (pure, tested): `sentence(record)` and `card(state, id)`. `render/sound.js`: brown-noise wind through a wandering low-pass, band-passed white noise for the river, triangle calls with vibrato into a feedback delay, a sine-and-noise rumble, a river swell; built on the first click.

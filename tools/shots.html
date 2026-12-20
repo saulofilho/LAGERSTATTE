@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Renders still images of the sample valley (docs/specimen.json) for the
+     README and the share card. tools/shots.sh opens it in headless Chrome:
+     ?shot=valley|strata|og|icon &theme=plate|alpen -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+html,body{margin:0;overflow:hidden}
+body{font:14px/1.5 ui-monospace,'SF Mono',Menlo,monospace}
+canvas{image-rendering:pixelated;display:block}
+.og{width:1200px;height:630px;display:grid;grid-template-columns:740px 1fr;gap:0;box-sizing:border-box}
+.og .l{padding:40px 44px 0 48px;display:flex;flex-direction:column}
+.og h1{font:700 82px/1 'Iowan Old Style',Palatino,Georgia,serif;margin:0 0 10px;letter-spacing:-.01em}
+.og p{font:24px/1.35 'Iowan Old Style',Palatino,Georgia,serif;margin:0 0 22px;max-width:34ch}
+.og .k{text-transform:uppercase;letter-spacing:.2em;font-size:13px;margin-bottom:12px}
+.og #v{width:512px;height:320px;border:3px solid}
+.og .r{padding:40px 48px 0 0}
+.og #s{width:347px;height:475px;border:3px solid}
+#icon{width:180px;height:180px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { parse } from '../sim/state.js';
+import { THEMES } from '../render/palette.js';
+import { createValley } from '../render/valley.js';
+import { createStrata } from '../render/strata.js';
+
+const q = new URLSearchParams(location.search), shot = q.get('shot') || 'valley', theme = THEMES[q.get('theme') || 'plate'];
+document.body.style.background = theme.page; document.body.style.color = theme.text;
+const root = document.getElementById('root');
+const s = parse(await (await fetch('../docs/specimen.json')).text());
+const cv = (id, w, h) => { const c = document.createElement('canvas'); c.id = id; c.width = w; c.height = h; return c; };
+function valley(c) { createValley(c).draw(s, theme, { hour: 12, frame: 0, tagged: [] }); return c; }
+function strata(c) { createStrata(c).draw(s, theme, {}); return c; }
+
+if (shot === 'valley') {
+  const c = valley(cv('v', 512, 320)); c.style.width = '1024px'; c.style.height = '640px'; root.append(c);
+} else if (shot === 'strata') {
+  const c = strata(cv('s', 278, 380)); c.style.width = '556px'; c.style.height = '760px'; root.append(c);
+} else if (shot === 'og') {
+  root.className = 'og';
+  root.innerHTML = `<div class="l"><div class="k" style="color:${theme.muted}">a Cretaceous valley over deep time</div><h1>LAGERSTÄTTE</h1>
+    <p>Herds, hunters, floods and an eruption, and the fossil record they leave, one layer a year.</p></div><div class="r"></div>`;
+  const v = valley(cv('v', 512, 320)); v.style.borderColor = theme.line; root.firstChild.append(v);
+  const st = cv('s', 278, 380); strata(st); st.style.borderColor = theme.line; root.lastChild.append(st);
+}
+document.title = 'ready';
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAGERSTÄTTE · a Cretaceous valley over deep time</title>
+<meta name="description" content="A browser simulation of a Cretaceous valley you watch over generations: herds, hunters, floods, an eruption, and the fossil record they leave, one layer a year.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://saulofilho.github.io/LAGERSTATTE/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LAGERSTÄTTE">
+<meta property="og:title" content="LAGERSTÄTTE · a Cretaceous valley over deep time">
+<meta property="og:description" content="A browser simulation you watch, not play: herds, hunters, floods and an eruption, and the fossil record they leave, one layer a year.">
+<meta property="og:url" content="https://saulofilho.github.io/LAGERSTATTE/">
+<meta property="og:image" content="https://saulofilho.github.io/LAGERSTATTE/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LAGERSTÄTTE: the title over a two-colour pixel map of a valley with a river and a volcano, beside a cut through 300 years of rock layers with fossils.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LAGERSTÄTTE · a Cretaceous valley over deep time">
+<meta name="twitter:description" content="Herds, hunters, floods and an eruption, and the fossil record they leave, one layer a year.">
+<meta name="twitter:image" content="https://saulofilho.github.io/LAGERSTATTE/og.png">
+<meta name="theme-color" content="#2b3125">
+<style>
+:root{
+  --page:#efe7d2;--text:#262b20;--panel:#e4d9bd;--muted:#7d775f;--line:#2b3125;--hot:#ff5e1a;--mark:#b8321f;
+  --head:'Iowan Old Style',Palatino,Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:14px/1.6 var(--mono)}
+.wrap{max-width:1072px;margin:0 auto;padding:28px 24px 72px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 16px;margin-bottom:18px}
+h1{font:700 58px/1 var(--head);margin:0}
+h2{font:600 26px/1.15 var(--head);margin:0 0 10px}
+h3{font:600 17px/1.2 var(--head);margin:0 0 6px}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:var(--muted)}
+.lede{font:21px/1.45 var(--head);max-width:46ch;margin:0 0 22px}
+p{margin:0 0 10px;max-width:64ch}
+a{color:var(--text)}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:2px solid var(--line);max-width:100%;height:auto}
+#valley{width:1024px}
+.bar{border:2px solid var(--line);border-top:0;padding:6px 10px;background:var(--panel);font-size:12px;letter-spacing:.03em;min-height:32px}
+.go{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 0}
+.btn{display:inline-block;font:inherit;font-size:14px;border:2px solid var(--line);background:var(--line);color:var(--page);padding:7px 16px;text-decoration:none;letter-spacing:.04em;cursor:pointer}
+.btn.ghost{background:var(--page);color:var(--text)}
+button{font:inherit;font-size:12px;border:2px solid var(--line);background:var(--page);color:var(--text);padding:3px 9px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--line);color:var(--page)}
+.group{display:flex;gap:4px;align-items:center}
+.group>span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+section{margin-top:56px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.cut{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
+#strata{width:556px}
+.charts canvas{width:480px;margin-bottom:6px}
+.sub{font-weight:normal;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.cast{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cast li{border:2px solid var(--line);background:var(--panel);padding:10px 12px}
+.cast b{font:600 16px/1.2 var(--head)}
+.cast span{display:block;color:var(--muted);font-size:12px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:5px 0;border-bottom:1px solid var(--muted)}
+.yr{display:inline-block;min-width:78px;color:var(--muted)}
+.card{border:2px solid var(--line);background:var(--panel);padding:10px 12px;list-style:none;margin:0}
+.card li{margin:0 0 4px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0 14px}
+td,th{border-bottom:1px solid var(--muted);padding:5px 14px 5px 0;text-align:left;vertical-align:top}
+th{font-weight:600}
+code{background:var(--panel);padding:0 4px}
+pre{background:var(--panel);border:2px solid var(--line);padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.5}
+footer{margin-top:64px;padding-top:14px;border-top:2px solid var(--line);color:var(--muted);font-size:12px}
+@media (max-width:860px){.two,.cut{grid-template-columns:1fr}.cast{grid-template-columns:1fr 1fr}h1{font-size:40px}.wrap{padding:18px 14px 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">a Cretaceous valley over deep time</div>
+      <h1>LAGERSTÄTTE</h1>
+    </div>
+    <div class="group" role="group" aria-label="Theme">
+      <span>theme</span>
+      <button data-theme="plate">Field Plate</button>
+      <button data-theme="alpen">Alpenglow Neon</button>
+    </div>
+  </header>
+
+  <p class="lede">A valley you watch, not play. Herds graze, packs hunt, the river floods, now and then the volcano erupts; generation after generation the animals change, and every year the dead sink into that year's layer of rock.</p>
+
+  <canvas id="valley" width="512" height="320" aria-label="The sample valley, live"></canvas>
+  <div class="bar" id="hud">loading the valley…</div>
+  <div class="go">
+    <a class="btn" href="app/">Open the valley →</a>
+    <a class="btn ghost" href="https://github.com/saulofilho/LAGERSTATTE">Source on GitHub</a>
+    <span class="sub" id="seedNote">300 years in, running here at six hours a second. The app starts a valley fresh, or from any seed.</span>
+  </div>
+
+  <section class="two">
+    <div>
+      <h2>What you watch</h2>
+      <p>The valley is 64 × 40 cells: a river with mud banks, ferns, conifers, rock, and a volcano with its lava flow and ash field. Plants grow in the wet season and wilt in the dry. Every animal lives a whole life: it hatches on the bank, eats, drinks, grows, breeds, and dies of hunger, thirst, age, the hunters, the river or the ash, and its body feeds the scavengers and then the soil.</p>
+      <p>Nothing is scripted. Herds steer each member with flocking rules and choose where to go with A*; hunters pick the weakest animal they can see; a hatchling inherits the midpoint of its parents' genes, nudged at random. What you see is what those rules make of each other over hundreds of years.</p>
+      <p>The only thing you can do is take notes: tag an animal to follow its life in the notebook, and dig in the strata to see what a year left behind.</p>
+    </div>
+    <div>
+      <h2>Six kinds, all invented</h2>
+      <ul class="cast">
+        <li><b>Reedback</b><span>herd grazer, nests on the mud, the main prey</span></li>
+        <li><b>Hillmover</b><span>solitary giant, browses the conifers</span></li>
+        <li><b>Sickleclaw</b><span>pack hunter, runs the weak down</span></li>
+        <li><b>Ironjaw</b><span>big hunter, waits at the ford</span></li>
+        <li><b>Ashwing</b><span>flying scavenger, never hunts</span></li>
+        <li><b>Mudgar</b><span>the river's fish, stranded by floods</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>The record <span class="sub">the sample valley's 300 years, the newest on top</span></h2>
+    <div class="cut">
+      <div>
+        <canvas id="strata" width="278" height="300" aria-label="The strata of the sample valley"></canvas>
+        <div class="bar" id="layer">hover a layer to read it</div>
+      </div>
+      <div>
+        <p>Each year lays down one layer, typed by its climate: dense for a wet year, sparse for a dry one, fine laminae of silt for a flood, a thick pale band for an eruption. Older layers are pressed thinner until a year is a single line.</p>
+        <p>The bones are never placed by hand. A death on the mud, in the river or on its bank becomes a fossil far more often than one on dry ground; floods and ash bury whole bodies and nests; scavenged bodies sometimes leave their last bones. Each fossil lies where across the valley the body lay. An eruption leaves a cluster: 13 to 20 fossils in its ash, against one or two in an ordinary year.</p>
+        <h3 style="margin-top:16px">From the chronicle</h3>
+        <ul class="plain" id="chron"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="charts">
+      <h2>Selection you can see</h2>
+      <canvas id="traits" width="240" height="70" aria-label="Mean speed per year"></canvas>
+      <p class="sub">Mean speed per year · R Reedback (band: spread) · H Hillmover · S Sickleclaw</p>
+      <canvas id="pop" width="240" height="70" aria-label="Grazers per year"></canvas>
+      <canvas id="hunters" width="240" height="70" aria-label="Hunters per year"></canvas>
+      <p class="sub">Grazers (R, H) and hunters (S Sickleclaw, I Ironjaw, A Ashwing), the last 100 years</p>
+    </div>
+    <div>
+      <p>Speed and size cost food, and the fast wear out sooner; but the fast and the big are harder to bring down, and the hunters go for the slow and the small. So the Reedbacks get faster: over 500 years in 19 of 20 valleys, the Hillmovers in 18. With selection switched off, the same traits only wander, up in some valleys and down in others. That control is a test.</p>
+      <p>The hunters live on the edge. The valley holds only a handful of them, so now and then a kind dies out here, and wanderers come down from outside. The chronicle notes it, and the long-run tests count how often.</p>
+      <h3 style="margin-top:16px">A page from the notebook</h3>
+      <ul class="card" id="card"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it's built</h2>
+    <div class="two">
+      <div>
+        <p>Plain ES modules and canvas, no framework, no build step. The simulation in <code>sim/</code> is pure and seeded: no DOM, no clock, no <code>Math.random</code>, every tunable number in one <code>RULES</code> object. The whole state is one plain JSON object, saved every day and checked before it's loaded again. The renderers in <code>render/</code> only read it.</p>
+        <p>Two layers of time: an hourly tick for everything that moves (flocking, grazing, chasing, drinking) and a daily step at dawn for hunger, age, births, deaths, plants and climate. A skip runs only the daily step with expected-value grazing and hunting, which is how a headless runner covers 500 years in seconds.</p>
+<pre>node tools/headless.mjs --years 500 --seeds 1-20
+npm test</pre>
+      </div>
+      <div>
+        <table>
+          <tr><th>500 years × 20 valleys</th><th></th></tr>
+          <tr><td>every kind alive at the end</td><td>18–20 of 20</td></tr>
+          <tr><td>Hillmovers never locally extinct</td><td>20 of 20</td></tr>
+          <tr><td>predator–prey cycles</td><td>20 of 20</td></tr>
+          <tr><td>Reedbacks faster at the end</td><td>19 of 20</td></tr>
+          <tr><td>fossils per century</td><td>105–240</td></tr>
+          <tr><td>eruptions</td><td>89</td></tr>
+        </table>
+        <p>Sixty-five tests: the same seed gives the same valley byte for byte; save, load and go on gives the same future; bad saves are refused; neutral drift with selection off; a forced eruption and a forced flood; and that tagging an animal never changes the world.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    LAGERSTÄTTE: the name is the paleontologists' word for a site where fossils are kept in exceptional detail. Species, art and code are original. Two themes: Field Plate and Alpenglow Neon. <a href="https://github.com/saulofilho/LAGERSTATTE">github.com/saulofilho/LAGERSTATTE</a>
+  </footer>
+</div>
+<script type="module" src="site.js"></script>
+</body>
+</html>

@@ -29,7 +29,7 @@ export function sentence(c) {
     case 'gone': return `The last ${NAMES[c.sp]} in the valley died.`;
     case 'hard': return `A hard year for the ${kind(c.sp)}: ${c.died} of ${c.of} died, most of them to ${MOST[c.cause] || c.cause}.`;
     case 'elder': return `${NAMES[c.sp]} #${c.id} is ${c.age} years old, the oldest ${NAMES[c.sp]} yet.`;
-    case 'line': return `Every living ${NAMES[c.sp]} (${c.n}) now descends from founder #${c.line}.`;
+    case 'line': return `Every living ${NAMES[c.sp]} (${c.n}) now descends from one ancestor, #${c.line}.`;
     case 'trait': {
       const up = c.mean > c.base, word = c.trait === 'speed' ? (up ? 'faster' : 'slower') : up ? 'bigger' : 'smaller';
       return `The ${kind(c.sp)} are ${word}: their mean ${c.trait} is ${c.mean.toFixed(2)}, ${Math.round(Math.abs(c.mean / c.base - 1) * 100)}% from where they started.`;
@@ -56,7 +56,7 @@ export function card(state, id, rules = RULES) {
   const founders = f ? Object.values(f.n).reduce((x, y) => x + y, 0) : 0;
   const origin = a.mother !== null ? `hatched in ${bornAt(a.born, rules)}` : id <= founders ? 'one of the founders' : 'a wanderer from outside the valley';
   const lines = [`${name} #${id}, ${a.sex === 'f' ? 'female' : 'male'}, ${origin}.`];
-  lines.push(a.mother !== null ? `Mother #${a.mother}; of the line of founder #${a.line}.` : `The founder of line #${a.line}.`);
+  lines.push(a.mother !== null ? `Mother #${a.mother}; of the line of #${a.line}.` : `The first of line #${a.line}.`);
   const g = a.genes;
   lines.push(`Size ${g.size.toFixed(2)}, speed ${g.speed.toFixed(2)}, colour ${g.colour.toFixed(2)}, aggression ${g.aggression.toFixed(2)}.`);
   const young = state.animals.filter((x) => x.mother === id).length;

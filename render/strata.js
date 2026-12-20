@@ -110,15 +110,16 @@ export function createStrata(canvas) {
         });
       }
 
-      // year labels: every 20 years and every ash layer, where there's room
-      let lastY = -10;
-      for (const { L, y, h } of rows) {
-        const want = L.type === 'ash' || L.year % 20 === 0 || L.year === state.time.year;
-        if (!want || y - lastY < 7 || y + 5 > H) continue;
+      // year labels: every ash layer first, then every 20 years and this one, where there's room
+      const used = [];
+      const label = (L, y, h) => {
         const ly = Math.min(H - 6, y + ((h - 5) >> 1));
+        if (y + 5 > H || used.some((u) => Math.abs(u - ly) < 7)) return;
         ptext(g, String(L.year), 1, ly, L.type === 'ash' ? theme.mark : theme.ink);
-        lastY = ly;
-      }
+        used.push(ly);
+      };
+      for (const { L, y, h } of rows) if (L.type === 'ash') label(L, y, h);
+      for (const { L, y, h } of rows) if (L.type !== 'ash' && (L.year % 20 === 0 || L.year === state.time.year)) label(L, y, h);
 
       // hover: ticks on both sides of the layer
       if (hover !== null) {
