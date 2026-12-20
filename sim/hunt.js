@@ -15,6 +15,7 @@ import { astar } from './path.js';
 import { bumpDeath } from './stats.js';
 import { leaveBody, eatMeat, nearestCarcass } from './carcass.js';
 import { cellOf, centre, membersByHerd } from './herd.js';
+import { edge, injury, pace } from './genes.js';
 
 const D = (rules) => rules.time.daysPerYear;
 const adultOf = (a, time, rules) => time.year * D(rules) + time.day - a.born >= rules.species[a.sp].matureYears * D(rules);
@@ -37,8 +38,12 @@ export function weakness(a, time, rules) {
   return v;
 }
 
-/** The best target within R.sight of (x, y), or null. `ok` filters candidates. */
-export function pickPrey(state, x, y, R, rules, ok = () => true) {
+/**
+ * The best target within R.sight of (x, y), or null. `ok` filters
+ * candidates; `hunters` weigh each target by how well they'd do against it
+ * (genes.edge), so they go for the slow and the small.
+ */
+export function pickPrey(state, x, y, R, rules, ok = () => true, hunters = []) {
   let best = null, score = 0;
   for (const a of state.animals) {
     const e = ease(R, a, state.time, rules);
@@ -48,7 +53,7 @@ export function pickPrey(state, x, y, R, rules, ok = () => true) {
     // easy and weak first, as hunters do; a big body counts only a little
     // (a fourth root), so they take the young and spare the breeders
     const kg = rules.carcass.meat[a.sp][adultOf(a, state.time, rules) ? 0 : 1];
-    const s = (e * weakness(a, state.time, rules) * Math.sqrt(Math.sqrt(kg))) / (1 + 0.08 * d);
+    const s = (e * weakness(a, state.time, rules) * Math.sqrt(Math.sqrt(kg)) * edge(hunters, a, rules)) / (1 + 0.08 * d);
     if (s > score) { score = s; best = a; }
   }
   return best;
@@ -67,10 +72,24 @@ export function plenty(state, R, rules) {
   return out;
 }
 
-export function strikeChance(R, a, n, time, rules, perHour, dens = null) {
+/** `hunters` are the animals striking: their traits against the prey's (genes.edge). */
+export function strikeChance(R, a, n, time, rules, perHour, dens = null, hunters = []) {
   const p = (perHour ? R.strikeHour : R.strike) * ease(R, a, time, rules) * (dens ? dens[a.sp] ?? 0 : 1)
-    * Math.min(1.5, weakness(a, time, rules)) * (1 + R.packBonus * Math.max(0, n - 1));
+    * Math.min(1.5, weakness(a, time, rules)) * (1 + R.packBonus * Math.max(0, n - 1)) * edge(hunters, a, rules);
   return Math.min(0.95, p);
+}
+
+/**
+ * After a failed strike the prey may fight back: the bold get hurt more.
+ * Hour by hour a hunt is many small tries, so each counts for `scale` of one.
+ */
+function hurt(state, list, dead, rules, scale = 1) {
+  for (const a of list) {
+    if (dead.has(a) || next(state.rng) >= injury(a, rules) * scale) continue;
+    dead.add(a);
+    bumpDeath(state, a.sp, 'hurt');
+    leaveBody(state, a, 'hurt', rules);
+  }
 }
 
 /** A kill: the prey dies where it stands and leaves a body. */
@@ -149,15 +168,16 @@ export function huntDay(state, rules = RULES) {
     const c = nearestCarcass(state, at.x, at.y, R.sight);
     if (c) feed(c);
     if (meanEnergy(live) >= R.huntBelow || !hunts(R)) continue;
-    const prey = pickPrey(state, at.x, at.y, R, rules, (p) => !dead.has(p));
+    const prey = pickPrey(state, at.x, at.y, R, rules, (p) => !dead.has(p), live);
     if (prey) {
       const adults = live.filter((a) => adultOf(a, time, rules)).length;
-      if (next(state.rng) < strikeChance(R, prey, adults, time, rules, false, dens[u.sp])) {
+      if (next(state.rng) < strikeChance(R, prey, adults, time, rules, false, dens[u.sp], live)) {
         const body = kill(state, prey, u.sp, rules, dead);
         if (body) feed(body);
       } else {
         gather(world, live, cellAt(world, prey.x, prey.y), R);
         for (const a of live) a.energy = r3(Math.max(0, a.energy - R.failCost));
+        hurt(state, live, dead, rules);
       }
     } else {
       // nothing in sight: a day's walk toward the nearest prey anywhere
@@ -212,7 +232,7 @@ export function packHour(state, rules = RULES) {
         h.food = null;
         let prey = h.prey !== null ? state.animals.find((a) => a.id === h.prey) : null;
         if (prey && Math.hypot(prey.x - at.x, prey.y - at.y) > R.sight * 1.5) prey = null;
-        if (!prey) prey = pickPrey(state, at.x, at.y, R, rules);
+        if (!prey) prey = pickPrey(state, at.x, at.y, R, rules, undefined, list);
         if (prey) { h.mode = 'hunt'; h.prey = prey.id; h.path = []; target = { x: prey.x, y: prey.y }; }
         else if (!(h.mode === 'travel' && h.path.length)) {
           // roam toward the nearest prey anywhere
@@ -274,10 +294,10 @@ export function hunterSteer(state, a, R, rules, water) {
   if (a.go === 'c') a.go = null;
   if (!hunts(R)) return idle();
   // Ironjaw: charge prey that comes close, otherwise wait on the bank nearest the prey
-  const near = pickPrey(state, a.x, a.y, { ...R, sight: 3 }, rules);
+  const near = pickPrey(state, a.x, a.y, { ...R, sight: 3 }, rules, undefined, [a]);
   if (near) { a.prey = near.id; a.go = 'h'; return go(near.x, near.y, R.speedHunt); }
   a.prey = null;
-  const seen = pickPrey(state, a.x, a.y, R, rules);
+  const seen = pickPrey(state, a.x, a.y, R, rules, undefined, [a]);
   if (!seen) return idle();
   const sc = cellAt(world, seen.x, seen.y);
   const bank = nearestCell(world, sc, (j) => walkable(world, j) && water[j] >= 0 && water[j] <= R.ambush - 1, 8);
@@ -296,15 +316,16 @@ export function contacts(state, rules, info, dead) {
   const byId = new Map(state.animals.map((a) => [a.id, a]));
   const flee = (prey, from) => {
     const dx = prey.x - from.x, dy = prey.y - from.y, d = Math.hypot(dx, dy) || 1;
-    const v = rules.species[prey.sp].speedTravel;
+    const v = rules.species[prey.sp].speedTravel * pace(prey, rules);
     prey.vx = r3((dx / d) * v); prey.vy = r3((dy / d) * v);
   };
   const dens = {};
   const strike = (list, prey, R, sp) => {
     const adults = list.filter((a) => adultOf(a, time, rules)).length;
     if (!(sp in dens)) dens[sp] = plenty(state, R, rules);
-    if (next(state.rng) < strikeChance(R, prey, Math.max(1, adults), time, rules, true, dens[sp])) return kill(state, prey, sp, rules, dead);
+    if (next(state.rng) < strikeChance(R, prey, Math.max(1, adults), time, rules, true, dens[sp], list)) return kill(state, prey, sp, rules, dead);
     for (const a of list) a.energy = r3(Math.max(0, a.energy - R.failCost));
+    hurt(state, list, dead, rules, R.strikeHour / R.strike);
     flee(prey, list[0]);
     return null;
   };

@@ -6,7 +6,7 @@ You don't control the valley. You keep a paleontologist's notebook: tag an anima
 
 ## Status
 
-**Phase 4 of 7 — hunters and carcasses.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
+**Phase 5 of 7 — genes and trait drift.** See [PLAN.md](PLAN.md) for the architecture and all phases, and [moodboard.html](moodboard.html) for the visual directions.
 
 What works now:
 
@@ -18,14 +18,18 @@ What works now:
 - Time in two layers: one tick per hour, one day step at dawn. Skip a day, a season, a year or ten years: skipping runs the day steps without walking the hours; a herd jumps to good pasture nearby, or a day's walk toward better grass.
 - Two themes you can switch between: **Field Plate** (bone paper and graphite-green ink, the default) and **Alpenglow Neon** (saturated blue with orange and pink rim light). Night falls in five dither steps; the lava keeps glowing.
 - A plants view that shows each cell's food as dither, and charts of both species and of plant cover per year.
-- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers, Phase 3 saves get the hunters.
+- The valley saves itself to the browser every day and is checked before it is loaded again; a bad save is refused, not half-loaded. Older saves are upgraded: Phase 1 saves get their founders, Phase 2 saves get herds and the Hillmovers, Phase 3 saves get the hunters, Phase 4 saves get lineages and nest genomes.
 
 - **Sickleclaws** hunt in packs of three to six. A hungry pack picks the weakest animal it can see (the young and slow first), runs it down and shares the kill. **Ironjaws** hunt alone and wait at the ford, where everyone comes to drink; they take young Hillmovers too. Prey bolt from a hunter that comes close. Rare prey is hard to find (a Holling type III response, per prey species), so a hunter can't eat a herd to the last. Between kills hunters live on small game, which feeds only a few of them. A full valley holds only so many hunters: past that they stop laying.
 - Every death leaves a body that rots into the soil, which grows richer where something died. **Ashwings** never hunt: they fly, circle over carcasses and eat what's left. At night the hunters' eyes glow.
 - The valley is small and holds a handful of hunters, so a kind sometimes dies out here, or is left with no pair to breed. Now and then a small group of wanderers comes in from outside; the chronicle notes it, and the runner counts it.
 - Charts for the grazers and the hunters, a HUD count of every species and of carcasses, and the cell readout names a body and its meat.
 
-Genes, mutation and the trait charts come next.
+- **Genes.** Every animal carries four traits: size, speed, colour and aggression. Founders vary a little around their kind; a hatchling gets the midpoint of its mother and father plus a small random mutation. Size and speed cost food and the fast wear out sooner, but fast and big prey are harder to bring down, hunters pick the slow and the small, fast hunters catch more and bold ones strike harder (and get hurt more). Colour does nothing yet: it only drifts. Over 500 years Reedbacks get faster in 20 of 20 seeds and Hillmovers in 18; with selection switched off (`RULES.genes.selection`) every trait only wanders, up in some seeds and down in others.
+- Each animal belongs to a mother line (`line`, the founder at its root); nests carry both parents' genomes.
+- A trait chart: pick size, speed, colour or aggression and see each kind's yearly mean over the whole record, with the Reedbacks' spread as a band.
+
+Climate, the eruption, fossils and the strata view come next.
 
 ### Controls
 
@@ -51,7 +55,9 @@ Phase 2 adds the animals' checks: founders start on dry land near water, nests g
 
 Phase 3 adds A\* on hand-made maps (shortest path, around a lava wall, wading versus walking round, no way through, same answer every time), and checks that nobody ever stands on lava or slope, herds stay valid (one species, never over 40, split and merge), herds travel and animals cross the river, a skip leaves everyone on dry land, and Phase 2 saves upgrade. 
 
-Phase 4 checks founders of every hunter, bodies sized by species and age (the drowned leave none), rot feeding the soil, kills counted for the hunter, hunting hour by hour, wanderers, Phase 3 saves upgrading, bad carcasses refused, and save → load → continue with hunting. The exit test (`test/exit.test.mjs`) runs the headless runner, 500 years × 20 seeds: every species alive at year 500 in at least 18 seeds, at least two predator–prey cycles in at least 18, Hillmovers never lost and Reedbacks rarely, wanderers needed in at most a tenth of the years, and nothing running away. The whole suite takes about 40 seconds.
+Phase 4 checks founders of every hunter, bodies sized by species and age (the drowned leave none), rot feeding the soil, kills counted for the hunter, hunting hour by hour, wanderers, Phase 3 saves upgrading, bad carcasses refused, and save → load → continue with hunting. The exit test (`test/exit.test.mjs`) runs the headless runner, 500 years × 20 seeds: every species alive at year 500 in at least 18 seeds, at least two predator–prey cycles in at least 18, Hillmovers never lost and Reedbacks rarely, wanderers needed in at most a tenth of the years, and nothing running away. 
+
+Phase 5 checks the Gaussian draws, inheritance (midpoint, mutation spread, never out of range), founders' variation, lineages and nest genomes, that every trait effect is neutral with selection off and points the right way with it on (the Ironjaw, an ambush hunter, minds prey speed less), the yearly trait means, Phase 4 saves upgrading and bad genomes refused. `test/drift.test.mjs` runs 300 years × 20 seeds with selection off: no grazer trait may go up in fewer than 4 or more than 16 seeds, or move more than 0.02 on average. The exit test now also wants Reedbacks faster in at least 16 seeds and Hillmovers in 14. The whole suite takes about a minute.
 
 For a quick look at the populations without the tests: `node tools/check.mjs 300 1 2 3` (years, then seeds), or `node tools/check.mjs --hourly 40 1` to walk every hour.
 
@@ -65,7 +71,7 @@ Add `--rules over.json` to try other values without touching `sim/rules.js`.
 
 ## Layout
 
-- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (fixed traits for now), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
+- `sim/` — the pure simulation: `rng`, `rules` (every tunable), `world`, `plants`, `species`, `genes` (inheritance, mutation, what traits cost and buy, trait means), `animals` (whole lives, wanderers), `herd` (boids, herd decisions, split and merge), `hunt` (packs, ambush, strikes, prey choice), `carcass` (bodies, rot, feeding), `path` (A\*), `derived` (cached caps, distance fields, land patches), `stats`, `state` (create, validate, migrate, save format), `sim` (`tick`, `skip`).
 - `render/` — read-only drawing: `palette` (the two themes), `font` (3 × 5 pixel font), `tiles`, `valley`, `creatures`, `charts`.
 - `main.js` — the real clock, input, localStorage.
 - `test/` — `node:test` checks.

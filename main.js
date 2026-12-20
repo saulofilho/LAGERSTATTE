@@ -9,16 +9,17 @@ import { totals } from './sim/plants.js';
 import { census } from './sim/animals.js';
 import { THEMES, DEFAULT_THEME, applyTheme } from './render/palette.js';
 import { createValley, TILE } from './render/valley.js';
-import { drawPlantYears, drawPopYears, HUNTERS } from './render/charts.js';
+import { drawPlantYears, drawPopYears, drawTraitYears, HUNTERS } from './render/charts.js';
 
 const SAVE_KEY = 'lagerstatte.save';
 const THEME_KEY = 'lagerstatte.theme';     // a UI preference, never part of the sim state
 const SPEEDS = [1, 6, 24, 96];              // in-game hours per real second
 
 const $ = (id) => document.getElementById(id);
-const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop'), huntCv = $('hunters');
+const valleyCv = $('valley'), plantsCv = $('plants'), popCv = $('pop'), huntCv = $('hunters'), traitCv = $('traits');
 const valley = createValley(valleyCv);
 
+let trait = 'speed';
 let state, theme, view = 'land', speedIdx = 0, paused = false, frame = 0, acc = 0, last = 0, hover = null;
 
 function status(msg, warn = false) {
@@ -67,6 +68,12 @@ function setTheme(id) {
   document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === theme.id));
   valley.invalidate();
 }
+function setTrait(t) {
+  trait = t;
+  document.querySelectorAll('[data-trait]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.trait === trait));
+  if (state) drawTraitYears(traitCv, state, theme, trait);
+}
+
 function setView(v) {
   view = v;
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
@@ -126,12 +133,15 @@ function loop(now) {
   }
   valley.draw(state, theme, { view, frame });
   if (frame % 15 === 0) { hud(); drawPlantYears(plantsCv, state, theme); drawPopYears(popCv, state, theme); drawPopYears(huntCv, state, theme, 100, HUNTERS, 10); }
+  if (frame % 60 === 0) drawTraitYears(traitCv, state, theme, trait);
   requestAnimationFrame(loop);
 }
 
 // ---------- input ----------
 document.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => setTheme(b.dataset.theme)));
 document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+document.querySelectorAll('[data-trait]').forEach((b) => (b.onclick = () => setTrait(b.dataset.trait)));
+setTrait(trait);
 document.querySelectorAll('[data-speed]').forEach((b) => (b.onclick = () => setSpeed(+b.dataset.speed)));
 $('pause').onclick = togglePause;
 $('skipDay').onclick = () => doSkip(1, 'a day');

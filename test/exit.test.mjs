@@ -1,13 +1,13 @@
 // The exit test of Phase 4: 500 years × 20 seeds with skip(), run by the
 // headless runner (one child per seed, in parallel).
 //
-// Recorded 2026-12-20 (tools/headless.mjs --years 500 --seeds 1-20):
-//   alive at year 500: every species 20/20 except Ashwing 19/20
-//   never locally extinct: Hillmover 20/20, Reedback 15/20,
-//     Sickleclaw 7/20, Ironjaw 1/20, Ashwing 8/20
-//   Sickleclaw cycles 3..10 per seed; wanderers came in at most 41 of 500 years
-//   bands (years 50+): Reedback 0..150, Hillmover 7..93, Sickleclaw 0..21,
-//     Ironjaw 0..6, Ashwing 0..79
+// Recorded 2026-12-20, Phase 5 (tools/headless.mjs --years 500 --seeds 1-20):
+//   alive at year 500: 20/20 except Ironjaw and Ashwing 19/20
+//   never locally extinct: Hillmover 20/20, Reedback 16/20,
+//     Ashwing 7/20, Sickleclaw 3/20, Ironjaw 0/20
+//   predator–prey cycles in 20/20; wanderers came in at most 44 of 500 years
+//   faster at the end: Reedback 20/20, Hillmover 18/20
+//   highest counts: Reedback 118, Hillmover 121, Sickleclaw 22, Ironjaw 6, Ashwing 98
 //
 // The valley is small: it holds a handful of hunters, and they die out
 // locally now and then. Wanderers from outside (rules.wander) bring them
@@ -46,12 +46,16 @@ test(`exit: ${YEARS} years × ${SEEDS} seeds, every species lasts and the hunter
     for (const r of rows) for (const [sp, v] of Object.entries(r.species))
       assert.ok(v.rescues <= YEARS * 0.1, `seed ${r.seed}: ${sp} needed wanderers in ${v.rescues} years`);
 
+    // with hunters about, prey get faster: speed rises in most seeds
+    assert.ok(s.faster.reedback >= 16, `Reedbacks got faster in only ${s.faster.reedback}/${SEEDS} seeds`);
+    assert.ok(s.faster.hillmover >= 14, `Hillmovers got faster in only ${s.faster.hillmover}/${SEEDS} seeds`);
+
     // nothing runs away
     const LIMITS = { reedback: 300, hillmover: 200, sickleclaw: 40, ironjaw: 12, ashwing: 150 };
     for (const r of rows) for (const [sp, hi] of Object.entries(LIMITS))
       assert.ok(r.species[sp].max <= hi, `seed ${r.seed}: ${sp} ran away to ${r.species[sp].max}`);
 
-    console.log(`  alive: ${JSON.stringify(s.alive)}\n  held: ${JSON.stringify(s.held)}\n  cycling: ${cycling}/${SEEDS}`);
+    console.log(`  alive: ${JSON.stringify(s.alive)}\n  held: ${JSON.stringify(s.held)}\n  cycling: ${cycling}/${SEEDS}\n  faster: ${JSON.stringify(s.faster)}`);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

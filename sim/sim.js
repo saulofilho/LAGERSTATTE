@@ -8,6 +8,7 @@ import { RULES } from './rules.js';
 import { growDay, yearStep, seasonOf, totals } from './plants.js';
 import { hourStep, skipGraze, animalsDay, settleAnimals, wanderIn } from './animals.js';
 import { freshYear, countBy } from './stats.js';
+import { traitStats } from './genes.js';
 import { huntDay } from './hunt.js';
 import { rotDay } from './carcass.js';
 
@@ -31,7 +32,7 @@ function recordDaily(state, rules) {
 export function dayStep(state, rules = RULES) {
   const t = state.time;
   if (t.day === 0 && t.year > 0) {
-    state.stats.perYear.push({ year: t.year - 1, ...state.stats.cur, popEnd: countBy(state.animals) });
+    state.stats.perYear.push({ year: t.year - 1, ...state.stats.cur, popEnd: countBy(state.animals), traits: traitStats(state.animals) });
     state.stats.cur = freshYear();
     yearStep(state, rules);
     wanderIn(state, rules);

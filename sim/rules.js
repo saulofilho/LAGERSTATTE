@@ -267,6 +267,7 @@ export const RULES = deepFreeze({
       strikeDist: 1.5,
       packBonus: 0,
       halfPrey: 25,
+      chaseScale: 0.3,        // it waits and lunges: the prey's speed counts for less (genes.effects.chase)
       failCost: 0.01,
       restAfterFail: 4,
       thirstPerHour: 0.005,
@@ -352,7 +353,20 @@ export const RULES = deepFreeze({
   },
 
   genes: {
-    // Phase 2: fixed traits. Variation and mutation arrive in Phase 5.
+    // Off: the traits only drift (no costs, no effects). The test of
+    // neutral drift runs with this off.
+    selection: true,
+    range: { size: [0.6, 1.6], speed: [0.6, 1.6], colour: [0, 1], aggression: [0, 1] },
+    sigma: { size: 0.02, speed: 0.02, colour: 0.03, aggression: 0.03 },          // mutation per hatchling
+    founderSigma: { size: 0.03, speed: 0.03, colour: 0.05, aggression: 0.05 },   // spread among founders
+    effects: {
+      speedCost: 0.6,   // upkeep × (1 + this × (speed - 1)), on top of × size
+      speedAge: 1.5,    // old-age mortality × (1 + this × (speed - 1))
+      chase: 2,         // a strike × (hunters' speed / prey's speed) ^ this
+      bulk: 1.5,        // ... × prey size ^ -this
+      fury: 0.6,        // ... × (1 + this × (hunters' aggression - 0.5))
+      injury: 0.0003,   // a hunter's chance of a fatal hurt on a failed strike, × its aggression (they fail often)
+    },
     base: {
       reedback: { size: 1, speed: 1, colour: 0.5, aggression: 0.2 },
       hillmover: { size: 1, speed: 1, colour: 0.3, aggression: 0.1 },

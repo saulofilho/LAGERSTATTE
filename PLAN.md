@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 *Lagerstätte*: a fossil deposit so rich that whole lives are preserved in it.
 
-Status: **Phase 4 done (hunters and carcasses).** Next: Phase 5, genes and trait charts. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
+Status: **Phase 5 done (genes and trait drift).** Next: Phase 6, climate, eruption, fossils and the strata view. Visual direction decided: **two themes the player can switch between**, Field Plate (bone paper, graphite-green ink) and Alpenglow Neon (saturated blue, orange/pink rim light). Riso Strata stays in `moodboard.html` only.
 
 ---
 
@@ -178,10 +178,16 @@ Each phase ends with tests passing, the README updated (English), and a commit o
 - The exit test is the plan's, plus: Hillmovers never lost, Reedbacks held in at least 12 seeds, wanderers in at most 10% of years, caps on every species.
 - Known limits: the valley holds a handful of hunters (Ironjaw 2–5), so they live as a sink kept by wanderers more than as a closed population; Reedbacks run lower than in Phase 3 (they were 14–146 alone). Hour by hour, hunting near the ford is a little harder on Reedbacks than skipped days are. The suite is down to about 40 seconds (the herds and hunters cost less now that predators keep numbers down).
 
-### Phase 5 — Genes and trait charts
+### Phase 5 — Genes and trait charts ✅
 - Real `genes`: inheritance, mutation, trait costs; lineages (mother ids).
 - Per-year trait means and spreads in `stats`; the trait-drift chart.
 - Tests: with selection off, trait means random-walk (no drift direction); with predators on, prey speed rises in most seeds (reported by the headless runner).
+
+- Built with: founders get base + N(0, founderSigma); a hatchling gets the parents' midpoint + N(0, sigma) (0.02 for size and speed, 0.03 for colour and aggression), clamped to each trait's range and kept to three decimals. Gaussian draws are Box–Muller on the sim's rng. Nests store both parents' genomes (`mg`, `fg`) and the mother line, so a clutch hatches right after a parent dies. `line` is the founder at the root of the mother line; wanderers start new lines. Save v5.
+- Effects, all in `genes.js`, all neutral with `genes.selection` off: upkeep × size × (1 + 0.6 (speed − 1)); movement × speed; old-age mortality × (1 + 1.5 (speed − 1)); a strike × (hunters' speed / prey's speed)² × prey size^−1.5 × (1 + 0.6 (aggression − 0.5)); on a failed strike each hunter dies `hurt` with chance 0.0003 × aggression (scaled down hour by hour, where a hunt is many small tries). The Ironjaw's speed exponent is × 0.3 (`chaseScale`): it ambushes.
+- What made selection show: hunters weigh each target by that same edge when they choose it, so they go for the slow and the small. With only the strike chance changing, prey speed rose in 12 of 20 seeds, no better than chance; with the choice it rose in 20 of 20.
+- Recorded (500 years × 20 seeds): Reedback speed up in 20/20 seeds (by 0.03 to 0.24 over 300 years), size up too; Hillmover speed up in 18/20; the hunters' speed doesn't follow much (Sickleclaw up in 8/20: too few of them, too often renewed by wanderers). Alive at year 500: all 20/20 but Ironjaw and Ashwing 19/20; never locally extinct: Hillmover 20, Reedback 16. Neutral (300 years × 20 seeds, selection off): grazer traits up in 7–13 of 20 seeds, mean change at most 0.012.
+- Known limits: the arms race is one-sided, prey evolve and hunters mostly don't; colour is neutral until night ambush can use it (Phase 6 or later).
 
 ### Phase 6 — Climate, eruption, fossils, strata view
 - `climate` (seasons, floods, eruption), `fossil`, strata layers in state.

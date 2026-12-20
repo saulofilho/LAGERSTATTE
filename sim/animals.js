@@ -9,7 +9,7 @@ import { RULES } from './rules.js';
 import { next, int, r3 } from './rng.js';
 import { K } from './world.js';
 import { walkable, passable, besideWater, eachNeighbour, field, downhill, downhillPath, components, nearestCell } from './derived.js';
-import { founderGenes, inherit } from './genes.js';
+import { founderGenes, inherit, upkeep, pace, wear } from './genes.js';
 import { astar } from './path.js';
 import { bumpDeath, countBy } from './stats.js';
 import { leaveBody } from './carcass.js';
@@ -25,9 +25,12 @@ export const ageDays = (a, time, rules = RULES) => absDay(time, rules) - a.born;
 export const isAdult = (a, time, rules = RULES) =>
   ageDays(a, time, rules) >= rules.species[a.sp].matureYears * rules.time.daysPerYear;
 
-function newAnimal(state, sp, sex, born, mother, x, y, energy, genes) {
+// `line` is the founder at the root of the mother line: the lineage an
+// animal belongs to. A founder (or a wanderer) starts its own.
+function newAnimal(state, sp, sex, born, mother, x, y, energy, genes, line = null) {
+  const id = state.nextId++;
   return {
-    id: state.nextId++, sp, sex, born, mother, x, y, vx: 0, vy: 0, energy, thirst: 0, genes,
+    id, sp, sex, born, mother, line: line ?? id, x, y, vx: 0, vy: 0, energy, thirst: 0, genes,
     clutchYear: -99, fx: 1, herd: null, path: null, go: null, prey: null, rest: 0,
   };
 }
@@ -252,6 +255,7 @@ export function hourStep(state, rules = RULES) {
       a.vx += fx;
       a.vy += fy;
     }
+    vmax *= pace(a, rules);
     const sp = Math.hypot(a.vx, a.vy);
     if (sp > vmax) { a.vx *= vmax / sp; a.vy *= vmax / sp; }
     a.vx = r3(a.vx); a.vy = r3(a.vy);
@@ -343,14 +347,14 @@ export function animalsDay(state, rules = RULES) {
     const adult = isAdult(a, time, rules);
     // small game, every day: a fixed supply shared by the whole species
     if (R.forage && a.energy < R.forageUpTo) a.energy = r3(Math.min(R.forageUpTo, a.energy + Math.min(R.forage, R.smallGame / count[a.sp])));
-    a.energy = r3(a.energy - R.dailyCost * (adult ? 1 : R.juvCost) * a.genes.size);
+    a.energy = r3(a.energy - R.dailyCost * (adult ? 1 : R.juvCost) * upkeep(a, rules));
     const years = ageDays(a, time, rules) / D;
     let cause = null;
     if (a.energy <= 0) cause = 'starved';
     else if (a.thirst >= 1) cause = 'thirst';
     else {
       let p = adult ? R.baseMort : R.juvMort;
-      if (years > R.oldYears) p += (years - R.oldYears) * R.oldMort;
+      if (years > R.oldYears) p += (years - R.oldYears) * R.oldMort * wear(a, rules);
       if (next(rng) < p) cause = !adult ? 'young' : years > R.oldYears ? 'old' : 'misfortune';
     }
     if (cause) { bumpDeath(state, a.sp, cause); leaveBody(state, a, cause, rules); }
@@ -374,7 +378,9 @@ export function animalsDay(state, rules = RULES) {
     if (spot < 0) spot = nearestCell(world, here, (j) => walkable(world, j), 64);
     if (spot < 0) continue;
     const eggs = R.clutchMin + int(rng, R.clutchMax - R.clutchMin + 1);
-    state.nests.push({ id: state.nextId++, sp: a.sp, x: spot % world.w, y: (spot / world.w) | 0, eggs, laid: now, mother: a.id, father: mate.id });
+    // the nest carries both parents' genomes, so the eggs hatch right if a parent dies first
+    state.nests.push({ id: state.nextId++, sp: a.sp, x: spot % world.w, y: (spot / world.w) | 0, eggs, laid: now, mother: a.id, father: mate.id,
+      line: a.line, mg: { ...a.genes }, fg: { ...mate.genes } });
     a.energy = r3(a.energy - R.layCost);
     a.clutchYear = time.year;
     cur.clutches[a.sp]++;
@@ -389,9 +395,9 @@ export function animalsDay(state, rules = RULES) {
     const mother = alive.find((a) => a.id === n.mother);
     for (let e = 0; e < n.eggs; e++) {
       if (next(rng) >= (onMud ? R.eggSurviveMud : R.eggSurviveOther)) continue;
-      const genes = inherit(mother || { genes: rules.genes.base[n.sp] }, null, rng, rules);
+      const genes = inherit({ genes: n.mg }, { genes: n.fg }, rng, rules);
       const sex = next(rng) < 0.5 ? 'f' : 'm';
-      const b = newAnimal(state, n.sp, sex, now, n.mother, n.x + 0.5, n.y + 0.5, R.hatchEnergy, genes);
+      const b = newAnimal(state, n.sp, sex, now, n.mother, n.x + 0.5, n.y + 0.5, R.hatchEnergy, genes, n.line);
       if (R.herd && mother && mother.herd !== null) b.herd = mother.herd;
       state.animals.push(b);
       cur.births[n.sp]++;

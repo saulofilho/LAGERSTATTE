@@ -82,7 +82,7 @@ if (isChild) {
   const sps = Object.keys(rules.species);
   process.send({
     seed, ms: Date.now() - t0,
-    years: s.stats.perYear.map((y) => ({ year: y.year, end: y.popEnd, pop: y.pop, kills: y.kills, deaths: y.deaths, arrivals: y.arrivals })),
+    years: s.stats.perYear.map((y) => ({ year: y.year, end: y.popEnd, pop: y.pop, kills: y.kills, deaths: y.deaths, arrivals: y.arrivals, traits: y.traits })),
     species: sps,
   }, () => process.exit(0));   // exit only once the message is out
 }
@@ -135,18 +135,29 @@ async function main() {
       let extinctions = 0;
       for (let i = 0; i < end.length; i++) if (end[i] === 0 && (i === 0 || end[i - 1] > 0)) extinctions++;
       const rescues = r.years.filter((y) => (y.arrivals?.[sp] || 0) > 0).length;
+      // trait means: the first recorded year against the mean of the last 50 (where the species was there)
+      const tr = r.years.filter((y) => y.traits && y.traits[sp]);
+      const late = tr.slice(-50);
+      const traits = {};
+      if (tr.length) for (const t of ['size', 'speed', 'colour', 'aggression'])
+        traits[t] = [tr[0].traits[sp][t][0], +(late.reduce((a, y) => a + y.traits[sp][t][0], 0) / late.length).toFixed(3)];
       row.species[sp] = { alive: end[end.length - 1] > 0, held: extinctions === 0, min: lo, max: hi,
-        extinctYear: gone >= 0 ? gone : null, extinctions, rescues, cycles: cycles(end.slice(50)), kills };
+        extinctYear: gone >= 0 ? gone : null, extinctions, rescues, cycles: cycles(end.slice(50)), kills, traits };
     }
     summary.perSeed.push(row);
     for (const y of r.years) csv.push(`${r.seed},${y.year},` + r.species.map((sp) => `${y.end[sp] ?? 0},${y.pop[sp][0]},${y.pop[sp][1]}`).join(','));
     lines.push(`seed ${String(r.seed).padStart(2)} (${(r.ms / 1000).toFixed(1)} s) ` + r.species.map((sp) => {
       const v = row.species[sp];
       return `${sp.slice(0, 5)} ${v.alive ? '' : '✗ '}${v.min}..${v.max}` + (v.extinctions ? ` x${v.extinctions}` : '') + (v.rescues ? ` r${v.rescues}` : '') + ` c${v.cycles}`;
-    }).join(' | '));
+    }).join(' | ') + '\n         speed ' + r.species.map((sp) => {
+      const v = row.species[sp].traits.speed;
+      return v ? `${sp.slice(0, 5)} ${v[0].toFixed(2)}→${v[1].toFixed(2)}` : `${sp.slice(0, 5)} -`;
+    }).join('  '));
   }
   const sps = results[0].species;
   summary.alive = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].alive).length]));
+  // prey speed: in how many seeds the late mean is above the first year's
+  summary.faster = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].traits.speed && r.species[sp].traits.speed[1] > r.species[sp].traits.speed[0]).length]));
   summary.held = Object.fromEntries(sps.map((sp) => [sp, summary.perSeed.filter((r) => r.species[sp].held).length]));
   summary.allAlive = summary.perSeed.filter((r) => sps.every((sp) => r.species[sp].alive)).length;
   mkdirSync(outDir, { recursive: true });
@@ -156,5 +167,6 @@ async function main() {
   console.log(`alive at year ${years}: ` + sps.map((sp) => `${sp} ${summary.alive[sp]}/${seeds.length}`).join(', ')
     + ` · every species: ${summary.allAlive}/${seeds.length}\n`
     + `never locally extinct: ` + sps.map((sp) => `${sp} ${summary.held[sp]}/${seeds.length}`).join(', ')
+    + `\nfaster at the end than at the start: ` + sps.map((sp) => `${sp} ${summary.faster[sp]}/${seeds.length}`).join(', ')
     + ` · x = local extinctions, r = years wanderers came · ${((Date.now() - t0) / 1000).toFixed(0)} s on ${jobs} cores`);
 }

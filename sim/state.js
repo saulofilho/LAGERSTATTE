@@ -12,7 +12,7 @@ import { freshYear, fillYear } from './stats.js';
 import { K } from './world.js';
 import { joinHerds } from './herd.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export function createState(seed, rules = RULES) {
   seed = seed >>> 0;
@@ -85,6 +85,22 @@ export function migrate(o, rules = RULES) {
       o.animals = [];
       spawnFounders(o, { ...rules, species: Object.fromEntries(arrive.map((sp) => [sp, rules.species[sp]])) });
       o.animals = keep.concat(o.animals);
+    }
+  }
+  if (o.v === 4 && Array.isArray(o.animals) && Array.isArray(o.nests)) {
+    // v5: lineages, and nests that carry both parents' genomes
+    o.v = 5;
+    const byId = new Map(o.animals.map((a) => [a.id, a]));
+    for (const a of [...o.animals].sort((p, q) => p.id - q.id)) {
+      if (a.line !== undefined) continue;
+      const m = a.mother !== null ? byId.get(a.mother) : null;
+      a.line = m && m.line !== undefined ? m.line : a.id;
+    }
+    for (const n of o.nests) {
+      const m = byId.get(n.mother), f = byId.get(n.father), base = rules.genes.base[n.sp];
+      n.line ??= m ? m.line : n.mother;
+      n.mg ??= { ...(m ? m.genes : base) };
+      n.fg ??= { ...(f ? f.genes : base) };
     }
   }
   return o;
@@ -173,7 +189,8 @@ export function validate(s, rules = RULES) {
       if (a.path !== null && (!Array.isArray(a.path) || !a.path.every((c) => isInt(c, 0, s.world.w * s.world.h - 1)))) e.push(`${at}.path invalid`);
       if (typeof a.energy !== 'number' || !(a.energy >= 0 && a.energy <= 1)) e.push(`${at}.energy invalid`);
       if (typeof a.thirst !== 'number' || !(a.thirst >= 0 && a.thirst <= 1)) e.push(`${at}.thirst invalid`);
-      if (!validGenes(a.genes)) e.push(`${at}.genes invalid`);
+      if (!validGenes(a.genes, rules)) e.push(`${at}.genes invalid`);
+      if (!isInt(a.line, 1, s.nextId - 1)) e.push(`${at}.line invalid`);
       if (!Number.isInteger(a.clutchYear) || (a.fx !== 1 && a.fx !== -1)) e.push(`${at} fields invalid`);
       if (e.length > 20) break;
     }
@@ -190,6 +207,7 @@ export function validate(s, rules = RULES) {
       ids.add(x.id);
       if (!isSpecies(x.sp) || !inMap(x.x, x.y) || !isInt(x.eggs, 0, 99) || !Number.isInteger(x.laid) || !isInt(x.mother, 1, s.nextId - 1))
         e.push(`${at} fields invalid`);
+      if (!isInt(x.line, 1, s.nextId - 1) || !validGenes(x.mg, rules) || !validGenes(x.fg, rules)) e.push(`${at} genomes invalid`);
     }
   }
   if (!isObj(s.stats) || !Array.isArray(s.stats.perYear)) e.push('stats.perYear missing');
