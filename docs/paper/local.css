@@ -1,0 +1,16 @@
+/* LAGERSTÄTTE paper: the Field Plate green and mark red over paper-kit's acm profile. */
+:root { --accent: #4f6b3c; }
+.plate img { image-rendering: pixelated; width: 100%; }
+.views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.views > div { text-align: center; font: .62em "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--mute); }
+.views img { width: 100%; image-rendering: pixelated; display: block; }
+.views span { display: block; margin-top: 1px; }
+.pops img { width: 100%; display: block; }
+@media (max-width: 640px) { .views { grid-template-columns: repeat(2, 1fr); } }
+@media print {
+  #fig-fossils img { width: 100%; }
+  /* smaller than the column, so no column foot is left blank (pdf-pages --gaps) */
+  #fig-drift img { width: 78%; }
+  #fig-seeds img { width: 90%; }
+  #fig-strata img { width: 78%; }
+}

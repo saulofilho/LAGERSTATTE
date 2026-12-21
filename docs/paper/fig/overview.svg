@@ -1,0 +1,81 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 250' width='680' height='250' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' fill='#111'>
+<text x='12.0' y='14.0' font-size='9' text-anchor='start' font-weight='bold' fill='#4f6b3c' >sim/  (pure: no DOM, no clock, no Math.random)</text>
+<rect x='8.00' y='20.00' width='452.00' height='222.00' rx='0' fill='none' stroke='#4f6b3c' stroke-width='0.8'/>
+<rect x='18.00' y='30.00' width='132.00' height='64.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='25.0' y='44.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >createState(seed)</text>
+<text x='25.0' y='57.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >world 64 × 40, river,</text>
+<text x='25.0' y='68.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >volcano, founders,</text>
+<text x='25.0' y='79.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >sfc32 state in the save</text>
+<rect x='18.00' y='104.00' width='132.00' height='64.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='25.0' y='118.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >tick(state)  1 h</text>
+<text x='25.0' y='131.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >boids, A* moves, drink,</text>
+<text x='25.0' y='142.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >graze, hunt, flee,</text>
+<text x='25.0' y='153.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >drown; dawn → day</text>
+<rect x='18.00' y='178.00' width='132.00' height='56.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='25.0' y='192.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >skip(state, n)</text>
+<text x='25.0' y='205.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >n dawns, no walking:</text>
+<text x='25.0' y='216.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >expected grazing and</text>
+<text x='25.0' y='227.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >strikes, then settle()</text>
+<rect x='168.00' y='30.00' width='140.00' height='100.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='175.0' y='44.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >dayStep  at dawn</text>
+<text x='175.0' y='57.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >climate: rain, flood, ash</text>
+<text x='175.0' y='68.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >plants: logistic regrowth</text>
+<text x='175.0' y='79.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >carcasses rot → fertility</text>
+<text x='175.0' y='90.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >animals: age, eat, lay,</text>
+<text x='175.0' y='101.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >hatch, die → fossil roll</text>
+<text x='175.0' y='112.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >year end: layer, records</text>
+<rect x='168.00' y='140.00' width='140.00' height='94.00' rx='0' fill='#eef1e8' stroke='#111' stroke-width='0.9'/>
+<text x='175.0' y='154.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >state  (plain JSON)</text>
+<text x='175.0' y='167.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >time, rng, world,</text>
+<text x='175.0' y='178.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >animals + genes, herds,</text>
+<text x='175.0' y='189.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >nests, carcasses, fish,</text>
+<text x='175.0' y='200.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >strata, chronicle,</text>
+<text x='175.0' y='211.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >stats, notebook</text>
+<rect x='326.00' y='30.00' width='124.00' height='100.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='333.0' y='44.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >RULES</text>
+<text x='333.0' y='57.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >418 numbers, frozen;</text>
+<text x='333.0' y='68.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >every tunable lives</text>
+<text x='333.0' y='79.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >here; the runner</text>
+<text x='333.0' y='90.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >deep-merges an</text>
+<text x='333.0' y='101.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >override file</text>
+<rect x='326.00' y='140.00' width='124.00' height='94.00' rx='0' fill='#fff' stroke='#111' stroke-width='0.9'/>
+<text x='333.0' y='154.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#111' >save / load</text>
+<text x='333.0' y='167.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >JSON.stringify;</text>
+<text x='333.0' y='178.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >validate() refuses a</text>
+<text x='333.0' y='189.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >bad file whole;</text>
+<text x='333.0' y='200.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >migrate() v1 → v7</text>
+<line x1='150.00' y1='62.00' x2='168.00' y2='62.00' stroke='#111' stroke-width='0.8'/>
+<path d='M168.0,62.0 L162.5,64.3 L162.5,59.7 Z' fill='#111'/>
+<line x1='150.00' y1='136.00' x2='168.00' y2='100.00' stroke='#111' stroke-width='0.8'/>
+<path d='M168.0,100.0 L167.6,106.0 L163.4,103.9 Z' fill='#111'/>
+<line x1='150.00' y1='206.00' x2='168.00' y2='110.00' stroke='#111' stroke-width='0.8'/>
+<path d='M168.0,110.0 L169.3,115.9 L164.7,115.0 Z' fill='#111'/>
+<line x1='238.00' y1='130.00' x2='238.00' y2='140.00' stroke='#111' stroke-width='0.8'/>
+<path d='M238.0,140.0 L235.7,134.5 L240.3,134.5 Z' fill='#111'/>
+<line x1='326.00' y1='80.00' x2='308.00' y2='80.00' stroke='#111' stroke-width='0.8'/>
+<path d='M308.0,80.0 L313.5,77.7 L313.5,82.3 Z' fill='#111'/>
+<line x1='308.00' y1='187.00' x2='326.00' y2='187.00' stroke='#111' stroke-width='0.8'/>
+<path d='M326.0,187.0 L320.5,189.3 L320.5,184.7 Z' fill='#111'/>
+<text x='484.0' y='14.0' font-size='9' text-anchor='start' font-weight='bold' fill='#b8321f' >render/ + main.js  (read only)</text>
+<rect x='476.00' y='20.00' width='196.00' height='150.00' rx='0' fill='none' stroke='#b8321f' stroke-width='0.8'/>
+<rect x='486.00' y='30.00' width='176.00' height='64.00' rx='0' fill='#fff' stroke='#b8321f' stroke-width='0.9'/>
+<text x='493.0' y='44.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#b8321f' >8 views, 2 themes</text>
+<text x='493.0' y='57.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >land, plants, diorama, side,</text>
+<text x='493.0' y='68.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >engraving, trails, survey,</text>
+<text x='493.0' y='79.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >characters; night dither</text>
+<rect x='486.00' y='102.00' width='176.00' height='60.00' rx='0' fill='#fff' stroke='#b8321f' stroke-width='0.9'/>
+<text x='493.0' y='116.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#b8321f' >strata, charts, chronicle</text>
+<text x='493.0' y='129.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >layers compacted by age,</text>
+<text x='493.0' y='140.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >fossils where they lay,</text>
+<text x='493.0' y='151.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >records → sentences</text>
+<rect x='476.00' y='180.00' width='196.00' height='54.00' rx='0' fill='#fbf3ee' stroke='#b8321f' stroke-width='0.9'/>
+<text x='483.0' y='194.0' font-size='9.5' text-anchor='start' font-weight='bold' fill='#b8321f' >notebook (the only input)</text>
+<text x='483.0' y='207.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >tag ≤ 6 animals, dig a layer;</text>
+<text x='483.0' y='218.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >the sim reads it only to write</text>
+<text x='483.0' y='229.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' >a tagged animal's obituary</text>
+<path d='M308.00,150.00 L316.00,150.00 L316.00,135.00 L466.00,135.00' stroke='#b8321f' stroke-width='0.9' fill='none' stroke-linejoin='round'/>
+<line x1='466.00' y1='135.00' x2='476.00' y2='135.00' stroke='#b8321f' stroke-width='0.9'/>
+<path d='M476.0,135.0 L470.5,137.3 L470.5,132.7 Z' fill='#b8321f'/>
+<text x='392.0' y='133.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#b8321f' >read</text>
+<text x='12.0' y='249.0' font-size='8' text-anchor='start' font-weight='normal' fill='#111' ></text>
+</svg>

@@ -4,7 +4,7 @@ A browser simulation of a Cretaceous valley that you watch over generations. Her
 
 You don't control the valley. You keep a paleontologist's notebook: tag an animal to follow its life, and dig into the strata to see who was buried there.
 
-**[Open the valley →](https://saulofilho.github.io/LAGERSTATTE/app/)** · [about](https://saulofilho.github.io/LAGERSTATTE/)
+**[Open the valley →](https://saulofilho.github.io/LAGERSTATTE/app/)** · [about](https://saulofilho.github.io/LAGERSTATTE/) · [paper](https://saulofilho.github.io/LAGERSTATTE/paper/) ([PDF](docs/paper/lagerstatte-paper.pdf))
 
 <p>
   <img src="docs/img/valley-plate.png" width="49%" alt="The valley in the Field Plate theme: a two-colour pixel map with a river, ferns, conifers, rock and a volcano with its lava flow.">
@@ -130,6 +130,10 @@ sh tools/shots.sh
 ```
 
 `build-site.mjs` copies the app and writes `docs/specimen.json` (the first seed from 212 with an eruption in its last 150 of 300 years). `shots.sh` needs the dev server and Google Chrome; it renders `tools/shots.html` headless into `docs/img/` (the README pictures), `docs/og.png` (the 1200 × 630 share card) and `docs/apple-touch-icon.png`. The tab icon is `icon.svg`, linked by path.
+
+## Paper
+
+[docs/paper/](docs/paper/) holds a technical paper on the valley (ACM style, 7 pages, built with [paper-kit](https://github.com/saulofilho/paper-kit)): the architecture, the predation and fossil models, and what the headless runner measured over 500 years and 20 seeds, with selection on and off. `make -C docs/paper data` re-runs every measurement it quotes; `make -C docs/paper` draws the figures, prints `lagerstatte-paper.pdf` and checks every number in the text against its source.
 
 ## Layout
 

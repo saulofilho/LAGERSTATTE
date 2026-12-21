@@ -1,0 +1,344 @@
+{
+ "drift": {
+  "off": {
+   "hillmover": {
+    "size": {
+     "max": 0.059,
+     "mean": -0.012,
+     "min": -0.081,
+     "up": 6
+    },
+    "speed": {
+     "max": 0.071,
+     "mean": 0.009,
+     "min": -0.041,
+     "up": 12
+    }
+   },
+   "reedback": {
+    "size": {
+     "max": 0.042,
+     "mean": 0.0,
+     "min": -0.022,
+     "up": 8
+    },
+    "speed": {
+     "max": 0.039,
+     "mean": 0.002,
+     "min": -0.035,
+     "up": 10
+    }
+   }
+  },
+  "on": {
+   "hillmover": {
+    "size": {
+     "max": 0.158,
+     "mean": 0.092,
+     "min": 0.051,
+     "up": 20
+    },
+    "speed": {
+     "max": 0.09,
+     "mean": 0.041,
+     "min": -0.026,
+     "up": 18
+    }
+   },
+   "reedback": {
+    "size": {
+     "max": 0.416,
+     "mean": 0.13,
+     "min": 0.003,
+     "up": 20
+    },
+    "speed": {
+     "max": 0.41,
+     "mean": 0.156,
+     "min": -0.016,
+     "up": 19
+    }
+   }
+  }
+ },
+ "layers": {
+  "ash": {
+   "max": 34,
+   "mean": 17.53,
+   "median": 17,
+   "min": 13,
+   "n": 89,
+   "pct": 1
+  },
+  "dry": {
+   "max": 8,
+   "mean": 1.18,
+   "median": 1.0,
+   "min": 0,
+   "n": 4304,
+   "pct": 43
+  },
+  "flood": {
+   "max": 14,
+   "mean": 3.79,
+   "median": 4.0,
+   "min": 0,
+   "n": 1404,
+   "pct": 14
+  },
+  "wet": {
+   "max": 7,
+   "mean": 1.14,
+   "median": 1,
+   "min": 0,
+   "n": 4203,
+   "pct": 42
+  }
+ },
+ "layersTotal": 10000,
+ "main": {
+  "alive": {
+   "ashwing": {
+    "missing": 0,
+    "n": 20
+   },
+   "hillmover": {
+    "missing": 0,
+    "n": 20
+   },
+   "ironjaw": {
+    "missing": 2,
+    "n": 18
+   },
+   "reedback": {
+    "missing": 0,
+    "n": 20
+   },
+   "sickleclaw": {
+    "missing": 0,
+    "n": 20
+   }
+  },
+  "allAlive": 18,
+  "band": {
+   "ashwing": [
+    0,
+    54
+   ],
+   "hillmover": [
+    6,
+    112
+   ],
+   "ironjaw": [
+    0,
+    6
+   ],
+   "reedback": [
+    0,
+    132
+   ],
+   "sickleclaw": [
+    0,
+    21
+   ]
+  },
+  "cycles": {
+   "ashwing": [
+    2,
+    9
+   ],
+   "hillmover": [
+    0,
+    2
+   ],
+   "ironjaw": [
+    0,
+    11
+   ],
+   "reedback": [
+    1,
+    10
+   ],
+   "sickleclaw": [
+    5,
+    11
+   ]
+  },
+  "eruptions": 89,
+  "faster": {
+   "ashwing": 6,
+   "hillmover": 18,
+   "ironjaw": 6,
+   "reedback": 19,
+   "sickleclaw": 8
+  },
+  "fossilsPerCentury": [
+   105,
+   240
+  ],
+  "held": {
+   "ashwing": 4,
+   "hillmover": 20,
+   "ironjaw": 0,
+   "reedback": 17,
+   "sickleclaw": 3
+  },
+  "notHeld": {
+   "ashwing": 16,
+   "hillmover": 0,
+   "ironjaw": 20,
+   "reedback": 3,
+   "sickleclaw": 17
+  },
+  "rescuesMax": {
+   "ashwing": 16,
+   "hillmover": 1,
+   "ironjaw": 46,
+   "reedback": 22,
+   "sickleclaw": 41
+  },
+  "seconds": 263
+ },
+ "measure": {
+  "daysPerYear": 120,
+  "hash7": "5493426bcd011ce6",
+  "hourMsPerTick": 0.031,
+  "hourMsPerYear": 90,
+  "hourOverSkip": 8,
+  "layers300": 301,
+  "loc": {
+   "main": 350,
+   "render": 1985,
+   "sim": 2850,
+   "test": 1100
+  },
+  "otherSeedDiffers": true,
+  "roundTripEqual": true,
+  "rulesNumbers": 418,
+  "sameSeedEqual": true,
+  "saveBytes300": 453530,
+  "simModules": 18,
+  "skipMsPerYear": 11.7,
+  "testFiles": 11
+ },
+ "neutral": {
+  "alive": {
+   "ashwing": {
+    "missing": 0,
+    "n": 20
+   },
+   "hillmover": {
+    "missing": 0,
+    "n": 20
+   },
+   "ironjaw": {
+    "missing": 1,
+    "n": 19
+   },
+   "reedback": {
+    "missing": 0,
+    "n": 20
+   },
+   "sickleclaw": {
+    "missing": 0,
+    "n": 20
+   }
+  },
+  "allAlive": 19,
+  "band": {
+   "ashwing": [
+    0,
+    69
+   ],
+   "hillmover": [
+    3,
+    99
+   ],
+   "ironjaw": [
+    0,
+    6
+   ],
+   "reedback": [
+    0,
+    128
+   ],
+   "sickleclaw": [
+    0,
+    23
+   ]
+  },
+  "cycles": {
+   "ashwing": [
+    2,
+    10
+   ],
+   "hillmover": [
+    0,
+    3
+   ],
+   "ironjaw": [
+    0,
+    10
+   ],
+   "reedback": [
+    2,
+    10
+   ],
+   "sickleclaw": [
+    4,
+    11
+   ]
+  },
+  "eruptions": 92,
+  "faster": {
+   "ashwing": 13,
+   "hillmover": 12,
+   "ironjaw": 3,
+   "reedback": 10,
+   "sickleclaw": 9
+  },
+  "fossilsPerCentury": [
+   116,
+   249
+  ],
+  "held": {
+   "ashwing": 5,
+   "hillmover": 20,
+   "ironjaw": 1,
+   "reedback": 16,
+   "sickleclaw": 6
+  },
+  "notHeld": {
+   "ashwing": 15,
+   "hillmover": 0,
+   "ironjaw": 19,
+   "reedback": 4,
+   "sickleclaw": 14
+  },
+  "rescuesMax": {
+   "ashwing": 21,
+   "hillmover": 3,
+   "ironjaw": 32,
+   "reedback": 21,
+   "sickleclaw": 44
+  },
+  "seconds": 229
+ },
+ "popSeed": 4,
+ "popSeedAsh": [
+  4,
+  148,
+  176
+ ],
+ "speedMean": {
+  "off": {
+   "y0": 1.002,
+   "y499": 1.008
+  },
+  "on": {
+   "y0": 1.004,
+   "y499": 1.182
+  }
+ },
+ "tests": 69
+}

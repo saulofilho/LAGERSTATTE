@@ -1,0 +1,683 @@
+[
+ {
+  "id": "reynolds1987",
+  "type": "paper-conference",
+  "title": "Flocks, Herds and Schools: A Distributed Behavioral Model",
+  "author": [
+   {
+    "family": "Reynolds",
+    "given": "Craig W."
+   }
+  ],
+  "container-title": "Proceedings of the 14th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH ’87)",
+  "publisher": "ACM",
+  "page": "25-34",
+  "issued": {
+   "date-parts": [
+    [
+     1987,
+     8
+    ]
+   ]
+  },
+  "DOI": "10.1145/37401.37406"
+ },
+ {
+  "id": "hart1968",
+  "type": "article-journal",
+  "title": "A Formal Basis for the Heuristic Determination of Minimum Cost Paths",
+  "author": [
+   {
+    "family": "Hart",
+    "given": "Peter"
+   },
+   {
+    "family": "Nilsson",
+    "given": "Nils"
+   },
+   {
+    "family": "Raphael",
+    "given": "Bertram"
+   }
+  ],
+  "container-title": "IEEE Transactions on Systems Science and Cybernetics",
+  "publisher": "IEEE",
+  "volume": "4",
+  "issue": "2",
+  "page": "100-107",
+  "issued": {
+   "date-parts": [
+    [
+     1968
+    ]
+   ]
+  },
+  "DOI": "10.1109/tssc.1968.300136",
+  "ISSN": [
+   "0536-1567"
+  ]
+ },
+ {
+  "id": "holling1959",
+  "type": "article-journal",
+  "title": "Some Characteristics of Simple Types of Predation and Parasitism",
+  "author": [
+   {
+    "family": "Holling",
+    "given": "C. S."
+   }
+  ],
+  "container-title": "The Canadian Entomologist",
+  "publisher": "Cambridge University Press",
+  "volume": "91",
+  "issue": "7",
+  "page": "385-398",
+  "issued": {
+   "date-parts": [
+    [
+     1959,
+     7
+    ]
+   ]
+  },
+  "DOI": "10.4039/ent91385-7",
+  "ISSN": [
+   "0008-347X",
+   "1918-3240"
+  ]
+ },
+ {
+  "id": "volterra1926",
+  "type": "article-journal",
+  "title": "Fluctuations in the Abundance of a Species Considered Mathematically",
+  "author": [
+   {
+    "family": "Volterra",
+    "given": "VITO"
+   }
+  ],
+  "container-title": "Nature",
+  "publisher": "Springer Science and Business Media LLC",
+  "volume": "118",
+  "issue": "2972",
+  "page": "558-560",
+  "issued": {
+   "date-parts": [
+    [
+     1926,
+     10,
+     16
+    ]
+   ]
+  },
+  "DOI": "10.1038/118558a0",
+  "ISSN": [
+   "0028-0836",
+   "1476-4687"
+  ]
+ },
+ {
+  "id": "sims1994",
+  "type": "paper-conference",
+  "title": "Evolving Virtual Creatures",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "container-title": "Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH ’94)",
+  "publisher": "ACM",
+  "page": "15-22",
+  "issued": {
+   "date-parts": [
+    [
+     1994
+    ]
+   ]
+  },
+  "DOI": "10.1145/192161.192167"
+ },
+ {
+  "id": "grimm2006",
+  "type": "article-journal",
+  "title": "A Standard Protocol for Describing Individual-Based and Agent-Based Models",
+  "author": [
+   {
+    "family": "Grimm",
+    "given": "Volker"
+   },
+   {
+    "family": "Berger",
+    "given": "Uta"
+   },
+   {
+    "family": "Bastiansen",
+    "given": "Finn"
+   },
+   {
+    "family": "Eliassen",
+    "given": "Sigrunn"
+   },
+   {
+    "family": "Ginot",
+    "given": "Vincent"
+   },
+   {
+    "family": "Giske",
+    "given": "Jarl"
+   },
+   {
+    "family": "Goss-Custard",
+    "given": "John"
+   },
+   {
+    "family": "Grand",
+    "given": "Tamara"
+   },
+   {
+    "family": "Heinz",
+    "given": "Simone K."
+   },
+   {
+    "family": "Huse",
+    "given": "Geir"
+   },
+   {
+    "family": "Huth",
+    "given": "Andreas"
+   },
+   {
+    "family": "Jepsen",
+    "given": "Jane U."
+   },
+   {
+    "family": "Jørgensen",
+    "given": "Christian"
+   },
+   {
+    "family": "Mooij",
+    "given": "Wolf M."
+   },
+   {
+    "family": "Müller",
+    "given": "Birgit"
+   },
+   {
+    "family": "Pe’er",
+    "given": "Guy"
+   },
+   {
+    "family": "Piou",
+    "given": "Cyril"
+   },
+   {
+    "family": "Railsback",
+    "given": "Steven F."
+   },
+   {
+    "family": "Robbins",
+    "given": "Andrew M."
+   },
+   {
+    "family": "Robbins",
+    "given": "Martha M."
+   },
+   {
+    "family": "Rossmanith",
+    "given": "Eva"
+   },
+   {
+    "family": "Rüger",
+    "given": "Nadja"
+   },
+   {
+    "family": "Strand",
+    "given": "Espen"
+   },
+   {
+    "family": "Souissi",
+    "given": "Sami"
+   },
+   {
+    "family": "Stillman",
+    "given": "Richard A."
+   },
+   {
+    "family": "Vabø",
+    "given": "Rune"
+   },
+   {
+    "family": "Visser",
+    "given": "Ute"
+   },
+   {
+    "family": "DeAngelis",
+    "given": "Donald L."
+   }
+  ],
+  "container-title": "Ecological Modelling",
+  "publisher": "Elsevier BV",
+  "volume": "198",
+  "issue": "1-2",
+  "page": "115-126",
+  "issued": {
+   "date-parts": [
+    [
+     2006,
+     9
+    ]
+   ]
+  },
+  "DOI": "10.1016/j.ecolmodel.2006.04.023",
+  "ISSN": [
+   "0304-3800"
+  ]
+ },
+ {
+  "id": "deangelis2014",
+  "type": "article-journal",
+  "title": "Individual-Based Models in Ecology after Four Decades",
+  "author": [
+   {
+    "family": "DeAngelis",
+    "given": "Donald L."
+   },
+   {
+    "family": "Grimm",
+    "given": "Volker"
+   }
+  ],
+  "container-title": "F1000Prime Reports",
+  "volume": "6",
+  "issued": {
+   "date-parts": [
+    [
+     2014,
+     6,
+     2
+    ]
+   ]
+  },
+  "DOI": "10.12703/p6-39",
+  "ISSN": [
+   "2051-7599"
+  ]
+ },
+ {
+  "id": "behrensmeyer1978",
+  "type": "article-journal",
+  "title": "Taphonomic and Ecologic Information from Bone Weathering",
+  "author": [
+   {
+    "family": "Behrensmeyer",
+    "given": "Anna K."
+   }
+  ],
+  "container-title": "Paleobiology",
+  "publisher": "Cambridge University Press",
+  "volume": "4",
+  "issue": "2",
+  "page": "150-162",
+  "issued": {
+   "date-parts": [
+    [
+     1978
+    ]
+   ]
+  },
+  "DOI": "10.1017/s0094837300005820",
+  "ISSN": [
+   "0094-8373",
+   "1938-5331"
+  ]
+ },
+ {
+  "id": "seilacher1985",
+  "type": "article-journal",
+  "title": "Sedimentological, Ecological and Temporal Patterns of Fossil Lagerstätten",
+  "author": [
+   {
+    "family": "Seilacher",
+    "given": "A."
+   },
+   {
+    "family": "Reif",
+    "given": "W.-e."
+   },
+   {
+    "family": "Westphal",
+    "given": "F."
+   }
+  ],
+  "container-title": "Philosophical Transactions of the Royal Society of London. B, Biological Sciences",
+  "publisher": "The Royal Society",
+  "volume": "311",
+  "issue": "1148",
+  "page": "5-24",
+  "issued": {
+   "date-parts": [
+    [
+     1985,
+     10,
+     17
+    ]
+   ]
+  },
+  "DOI": "10.1098/rstb.1985.0134",
+  "ISSN": [
+   "0080-4622",
+   "2054-0280"
+  ]
+ },
+ {
+  "id": "box1958",
+  "type": "article-journal",
+  "title": "A Note on the Generation of Random Normal Deviates",
+  "author": [
+   {
+    "family": "Box",
+    "given": "G. E. P."
+   },
+   {
+    "family": "Muller",
+    "given": "Mervin E."
+   }
+  ],
+  "container-title": "The Annals of Mathematical Statistics",
+  "publisher": "Institute of Mathematical Statistics",
+  "volume": "29",
+  "issue": "2",
+  "page": "610-611",
+  "issued": {
+   "date-parts": [
+    [
+     1958,
+     6
+    ]
+   ]
+  },
+  "DOI": "10.1214/aoms/1177706645",
+  "ISSN": [
+   "0003-4851"
+  ]
+ },
+ {
+  "id": "kimura1968",
+  "type": "article-journal",
+  "title": "Evolutionary Rate at the Molecular Level",
+  "author": [
+   {
+    "family": "Kimura",
+    "given": "MOTOO"
+   }
+  ],
+  "container-title": "Nature",
+  "publisher": "Springer Science and Business Media LLC",
+  "volume": "217",
+  "issue": "5129",
+  "page": "624-626",
+  "issued": {
+   "date-parts": [
+    [
+     1968,
+     2
+    ]
+   ]
+  },
+  "DOI": "10.1038/217624a0",
+  "ISSN": [
+   "0028-0836",
+   "1476-4687"
+  ]
+ },
+ {
+  "id": "dawkins1979",
+  "type": "article-journal",
+  "title": "Arms Races between and within Species",
+  "author": [
+   {
+    "family": "Dawkins",
+    "given": "Richard"
+   },
+   {
+    "family": "Krebs",
+    "given": "John Richard"
+   }
+  ],
+  "container-title": "Proceedings of the Royal Society of London. Series B. Biological Sciences",
+  "publisher": "The Royal Society",
+  "volume": "205",
+  "issue": "1161",
+  "page": "489-511",
+  "issued": {
+   "date-parts": [
+    [
+     1979,
+     9,
+     21
+    ]
+   ]
+  },
+  "DOI": "10.1098/rspb.1979.0081",
+  "ISSN": [
+   "0080-4649",
+   "2053-9193"
+  ]
+ },
+ {
+  "id": "lotka1925",
+  "type": "book",
+  "title": "Elements of Physical Biology",
+  "author": [
+   {
+    "family": "Lotka",
+    "given": "Alfred J."
+   }
+  ],
+  "publisher": "Williams & Wilkins",
+  "publisher-place": "Baltimore",
+  "issued": {
+   "date-parts": [
+    [
+     1925
+    ]
+   ]
+  }
+ },
+ {
+  "id": "grimm2005",
+  "type": "book",
+  "title": "Individual-Based Modeling and Ecology",
+  "author": [
+   {
+    "family": "Grimm",
+    "given": "Volker"
+   },
+   {
+    "family": "Railsback",
+    "given": "Steven F."
+   }
+  ],
+  "publisher": "Princeton University Press",
+  "publisher-place": "Princeton, NJ",
+  "issued": {
+   "date-parts": [
+    [
+     2005
+    ]
+   ]
+  }
+ },
+ {
+  "id": "wilensky1997",
+  "type": "software",
+  "title": "NetLogo Wolf Sheep Predation Model",
+  "author": [
+   {
+    "family": "Wilensky",
+    "given": "Uri"
+   }
+  ],
+  "publisher": "Center for Connected Learning and Computer-Based Modeling, Northwestern University",
+  "publisher-place": "Evanston, IL",
+  "issued": {
+   "date-parts": [
+    [
+     1997
+    ]
+   ]
+  },
+  "URL": "http://ccl.northwestern.edu/netlogo/models/WolfSheepPredation",
+  "accessed": {
+   "date-parts": [
+    [
+     2026,
+     12,
+     21
+    ]
+   ]
+  }
+ },
+ {
+  "id": "yaeger1994",
+  "type": "chapter",
+  "title": "Computational Genetics, Physiology, Metabolism, Neural Systems, Learning, Vision, and Behavior or PolyWorld: Life in a New Context",
+  "author": [
+   {
+    "family": "Yaeger",
+    "given": "Larry"
+   }
+  ],
+  "container-title": "Artificial Life III",
+  "editor": [
+   {
+    "family": "Langton",
+    "given": "Christopher G."
+   }
+  ],
+  "publisher": "Addison-Wesley",
+  "publisher-place": "Reading, MA",
+  "page": "263-298",
+  "issued": {
+   "date-parts": [
+    [
+     1994
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ray1991",
+  "type": "chapter",
+  "title": "An Approach to the Synthesis of Life",
+  "author": [
+   {
+    "family": "Ray",
+    "given": "Thomas S."
+   }
+  ],
+  "container-title": "Artificial Life II",
+  "editor": [
+   {
+    "family": "Langton",
+    "given": "Christopher G."
+   },
+   {
+    "family": "Taylor",
+    "given": "Charles"
+   },
+   {
+    "family": "Farmer",
+    "given": "J. Doyne"
+   },
+   {
+    "family": "Rasmussen",
+    "given": "Steen"
+   }
+  ],
+  "publisher": "Addison-Wesley",
+  "publisher-place": "Redwood City, CA",
+  "page": "371-408",
+  "issued": {
+   "date-parts": [
+    [
+     1991
+    ]
+   ]
+  }
+ },
+ {
+  "id": "adams2006",
+  "type": "software",
+  "title": "Dwarf Fortress",
+  "author": [
+   {
+    "family": "Adams",
+    "given": "Tarn"
+   },
+   {
+    "family": "Adams",
+    "given": "Zach"
+   }
+  ],
+  "publisher": "Bay 12 Games",
+  "issued": {
+   "date-parts": [
+    [
+     2006
+    ]
+   ]
+  }
+ },
+ {
+  "id": "bayer1973",
+  "type": "paper-conference",
+  "title": "An Optimum Method for Two-Level Rendition of Continuous-Tone Pictures",
+  "author": [
+   {
+    "family": "Bayer",
+    "given": "Bryce E."
+   }
+  ],
+  "container-title": "Proceedings of the IEEE International Conference on Communications",
+  "publisher": "IEEE",
+  "volume": "1",
+  "page": "26.11-26.15",
+  "issued": {
+   "date-parts": [
+    [
+     1973
+    ]
+   ]
+  }
+ },
+ {
+  "id": "doty2014",
+  "type": "software",
+  "title": "PractRand: A Random Number Generator Test Suite, with the sfc32 Generator",
+  "author": [
+   {
+    "family": "Doty-Humphrey",
+    "given": "Chris"
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2014
+    ]
+   ]
+  },
+  "URL": "https://pracrand.sourceforge.net/",
+  "accessed": {
+   "date-parts": [
+    [
+     2026,
+     12,
+     21
+    ]
+   ]
+  }
+ }
+]

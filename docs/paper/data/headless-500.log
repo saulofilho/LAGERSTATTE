@@ -1,0 +1,66 @@
+....................
+seed  1 (10.0 s) reedb 1..51 r15 c3 | hillm 8..43 c0 | sickl 0..16 x2 r33 c11 | ironj ✗ 0..5 x6 r40 c7 | ashwi 0..22 x3 r16 c4
+         speed reedb 1.01→1.05  hillm 0.98→1.00  sickl 1.00→0.98  ironj 0.99→1.01  ashwi 0.99→0.98
+         fossils per century 143 105 118 167 134 · layers dry 222, wet 208, flood 68, ash 2
+seed  2 (14.7 s) reedb 1..63 r15 c8 | hillm 12..48 c1 | sickl 0..16 x3 r34 c5 | ironj 0..5 x3 r32 c7 | ashwi 0..30 x3 r15 c7
+         speed reedb 1.00→1.03  hillm 0.98→1.04  sickl 1.02→0.97  ironj 1.01→1.00  ashwi 1.01→1.00
+         fossils per century 150 166 164 158 163 · layers dry 220, wet 196, flood 77, ash 7
+seed  3 (9.9 s) reedb 4..58 r1 c4 | hillm 8..43 r1 c1 | sickl 0..15 x1 r30 c5 | ironj ✗ 0..5 x3 r34 c0 | ashwi 0..21 x2 r12 c8
+         speed reedb 1.01→1.38  hillm 1.01→0.98  sickl 1.02→0.99  ironj 1.02→1.00  ashwi 1.01→0.98
+         fossils per century 164 240 178 185 156 · layers dry 217, wet 204, flood 73, ash 6
+seed  4 (22.2 s) reedb 2..64 r5 c6 | hillm 16..79 c0 | sickl 0..15 x2 r34 c7 | ironj 0..5 x6 r35 c9 | ashwi 0..31 x4 r12 c5
+         speed reedb 1.01→1.11  hillm 0.99→1.08  sickl 1.01→0.94  ironj 1.02→1.02  ashwi 0.97→0.90
+         fossils per century 151 168 173 182 140 · layers dry 201, wet 232, flood 64, ash 3
+seed  5 (11.5 s) reedb 0..74 x1 r19 c8 | hillm 10..59 r1 c0 | sickl 0..17 x2 r28 c8 | ironj 0..5 x6 r46 c3 | ashwi 1..25 x1 r7 c4
+         speed reedb 1.00→1.05  hillm 1.00→1.03  sickl 1.00→1.00  ironj 1.01→0.99  ashwi 1.00→1.04
+         fossils per century 168 127 155 154 198 · layers dry 209, wet 208, flood 80, ash 3
+seed  6 (11.2 s) reedb 1..59 r9 c3 | hillm 6..54 r1 c1 | sickl 0..16 x1 r38 c6 | ironj 0..5 x4 r38 c8 | ashwi 0..24 x2 r7 c5
+         speed reedb 0.99→1.22  hillm 1.02→1.06  sickl 0.99→0.99  ironj 0.99→1.01  ashwi 1.00→1.09
+         fossils per century 142 178 122 143 180 · layers dry 206, wet 220, flood 69, ash 5
+seed  7 (12.4 s) reedb 2..49 r14 c9 | hillm 11..36 c1 | sickl 0..16 x2 r40 c11 | ironj 0..4 x6 r33 c11 | ashwi 0..17 x4 r9 c8
+         speed reedb 0.99→1.05  hillm 1.01→1.07  sickl 0.99→1.00  ironj 0.96→1.02  ashwi 0.97→1.02
+         fossils per century 162 146 155 149 114 · layers dry 238, wet 187, flood 73, ash 2
+seed  8 (14.6 s) reedb 0..70 x1 r10 c5 | hillm 10..112 c1 | sickl 1..18 r27 c8 | ironj 0..5 x5 r42 c6 | ashwi 0..47 x3 r9 c5
+         speed reedb 1.01→1.28  hillm 0.99→1.06  sickl 1.00→1.00  ironj 1.02→1.03  ashwi 1.01→1.00
+         fossils per century 151 160 156 141 239 · layers dry 225, wet 212, flood 59, ash 4
+seed  9 (17.7 s) reedb 4..99 r6 c1 | hillm 12..70 c0 | sickl 0..20 x2 r25 c9 | ironj 0..5 x5 r34 c8 | ashwi 1..23 r10 c9
+         speed reedb 1.00→1.33  hillm 0.98→0.98  sickl 1.04→1.00  ironj 1.03→0.97  ashwi 1.00→1.03
+         fossils per century 155 123 171 175 186 · layers dry 209, wet 220, flood 68, ash 3
+seed 10 (13.9 s) reedb 2..87 r12 c5 | hillm 13..64 c1 | sickl 0..15 x3 r40 c6 | ironj 0..5 x7 r33 c6 | ashwi 0..48 x2 r5 c6
+         speed reedb 1.01→1.12  hillm 1.01→1.10  sickl 1.00→0.99  ironj 1.00→1.00  ashwi 1.03→0.99
+         fossils per century 155 187 162 189 195 · layers dry 197, wet 222, flood 78, ash 3
+seed 11 (14.6 s) reedb 2..132 r11 c3 | hillm 13..73 c1 | sickl 0..21 x1 r25 c7 | ironj 0..6 x6 r40 c9 | ashwi 1..36 x1 r7 c5
+         speed reedb 1.00→1.17  hillm 0.99→1.08  sickl 1.00→0.99  ironj 0.99→0.97  ashwi 1.00→0.96
+         fossils per century 146 199 167 224 147 · layers dry 209, wet 213, flood 71, ash 7
+seed 12 (10.8 s) reedb 3..57 r13 c3 | hillm 9..42 c2 | sickl 0..15 x2 r35 c8 | ironj 0..5 x6 r37 c7 | ashwi 0..20 x3 r12 c7
+         speed reedb 1.00→1.28  hillm 1.02→1.07  sickl 0.97→1.00  ironj 1.01→1.01  ashwi 1.01→0.99
+         fossils per century 144 166 142 169 157 · layers dry 215, wet 220, flood 62, ash 3
+seed 13 (12.4 s) reedb 3..92 r13 c4 | hillm 11..46 c1 | sickl 0..19 x5 r34 c10 | ironj 0..5 x7 r38 c4 | ashwi 1..54 r11 c4
+         speed reedb 1.01→1.10  hillm 0.99→1.05  sickl 1.01→0.99  ironj 1.02→0.98  ashwi 1.01→0.92
+         fossils per century 200 149 207 190 159 · layers dry 222, wet 214, flood 53, ash 11
+seed 14 (12.9 s) reedb 2..76 r14 c4 | hillm 13..54 c2 | sickl 0..20 x1 r28 c9 | ironj 0..5 x5 r34 c7 | ashwi 0..27 x2 r9 c8
+         speed reedb 1.00→1.04  hillm 1.00→1.04  sickl 1.03→1.02  ironj 1.03→1.00  ashwi 1.00→0.99
+         fossils per century 155 140 183 171 187 · layers dry 211, wet 221, flood 62, ash 6
+seed 15 (14.2 s) reedb 0..46 x1 r17 c10 | hillm 9..47 c2 | sickl 0..15 x2 r28 c11 | ironj 0..5 x4 r36 c11 | ashwi 0..24 x1 r5 c4
+         speed reedb 1.01→1.01  hillm 1.01→1.03  sickl 1.00→1.00  ironj 1.01→0.97  ashwi 1.00→0.95
+         fossils per century 191 159 199 144 161 · layers dry 207, wet 223, flood 68, ash 2
+seed 16 (14.9 s) reedb 3..73 r8 c5 | hillm 15..71 c1 | sickl 1..19 r29 c7 | ironj 0..5 x8 r40 c7 | ashwi 0..38 x2 r9 c6
+         speed reedb 1.00→1.14  hillm 0.99→1.06  sickl 1.00→1.01  ironj 0.99→0.97  ashwi 1.01→0.97
+         fossils per century 154 210 181 150 176 · layers dry 233, wet 191, flood 74, ash 2
+seed 17 (17.4 s) reedb 2..82 r8 c4 | hillm 21..81 c1 | sickl 0..17 x1 r41 c5 | ironj 0..6 x4 r36 c10 | ashwi 1..28 r9 c2
+         speed reedb 1.01→1.22  hillm 0.98→1.01  sickl 1.01→0.99  ironj 1.02→0.99  ashwi 1.01→0.93
+         fossils per century 170 206 207 170 186 · layers dry 206, wet 216, flood 71, ash 7
+seed 18 (9.6 s) reedb 1..44 r22 c7 | hillm 9..46 c2 | sickl 0..13 x1 r27 c8 | ironj 0..5 x2 r41 c7 | ashwi 2..19 r6 c6
+         speed reedb 1.01→1.00  hillm 0.99→1.01  sickl 1.02→0.98  ironj 1.02→0.99  ashwi 0.99→1.00
+         fossils per century 176 179 209 167 163 · layers dry 226, wet 191, flood 76, ash 7
+seed 19 (10.7 s) reedb 3..81 r9 c4 | hillm 11..48 c0 | sickl 0..17 x3 r33 c9 | ironj 0..5 x7 r28 c8 | ashwi 0..23 x3 r12 c8
+         speed reedb 0.99→1.21  hillm 1.00→1.00  sickl 1.04→0.97  ironj 1.01→1.01  ashwi 1.01→0.92
+         fossils per century 134 155 171 168 180 · layers dry 210, wet 214, flood 73, ash 3
+seed 20 (7.8 s) reedb 6..96 r5 c4 | hillm 9..48 c0 | sickl 1..18 r29 c9 | ironj 0..6 x5 r43 c10 | ashwi 0..26 x1 r10 c5
+         speed reedb 1.01→1.42  hillm 1.01→1.01  sickl 0.97→0.99  ironj 0.99→1.00  ashwi 1.00→1.04
+         fossils per century 178 170 184 213 197 · layers dry 221, wet 191, flood 85, ash 3
+alive at year 500: reedback 20/20, hillmover 20/20, sickleclaw 20/20, ironjaw 18/20, ashwing 20/20 · every species: 18/20
+never locally extinct: reedback 17/20, hillmover 20/20, sickleclaw 3/20, ironjaw 0/20, ashwing 4/20
+faster at the end than at the start: reedback 19/20, hillmover 18/20, sickleclaw 8/20, ironjaw 6/20, ashwing 6/20
+fossils per century: 105..240 · eruptions in all seeds: 89 · x = local extinctions, r = years wanderers came · 35 s on 9 cores
+node tools/headless.mjs --years 500 --seeds 1-20 --out docs/paper/data/main  266.55s user 3.31s system 760% cpu 35.466 total

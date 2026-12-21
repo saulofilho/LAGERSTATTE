@@ -1,0 +1,21 @@
+{
+ "skipMsPerYear": 11.7,
+ "saveBytes300": 453530,
+ "layers300": 301,
+ "hourMsPerYear": 90,
+ "hourMsPerTick": 0.031,
+ "hourOverSkip": 8,
+ "sameSeedEqual": true,
+ "otherSeedDiffers": true,
+ "hash7": "5493426bcd011ce6",
+ "roundTripEqual": true,
+ "rulesNumbers": 418,
+ "loc": {
+  "sim": 2850,
+  "render": 1985,
+  "test": 1100,
+  "main": 350
+ },
+ "simModules": 18,
+ "testFiles": 11
+}

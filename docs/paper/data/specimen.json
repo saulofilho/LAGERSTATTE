@@ -1,0 +1,22 @@
+{
+ "seed": 213,
+ "ash": [
+  {
+   "year": 29,
+   "fossils": 15
+  },
+  {
+   "year": 35,
+   "fossils": 16
+  },
+  {
+   "year": 226,
+   "fossils": 19
+  },
+  {
+   "year": 258,
+   "fossils": 16
+  }
+ ],
+ "cells": 2560
+}

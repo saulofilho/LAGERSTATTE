@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="acm">
+<title>LAGERSTÄTTE: A Seeded Cretaceous Valley That Lays Down Its Own Fossil Record</title>
+<meta name="description" content="A technical paper on LAGERSTÄTTE, a browser simulation of a Cretaceous valley watched over generations: herds, hunters, inherited traits, climate and a fossil record, all from one seed.">
+<link rel="canonical" href="https://saulofilho.github.io/LAGERSTATTE/paper/">
+<link rel="icon" href="../icon.svg">
+<meta property="og:title" content="LAGERSTÄTTE: A Seeded Cretaceous Valley That Lays Down Its Own Fossil Record">
+<meta property="og:description" content="Paper: a pure seeded ecosystem in the browser, measured over 500 years and 20 seeds, whose deaths become the layers of its rock.">
+<meta property="og:image" content="https://saulofilho.github.io/LAGERSTATTE/og.png">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<!-- Source of docs/paper/index.html. Built with paper-kit (github.com/saulofilho/paper-kit):
+     `make -C docs/paper` draws the figures, resolves the citations and numbering, prints
+     lagerstatte-paper.pdf and checks it. Edit this file, not index.html. -->
+<body>
+<article>
+<header>
+  <h1>LAGERSTÄTTE: A Seeded Cretaceous Valley That Lays Down Its Own Fossil Record</h1>
+  <p class="byline">saulofilho<br><a href="https://github.com/saulofilho/LAGERSTATTE">github.com/saulofilho/LAGERSTATTE</a></p>
+  <p class="pdf-link"><a href="lagerstatte-paper.pdf">PDF</a> · <a href="../app/">open the valley</a> · <a href="../">website</a></p>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>LAGERSTÄTTE is a browser simulation of a small Cretaceous valley, watched over generations rather than played. Six invented species live in it: a herd grazer, a solitary giant browser, a pack hunter, an ambush hunter, a scavenger and a river fish. Every animal carries four inherited traits that cost food and buy safety; the climate floods the river and, rarely, erupts the volcano; and every death has a chance to be buried in that year's layer of rock, which the viewer can dig. The only input is a field notebook that tags animals and digs layers and never changes the world. The whole simulation is a pure function of a seed: no clock, no DOM and no platform randomness, so a save replays exactly. We describe the parts (terrain and plants, herds steered by boids and routed by A*, predation with a per-species Holling type III response, inheritance with mutation, a climate and a fossil model) and the two time layers that let one model run hour by hour on screen and skip centuries in a test. Measured by a headless runner over 500 years and 20 seeds, every species was alive at the end in {{main.allAlive}} seeds; with selection on, Reedbacks became faster in {{main.faster.reedback}} of 20 seeds, against {{neutral.faster.reedback}} with selection off; and an eruption year buried a median of {{layers.ash.median}} fossils against {{layers.dry.median}} in an ordinary year. One result is negative: the valley is too small to hold a closed population of hunters.</p>
+  <p class="keywords"><b>Keywords:</b> artificial life, individual-based models, predator–prey dynamics, flocking, path finding, evolutionary drift, taphonomy, deterministic simulation, pixel art.</p>
+</section>
+
+<div class="body">
+<h2>Introduction</h2>
+<p>A <em>Lagerstätte</em> is a sedimentary deposit that keeps fossils in unusual number or quality [@seilacher1985]. The word names what this project is for: a valley whose history is legible afterwards in its own rock. The user does not command herds or place animals. They watch a valley run, follow a few lives in a notebook, and dig into the strata to see which of those lives were kept.</p>
+<p>This sets three demands that pull against each other. The ecosystem has to persist for centuries without a hand on it, so predators and prey must coexist across many seeds and not only the one that was tuned. Traits must change for a reason the viewer can see, which means selection has to be measured against a neutral control and not assumed. And the record has to be honest: a layer holds only what really died there, in the proportion the burial model gives, so the strata are a by-product of the simulation and not a decoration drawn on top of it.</p>
+<p>The ecological parts are well known: flocking [@reynolds1987], least-cost paths [@hart1968], predator–prey oscillation [@lotka1925; @volterra1926], the sigmoid functional response [@holling1959], and individual-based models in ecology [@grimm2005; @deangelis2014]. Artificial-life systems such as Tierra [@ray1991], PolyWorld [@yaeger1994] and Sims's evolving creatures [@sims1994] evolve behaviour or bodies; teaching models such as NetLogo's wolf–sheep model [@wilensky1997] show oscillation on a grid. Dwarf Fortress [@adams2006] generates a world's history and lets the player read it. LAGERSTÄTTE combines a small individual-based ecology with that last idea, but its history is a physical record: deaths become fossils in yearly layers.</p>
+<p>This paper makes these contributions:</p>
+<ul>
+  <li>an architecture in which one pure, seeded state is advanced by an hourly layer and a dawn layer, with a coarser <code>skip()</code> over the same rules for tests and fast-forward (Sections 2 and 8);</li>
+  <li>a predation model that keeps five consumer species alive in a 64&nbsp;×&nbsp;40-cell valley, and the list of failures that shaped it (Section 4);</li>
+  <li>trait selection shown against a neutral control on the same seeds (Section 9, [#fig-seeds], [#fig-drift]);</li>
+  <li>a fossil model whose layers and clusters follow from causes and places of death (Section 6, [#fig-fossils]);</li>
+  <li>measurements from {{measure.testFiles}} test files and a many-seed runner, including the cases where the design falls short (Sections 9 and 10).</li>
+</ul>
+
+<h2>Overview</h2>
+<p>The project is three layers ([#fig-overview]). <code>sim/</code> holds {{measure.simModules}} modules of plain functions over one plain JSON object. Nothing in it reads the DOM, a clock or <code>Math.random</code>; randomness comes from an sfc32 generator [@doty2014] whose four words are part of the state, so a saved valley continues the same future. Every tunable number, {{measure.rulesNumbers}} of them, lives in one frozen <code>RULES</code> object that every function takes as an argument; the headless runner deep-merges an override file into it, so an experiment is a data change. <code>render/</code> and <code>main.js</code> read the state and draw it; the only thing they write is the notebook. A test reads the source of every module in <code>sim/</code> and fails if one imports from <code>render/</code> or touches the page.</p>
+<figure id="fig-overview" class="wide">
+  <img src="fig/overview.svg" alt="Block diagram: createState, tick and skip feed the day step, which advances the plain JSON state; RULES feeds both; save and load validate and migrate; the renderer and the notebook read the state, and the notebook is the only input.">
+  <figcaption>The parts and what passes between them. Everything in the green frame is a pure function of the state and <code>RULES</code>; the renderer only reads, and the notebook is read by the simulation in one place, to write a tagged animal's obituary.</figcaption>
+</figure>
+<p>Time has two layers. A <em>tick</em> is one hour: animals move, graze, drink, flee, strike and drown. At dawn the <em>day step</em> runs: climate, plant growth, rotting carcasses, hunger, ageing, laying and hatching, deaths. At the first dawn of a year the old layer of rock is closed, the year's statistics and chronicle records are written, wanderers may arrive, and the climate of the new year is drawn. A year is {{measure.daysPerYear}} days, half wet and half dry, a compression chosen so that a viewer sees seasons turn in minutes.</p>
+
+<h2>The Valley</h2>
+<h3>Terrain</h3>
+<p>The valley is a grid of 64&nbsp;×&nbsp;40 cells ([#fig-valley]). Value noise on the seed lays out ground, ferns, conifers and rock; a river runs across with mud banks within 3.3 cells of its centre line; a volcano stands at one side with a crater, a slope, a lava flow and a ring of ash. Each cell holds a terrain kind, a biomass (food) and a fertility. Fertility is highest on mud and near the river, and every rotting body and every flood adds to it.</p>
+<figure id="fig-valley" class="plate">
+  <img src="../img/valley-plate.png" alt="The valley in the Field Plate theme: a two-colour pixel map with a river, ferns, conifers, rock and a volcano with its lava flow.">
+  <figcaption>A valley in the default Field Plate theme, drawn by the project's own renderer: two inks for the map, a third colour only for heat (lava, eyes) and a fourth for marks (hunters, tags).</figcaption>
+</figure>
+<h3>Plants</h3>
+<p>At each dawn a cell's biomass grows logistically toward a cap set by its kind, the season and its fertility, at 0.08 a day in the wet season and 0.02 in the dry, and wilts by 0.012 a dry day; conifers are evergreen and wilt at 0.15 of that rate. Two rules came from failures in tuning. Grazers cannot take the last 15&nbsp;% of a cell's cap (roots and stems): without that reserve, overgrazing drove whole pastures to zero and the herd starved in the following wet season. And the conifers hold up to 1.0 of browse, which carries the giant browsers through the dry season; without it the dry season fed about four of them.</p>
+<h3>Climate</h3>
+<p>Each year draws a rain factor between 0.8 and 1.2 of wet-season growth, a flood with chance 0.14, and an eruption with chance 0.008, about one year in 125. A flood covers the plain within two steps of the bank for one dawn: it drowns 12&nbsp;% of the young caught there and 2&nbsp;% of the adults, buries every nest and body on it, adds 0.12 fertility and strands some of the fish. An eruption turns the vegetated cells within 16 of the cone to ash, remembering what grew there so the ash weathers back into the same kind, and kills with a chance that falls from 0.7 under the cone to zero at the edge, plus 0.06 anywhere in the valley from the fumes. The fumes were added late: before them, eruptions killed almost nobody, because herds avoid the bare cone, and the record showed no ash event at all.</p>
+
+<h2>The Animals</h2>
+<h3>Lives</h3>
+<p>Animals are individuals with a species, a sex, a birth day, a mother, a continuous position and velocity, energy, thirst, health and a genome. A valley starts with 30 Reedbacks, 10 Hillmovers, 4 Sickleclaws, 2 Ironjaws and 4 Ashwings. Each species has its own diet (the share of each plant kind it can reach), maturity, old age, mortality, clutch and nest ground. Well-fed females lay early in the wet season; a nest hatches weeks later if it is not eaten, drowned or buried. Animals die of hunger, thirst, drowning, floods, ash, predation, injury, old age or a small daily chance, and the young die more often. The fish are not individuals: the Mudgar are one number with logistic growth in the wet season and losses in the dry, because walking hundreds of fish would crowd the herd code for no visible gain.</p>
+<h3>Herds</h3>
+<p>Reedbacks live in herds. Once an hour a herd decides: graze where it is, walk down the water field to drink, or travel to the best pasture within 16 cells by an 8-way A* [@hart1968] with octile costs, river cells costing four land cells and no corner-cutting past lava. Members steer with boids [@reynolds1987]: cohesion, alignment, separation, a pull to the next waypoint and a drift toward the best neighbouring cell. Two details mattered. A thirsty member has to drop the herd's pull and walk to the bank alone; with full cohesion the herd held it one step short of the water and it died there. And animals slide along lava and slope instead of stopping at a corner. A herd above 40 splits along its long axis; herds within three cells merge.</p>
+<h3>Hunters and carcasses</h3>
+<p>Sickleclaws hunt in packs of three to six and run prey down; Ironjaws hunt alone and wait at the ford, where everything comes to drink. Prey bolt from a hunter within their flee radius. A hunter scores each prey in sight by ease, weakness and distance, and only by the fourth root of its meat, and strikes with a chance that grows with pack size and with the genes described below. Every death but drowning leaves a body; Ashwings circle and eat what is left; a body rots into its cell's fertility.</p>
+<p>Getting hunters and prey to coexist took six changes, each forced by the runner showing a failure. A Reedback first gave too little meat for a pack to live on, so meat per body went up and upkeep down. Choosing prey by meat had packs kill every adult Reedback and leave young with no breeders; choosing by weakness spares them. The functional response is a Holling type III sigmoid [@holling1959], <em>n</em><sup>2</sup>/(<em>n</em><sup>2</sup>&nbsp;+&nbsp;<em>h</em><sup>2</sup>) in the ease-weighted count <em>n</em> of one prey species: with a single count over all prey, plentiful young Hillmovers kept Reedbacks easy to find down to the last eight. Small game feeds hunters between kills, from a fixed daily supply shared by all of them, so a few can live on it and many cannot. A territory cap stops laying once the valley holds 10 Sickleclaws or 3 Ironjaws; without it packs overshot and ate the Reedbacks out. Finally, wanderers: once a year a species with almost no members or no breeding pair has a 0.2 chance that a small group arrives from outside. The last Sickleclaws of a seed were often all males; sex-ratio drift, not hunger, was what ended them.</p>
+
+<h2>Genes</h2>
+<p>Every animal carries four traits: size, speed, colour and aggression. Founders vary around their species' base with a spread of 0.03 (0.05 for colour and aggression); a hatchling gets the midpoint of its mother and father plus Gaussian noise of 0.02 (0.03), drawn by Box–Muller [@box1958] from the simulation's own generator and clamped to each trait's range. Nests store both parents' genomes, so a clutch hatches correctly after a parent dies. Each animal's line is the founder at the root of its mother line.</p>
+<p>The traits act in four places, all in one module, and all of them return 1 when <code>RULES.genes.selection</code> is off. Upkeep is multiplied by size&nbsp;×&nbsp;(1&nbsp;+&nbsp;0.6&nbsp;(speed&nbsp;−&nbsp;1)); movement by speed; old-age mortality by 1&nbsp;+&nbsp;1.5&nbsp;(speed&nbsp;−&nbsp;1). A strike's chance is multiplied by the <em>edge</em></p>
+<p class="eq"><em>e</em> = (<em>v</em><sub>h</sub>/<em>v</em><sub>p</sub>)<sup>2</sup> · <em>s</em><sub>p</sub><sup>−1.5</sup> · (1 + 0.6 (<em>a</em><sub>h</sub> − 0.5)),</p>
+<p>where <em>v</em> is speed, <em>s</em> size, <em>a</em> aggression, h the hunters' mean and p the prey; the Ironjaw's speed exponent is scaled by 0.3, since it ambushes rather than chases. A failed strike can fatally hurt a bold hunter. Colour has no effect: it is a neutral marker that only drifts [@kimura1968].</p>
+<p>The key design lesson was where the edge enters. In the development run that first tested genes (recorded in the project plan), with the edge only in the strike chance, prey speed rose in 12 of 20 seeds, no better than a coin. When hunters also weigh each target by its edge when they <em>choose</em> it, so that they go for the slow and the small, the rise became consistent (Section 9). Selection in this model acts through the hunter's choice more than through the outcome of a chase.</p>
+
+<h2>The Record</h2>
+<h3>Fossils</h3>
+<p>Every death passes once through one function that decides whether it is buried, at the cell where it happened, following the broad lines of taphonomy: quick burial in wet sediment preserves, exposure on dry ground destroys [@behrensmeyer1978]. A death on mud, in the river or on its bank becomes a fossil with chance 0.18, elsewhere 0.008; a drowned body 0.3, one buried by a flood 0.55, by ash 0.9. A scavenged body that was not kept whole may leave fragments (0.04 on wet ground, a fifth of that on dry), a lost clutch may leave eggs, and some of the river's fish settle into the silt every year. A fossil records species, animal, part (skeleton, young skeleton, fragments, eggs, fish) and its position across the valley. A layer records its year, its type (dry or wet by the rain, flood, or ash) and a thickness by type.</p>
+<figure id="fig-fossils">
+  <img src="fig/fossils.svg" alt="Bars of the mean number of fossils per layer by layer type: dry and wet about one, flood about four, ash about seventeen and a half; whiskers to the maximum.">
+  <figcaption>Fossils per layer by type, over all {{layersTotal}} layers of 20 seeds × 500 years (bars: mean; whiskers: lowest to highest). Ash layers are rare and dense: an eruption leaves a cluster.</figcaption>
+</figure>
+<h3>The strata view</h3>
+<p>The strata view draws the cut: newest layer on top, four pixels per valley column, each layer's thickness compacted by e<sup>−age/45</sup> to at least one pixel, with patterns by type and bones where the bodies lay ([#fig-strata]). Hovering a layer reads its year, type, fossils and that year's events; a click places a dig box that lists what it holds. Because the fossil record is written by the same deaths the valley shows, the view is evidence and not illustration: an ash band with a cluster of bones under it is the eruption that the chronicle reported in that year.</p>
+<figure id="fig-strata" class="plate">
+  <img src="../img/strata-plate.png" alt="The strata of a sample valley over 300 years: one layer per year, the newest on top, ash layers marked in red with clusters of fossils.">
+  <figcaption>The strata of the site's sample valley (seed 213) after 300 years. Older layers are pressed thinner until a year is one line. Year labels in red mark its four eruptions (years 29, 35, 226 and 258), which buried 15 to 19 fossils each; the older bands are compacted to a few pixels.</figcaption>
+</figure>
+<h3>Chronicle and notebook</h3>
+<p>The chronicle keeps plain records with ids and numbers, never sentences; the renderer turns them into text. It notes the founding, wanderers, floods, eruptions, a kind gone from the valley, a hard year (at least 8 of a kind dead, half of the year's most, and the year ending 40&nbsp;% down), the oldest animal yet, a kind descended entirely from one founder, and a trait mean every 0.05 from its base. Thresholds were tuned against the record: at first a "hard year" fired in almost every year of ordinary predation. The notebook tags up to six animals. The one place where the simulation reads it is the burial function, which writes a tagged animal's obituary (cause, place, age, line, whether its bones were kept); it draws nothing from the random stream, and a test runs a seed with and without tags to the same state.</p>
+
+<h2>Watching It</h2>
+<p>Every renderer takes a palette as an argument and has no colour of its own. There are two themes: Field Plate (bone paper and graphite-green ink, [#fig-valley]) and Alpenglow Neon (saturated blue with orange and pink rim light). The theme and the view are interface preferences kept outside the state, so they cannot reach a save. Night falls in five ordered-dither steps [@bayer1973]; the lava and the hunters' eyes are drawn above the dark. Besides the map and a plants view there are six other views of the same state ([#fig-views]); each has the same small interface (draw, cell under the pointer, an animal's screen position, nearest animal, invalidate) so hover and tagging work in all of them, and a test checks that none writes the state or uses its own randomness or clock. Sound, off by default, is a Web Audio sketch on the render side only: wind, the river, calls at dusk, the eruption's rumble.</p>
+<figure id="fig-views" class="wide">
+  <div class="views">
+    <div><img src="../img/view-diorama.png" alt="Diorama: the valley as an isometric block with the strata on its cut faces."><span>diorama</span></div>
+    <div><img src="../img/view-side.png" alt="Side cut: animals on the ground line, the far ridge, the layers below."><span>side cut</span></div>
+    <div><img src="../img/view-engraving.png" alt="Engraving: the valley hatched like an old plate with tagged animals labelled FIG. 1 to 3."><span>engraving</span></div>
+    <div><img src="../img/view-trails.png" alt="Trails: the tracks of the last two days, hunters in red."><span>trails</span></div>
+    <div><img src="../img/view-survey.png" alt="Survey: contour lines, the river as a double line, map signs and a grid."><span>survey</span></div>
+    <div><img src="../img/view-glyphs.png" alt="Characters: the valley printed in glyphs, animals as letters."><span>characters</span></div>
+  </div>
+  <figcaption>Six of the eight views, all reading the same state: a museum diorama whose cut faces show the strata, a side cut along one row, a monograph engraving, 48-hour telemetry tracks, a surveyor's contour chart, and a character terminal.</figcaption>
+</figure>
+
+<h2>Running It</h2>
+<p><code>skip(n)</code> advances through the next <em>n</em> dawns without walking the hours: grazing and predation use expected values per herd and one strike per hungry hunting unit, a herd jumps to good pasture nearby or a day's walk toward it, and <code>settle()</code> then places every animal on a valid cell. Skip and tick read the same rules but are deliberately different models; they are tested separately and not required to agree step for step. On one core of an Apple M2 Pro under Node 26, a skipped year of seed 1 took {{measure.skipMsPerYear}}&nbsp;ms over 300 years, and an hourly year {{measure.hourMsPerYear}}&nbsp;ms over 10 years ({{measure.hourMsPerTick}}&nbsp;ms a tick), so the on-screen default of one hour a second uses a negligible share of a frame. The headless runner forks one process per seed; 20 seeds × 500 years took {{main.seconds}}&nbsp;s of process time, 35&nbsp;s of wall time on 9 cores.</p>
+<p>The state saves itself to the browser every day as JSON; after 300 years it was {{measure.saveBytes300}} bytes. Loading runs <code>validate()</code>, which checks shape, ranges, version and array lengths and refuses a bad save whole with a reason, and <code>migrate()</code>, which upgrades every older save format (version 1 to 7) by adding what the newer phases need. Two properties are checked by <code>docs/paper/data/measure.mjs</code> as well as by the suite: the same seed run twice gives byte-equal JSON (and another seed does not), and a valley saved at year 50, reloaded and run 50 more years equals one run 100 years straight.</p>
+
+<h2>Results</h2>
+<p>All results below come from <code>tools/headless.mjs</code>, 500 years × seeds 1–20 with <code>skip()</code>, run once with the shipped rules and once with <code>genes.selection</code> off, and from <code>docs/paper/data/series.mjs</code>, which records the same runs year by year. The runner's counts and the series agree (checked by the figure script). The test suite ran {{tests}} tests, all passing, in about a minute.</p>
+<h3>Persistence</h3>
+<p>[#tab-results] summarises survival. With the shipped rules all five consumer species were alive at year 500 in {{main.allAlive}} of 20 seeds; the exception was the Ironjaw, gone at the end in {{main.alive.ironjaw.missing}}. The grazers hold on their own: Hillmovers never died out locally in any seed, Reedbacks in {{main.held.reedback}}. The hunters and the scavenger do not: Sickleclaws were locally extinct at some point in {{main.notHeld.sickleclaw}} seeds and Ironjaws in all of them, and wanderers arrived in up to {{main.rescuesMax.ironjaw}} of 500 years for the Ironjaw. The runner counted between {{main.cycles.sickleclaw.0}} and {{main.cycles.sickleclaw.1}} clear cycles of the Sickleclaw count per seed (a 5-year smoothed series crossing its mean with a swing of at least 25&nbsp;%). [#fig-pops] shows one seed.</p>
+<table id="tab-results">
+  <caption>Survival over 500 years in 20 seeds, selection on and off: seeds with the species alive at year 500, seeds in which it was never locally extinct, and seeds in which its mean speed in years 450–499 is above its founders'.</caption>
+  <thead><tr><th class="l">Species</th><th>alive on</th><th>alive off</th><th>held on</th><th>held off</th><th>faster on</th><th>faster off</th></tr></thead>
+  <tbody>
+    <tr><td class="l">Reedback</td><td>{{main.alive.reedback.n}}</td><td>{{neutral.alive.reedback.n}}</td><td>{{main.held.reedback}}</td><td>{{neutral.held.reedback}}</td><td>{{main.faster.reedback}}</td><td>{{neutral.faster.reedback}}</td></tr>
+    <tr><td class="l">Hillmover</td><td>{{main.alive.hillmover.n}}</td><td>{{neutral.alive.hillmover.n}}</td><td>{{main.held.hillmover}}</td><td>{{neutral.held.hillmover}}</td><td>{{main.faster.hillmover}}</td><td>{{neutral.faster.hillmover}}</td></tr>
+    <tr><td class="l">Sickleclaw</td><td>{{main.alive.sickleclaw.n}}</td><td>{{neutral.alive.sickleclaw.n}}</td><td>{{main.held.sickleclaw}}</td><td>{{neutral.held.sickleclaw}}</td><td>{{main.faster.sickleclaw}}</td><td>{{neutral.faster.sickleclaw}}</td></tr>
+    <tr><td class="l">Ironjaw</td><td>{{main.alive.ironjaw.n}}</td><td>{{neutral.alive.ironjaw.n}}</td><td>{{main.held.ironjaw}}</td><td>{{neutral.held.ironjaw}}</td><td>{{main.faster.ironjaw}}</td><td>{{neutral.faster.ironjaw}}</td></tr>
+    <tr><td class="l">Ashwing</td><td>{{main.alive.ashwing.n}}</td><td>{{neutral.alive.ashwing.n}}</td><td>{{main.held.ashwing}}</td><td>{{neutral.held.ashwing}}</td><td>{{main.faster.ashwing}}</td><td>{{neutral.faster.ashwing}}</td></tr>
+  </tbody>
+</table>
+<figure id="fig-pops" class="wide pops">
+  <img src="fig/pop-grazers.svg" alt="Year-end counts of Reedbacks and Hillmovers over 500 years in seed 4.">
+  <img src="fig/pop-hunters.svg" alt="Year-end counts of Sickleclaws, Ironjaws and Ashwings over 500 years in seed 4.">
+  <figcaption>Year-end counts in seed {{popSeed}} over 500 years: the grazers (top) and the hunters and scavenger (bottom). Red bars mark the eruption years ({{popSeedAsh.0}}, {{popSeedAsh.1}}, {{popSeedAsh.2}}). The hunters touch zero and come back with wanderers.</figcaption>
+</figure>
+<h3>Selection against drift</h3>
+<p>Per seed ([#fig-seeds]), the change from the founders to the mean of the last 50 years was positive in {{drift.on.reedback.speed.up}} of 20 seeds with selection (mean {{drift.on.reedback.speed.mean}}, largest {{drift.on.reedback.speed.max}}) and in {{drift.off.reedback.speed.up}} without (mean {{drift.off.reedback.speed.mean}}, all within ±0.04). Averaged over the seeds, the Reedbacks' mean speed rose from {{speedMean.on.y0}} to {{speedMean.on.y499}} with selection and from {{speedMean.off.y0}} to {{speedMean.off.y499}} without ([#fig-drift]). Reedback size rose too, in {{drift.on.reedback.size.up}} seeds against {{drift.off.reedback.size.up}}, because a large prey is harder to bring down even though it costs more food. Hillmovers grew larger in {{drift.on.hillmover.size.up}} seeds against {{drift.off.hillmover.size.up}}, and faster in {{drift.on.hillmover.speed.up}} against {{drift.off.hillmover.speed.up}}. The hunters' speed did not follow: Sickleclaws were faster in {{main.faster.sickleclaw}} seeds and Ironjaws in {{main.faster.ironjaw}}, no different from chance. The arms race [@dawkins1979] is one-sided here, and the likely reason is the one above: populations of a handful, renewed by wanderers with founder genes, cannot accumulate change.</p>
+<figure id="fig-seeds">
+  <img src="fig/drift-seeds.svg" alt="Dot strips of the change in Reedback speed per seed: with selection on, nineteen of twenty dots are right of zero, spread to 0.4; with selection off, the dots cluster around zero.">
+  <figcaption>Change in Reedback mean speed per seed, from the founders to the mean of years 450–499, with selection on and off: one dot per seed.</figcaption>
+</figure>
+<figure id="fig-drift">
+  <img src="fig/drift.svg" alt="Reedback mean speed over 500 years: with selection on, the mean over 20 seeds climbs from about 1.0 to about 1.18 with a widening band; with selection off it stays near 1.0.">
+  <figcaption>Reedback mean speed by year over 20 seeds: line, mean of the seeds; band, lowest to highest seed. Selection on (green) against off (grey), same seeds and rules otherwise.</figcaption>
+</figure>
+<h3>The record</h3>
+<p>Over {{layersTotal}} layers, {{layers.dry.pct}}&nbsp;% were dry, {{layers.wet.pct}}&nbsp;% wet, {{layers.flood.pct}}&nbsp;% flood and {{layers.ash.n}} were ash ([#fig-fossils]). A dry or wet layer held a median of {{layers.dry.median}} fossil (at most {{layers.dry.max}}); a flood layer a median of {{layers.flood.median}}; an ash layer never fewer than {{layers.ash.min}} and a median of {{layers.ash.median}}. A century laid down between {{main.fossilsPerCentury.0}} and {{main.fossilsPerCentury.1}} fossils. So an eruption is legible in the rock as a pale band with a cluster of bones, and a flood as a thicker laminated band with a few, which is the reading the strata view was built to allow.</p>
+
+<h2>Limitations and Future Work</h2>
+<p>The hunters are a sink, not a population. A valley of 2&nbsp;560 cells holds at most {{main.band.ironjaw.1}} Ironjaws at a time, and every seed lost them at least once; they persist because wanderers come back. That is defensible ecologically (a small valley is part of a larger range) but it means the predator–prey cycles in [#fig-pops] are partly driven by arrivals, and the hunters' traits cannot evolve. A larger map, or a neighbouring valley simulated coarsely, would test whether the predation model holds a closed population.</p>
+<p>The hour and skip layers settle at different levels: in development runs before hunters were added, Reedbacks held 17 to 110 hour by hour (40 years, six seeds) against 14 to 146 skipped (300 years, 20 seeds), and hunting at the ford is a little harder on them hour by hour. Results here are from <code>skip()</code>; the hourly layer was checked only over 40 years and a few seeds. Selection was measured only as a direction of change, not as a fitted gradient. Colour is neutral; it was meant to matter for night ambush. A flood acts for one dawn and does not move water on the map, and no trackways are recorded. The model is described in its README, plan and <code>RULES</code>, not in the ODD protocol of individual-based ecology [@grimm2006]; an ODD description would make it comparable with other models. All numbers come from one machine and one build; they are deterministic per seed, but other rules would give other bands.</p>
+
+<h2>Conclusion</h2>
+<p>LAGERSTÄTTE shows that a small, fully deterministic ecology can be watched for centuries and leave a record that is worth digging. Three choices carried most of the weight: keeping the whole simulation a pure function of a seed and a rules object, so that every claim could be measured across seeds and repeated exactly; testing every ecological rule with a headless runner before drawing it, which turned each failure of coexistence into a named mechanism; and writing the fossil record from the same deaths the valley shows. Selection appeared only once hunters chose their prey by the traits that made it hard to catch, and the hunters themselves remained too few to evolve, which is the clearest next problem.</p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs"></ol>
+
+<div class="repro">
+  <p><b>Reproducing this paper.</b> <code>make -C docs/paper data</code> re-runs every measurement it quotes (about three minutes on 9 cores): the headless runner over 500 years and seeds 1–20 with selection on and off, the yearly series (<code>data/series.mjs</code>), speed and determinism (<code>data/measure.mjs</code>) and the test suite. <code>make -C docs/paper</code> then draws the figures, builds this page, prints the PDF and checks every number in the text against its source.</p>
+</div>
+</div>
+</article>
+</body>
+</html>

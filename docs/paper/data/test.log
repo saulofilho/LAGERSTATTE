@@ -1,0 +1,101 @@
+
+> test
+> node --test test/
+
+....................
+  reedback size up 12/20 mean 0.002
+  reedback speed up 8/20 mean -0.006
+  reedback colour up 11/20 mean 0.007
+  reedback aggression up 10/20 mean 0.001
+  hillmover size up 7/20 mean -0.009
+  hillmover speed up 13/20 mean 0.009
+  hillmover colour up 8/20 mean -0.011
+  hillmover aggression up 9/20 mean 0.006
+✔ drift: 300 years × 20 seeds with selection off, the grazers' traits wander without a direction (46140.230417ms)
+....................
+  alive: {"reedback":20,"hillmover":20,"sickleclaw":20,"ironjaw":18,"ashwing":20}
+  held: {"reedback":17,"hillmover":20,"sickleclaw":3,"ironjaw":0,"ashwing":4}
+  cycling: 19/20
+  faster: {"reedback":19,"hillmover":18,"sickleclaw":8,"ironjaw":6,"ashwing":6}
+  fossils per century: 105..240, eruptions 89
+✔ exit: 500 years × 20 seeds, every species lasts and the hunters cycle with their prey (60144.763667ms)
+✔ same seed gives a byte-identical valley, and keeps doing so (1277.958042ms)
+✔ different seeds give different valleys (87.413459ms)
+✔ every valley has a river, mud banks, a volcano with lava, and plants (123.793958ms)
+✔ save, load, continue equals an uninterrupted run (1076.881375ms)
+✔ skip never runs a dawn twice or misses one (11.092834ms)
+✔ 200 years: biomass stays within each cell cap and the seasons breathe (4755.956292ms)
+✔ ash fields recover into fertile ground over the years (4359.346083ms)
+✔ bad saves are refused, not half-loaded (8.125708ms)
+✔ sim/ is pure: no DOM, no clock, no Math.random (5.001583ms)
+✔ kinds and rules agree (0.146208ms)
+✔ founders: a mixed group of Reedbacks on dry land, within reach of the river (85.813334ms)
+✔ lives are deterministic: hourly and skipped runs repeat exactly (4142.125667ms)
+✔ save, load, continue equals an uninterrupted run, with animals (2123.515542ms)
+✔ females lay on mud in the early wet season, and nests hatch (29.428875ms)
+✔ hourly life: 30 years on two seeds, no extinction, the river keeps them alive (21446.953042ms)
+✔ a version 1 save is migrated, not refused (10.51325ms)
+✔ bad animals are refused (9.003792ms)
+✔ A*: a straight line on open ground (0.986792ms)
+✔ A*: diagonals cost 14, and the path is the cheapest (0.108958ms)
+✔ A*: walks around a lava wall and never cuts its corners (0.143333ms)
+✔ A*: wades a river when the bridge is far, walks round when it is near (0.149083ms)
+✔ A*: no way through a ring of slope and lava; never ends on lava (0.079417ms)
+✔ A*: the same question always gets the same answer (0.126292ms)
+✔ founders: Reedbacks start in herds, Hillmovers alone, all on dry land (66.928792ms)
+✔ hourly: nobody ever stands on lava or slope, and wading happens only in the river (871.980375ms)
+✔ herds: valid every dawn, split when too big, merge when close (6459.649542ms)
+✔ herds travel to new pasture by A*, and cross the river (1201.833333ms)
+✔ skip: everyone ends on dry land, in valid herds, and some drown crossing (2899.767417ms)
+✔ determinism holds with herds and paths: hourly then skip, twice (820.771125ms)
+✔ a version 2 save is migrated: positions centred, herds formed, Hillmovers arrive (45.757875ms)
+✔ bad herds and paths are refused (33.089ms)
+✔ founders: every meat eater arrives, packs in herds, flyers on the rocks (28.173083ms)
+✔ a death leaves a body sized by species and age; the drowned leave none (4.933125ms)
+✔ carcasses rot into the soil, then go (2.974542ms)
+✔ hunters kill: kills are counted for the hunter and leave bodies (824.857708ms)
+✔ hour by hour: packs hunt, prey dies, carcasses come and go, the state stays valid (616.626167ms)
+✔ wanderers come to an empty valley, are counted and written down (2.550958ms)
+✔ a version 3 save is migrated: meat eaters arrive, no carcasses, hunting fields filled (175.160625ms)
+✔ bad carcasses and hunting fields are refused (18.023625ms)
+✔ save → load → continue equals running on, with hunting and carcasses (364.403042ms)
+✔ gauss: the same seed gives the same draws, mean 0 and spread 1 (5.88ms)
+✔ inheritance: the midpoint of the parents, plus mutation, inside the range (13.028292ms)
+✔ founders vary a little around their species base (10.116625ms)
+✔ lineages: founders start their own, hatchlings take their mother line; nests carry both genomes (313.721792ms)
+✔ selection off: every trait effect is neutral (0.140209ms)
+✔ selection on: speed and size cost upkeep; fast and big prey are harder; bold hunters strike harder (0.094125ms)
+✔ every year records each living species' trait means and spreads (415.028167ms)
+✔ a version 4 save is migrated: lineages from mothers, nests get genomes (356.698333ms)
+✔ bad genomes are refused (94.640167ms)
+✔ one layer per year, in order, each typed by its climate; the same seed lays the same record (4964.699542ms)
+✔ a forced eruption lays an ash layer, buries a fossil cluster in it, and the ash grows back as it was (10894.526208ms)
+✔ a forced flood drowns nests on the plain, strands fish, leaves silt and lays a flood layer (203.364916ms)
+✔ fossils per century land in a band, and come from every kind of death (25402.412208ms)
+✔ the Mudgar breed in the wet season and thin out in the dry, within their cap (198.444292ms)
+✔ a version 5 save is migrated: plain layers for the years so far, calm climate, fish (260.88ms)
+✔ a bad record is refused (88.918ms)
+✔ the chronicle starts with the founding and holds only plain records, the same from the same seed (9678.9935ms)
+✔ every kind of record reads as a sentence, with nothing missing (36425.718083ms)
+✔ a kind that dies out is noted; the oldest yet is noted once per animal and then every 5 years (2839.672959ms)
+✔ tagging an animal never changes the valley (1919.395709ms)
+✔ a tagged animal that dies gets its page: cause, place, and its bones if they were kept (747.54425ms)
+✔ a version 6 save is migrated, and bad notebooks or chronicles are refused (114.079542ms)
+✔ sound and the notebook stay on the render side: the sim never imports them (0.705333ms)
+✔ every view module is registered, with a button in the page (12.2735ms)
+✔ views never write the state (0.317917ms)
+✔ views use no randomness or clock of their own (0.151708ms)
+✔ every view has the shape main.js uses (0.173667ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60273.385584
+npm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

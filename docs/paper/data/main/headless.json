@@ -1,0 +1,3335 @@
+{
+ "years": 500,
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "rules": null,
+ "perSeed": [
+  {
+   "seed": 1,
+   "ms": 10034,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 51,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 15,
+     "cycles": 3,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.994,
+       1.027
+      ],
+      "speed": [
+       1.007,
+       1.048
+      ],
+      "colour": [
+       0.505,
+       0.504
+      ],
+      "aggression": [
+       0.22,
+       0.205
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 8,
+     "max": 43,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.016,
+       1.108
+      ],
+      "speed": [
+       0.981,
+       1.003
+      ],
+      "colour": [
+       0.306,
+       0.37
+      ],
+      "aggression": [
+       0.072,
+       0.135
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 16,
+     "extinctYear": 236,
+     "extinctions": 2,
+     "rescues": 33,
+     "cycles": 11,
+     "kills": 2181,
+     "traits": {
+      "size": [
+       0.98,
+       1.001
+      ],
+      "speed": [
+       0.997,
+       0.981
+      ],
+      "colour": [
+       0.576,
+       0.619
+      ],
+      "aggression": [
+       0.689,
+       0.721
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": false,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 115,
+     "extinctions": 6,
+     "rescues": 40,
+     "cycles": 7,
+     "kills": 857,
+     "traits": {
+      "size": [
+       1.059,
+       0.968
+      ],
+      "speed": [
+       0.989,
+       1.007
+      ],
+      "colour": [
+       0.498,
+       0.399
+      ],
+      "aggression": [
+       0.819,
+       0.771
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 22,
+     "extinctYear": 58,
+     "extinctions": 3,
+     "rescues": 16,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.006,
+       0.931
+      ],
+      "speed": [
+       0.99,
+       0.984
+      ],
+      "colour": [
+       0.204,
+       0.263
+      ],
+      "aggression": [
+       0.081,
+       0.146
+      ]
+     }
+    }
+   },
+   "centuries": [
+    143,
+    105,
+    118,
+    167,
+    134
+   ],
+   "layers": {
+    "wet": 208,
+    "flood": 68,
+    "dry": 222,
+    "ash": 2
+   }
+  },
+  {
+   "seed": 2,
+   "ms": 14699,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 63,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 15,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.999,
+       1.063
+      ],
+      "speed": [
+       0.997,
+       1.035
+      ],
+      "colour": [
+       0.503,
+       0.548
+      ],
+      "aggression": [
+       0.207,
+       0.23
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 12,
+     "max": 48,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.003,
+       1.054
+      ],
+      "speed": [
+       0.981,
+       1.04
+      ],
+      "colour": [
+       0.283,
+       0.286
+      ],
+      "aggression": [
+       0.1,
+       0.112
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 16,
+     "extinctYear": 15,
+     "extinctions": 3,
+     "rescues": 34,
+     "cycles": 5,
+     "kills": 2463,
+     "traits": {
+      "size": [
+       1.028,
+       0.996
+      ],
+      "speed": [
+       1.016,
+       0.975
+      ],
+      "colour": [
+       0.606,
+       0.643
+      ],
+      "aggression": [
+       0.729,
+       0.708
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 58,
+     "extinctions": 3,
+     "rescues": 32,
+     "cycles": 7,
+     "kills": 939,
+     "traits": {
+      "size": [
+       0.993,
+       0.992
+      ],
+      "speed": [
+       1.01,
+       1.005
+      ],
+      "colour": [
+       0.334,
+       0.388
+      ],
+      "aggression": [
+       0.742,
+       0.822
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 30,
+     "extinctYear": 190,
+     "extinctions": 3,
+     "rescues": 15,
+     "cycles": 7,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.002,
+       0.978
+      ],
+      "speed": [
+       1.006,
+       0.998
+      ],
+      "colour": [
+       0.154,
+       0.218
+      ],
+      "aggression": [
+       0.116,
+       0.068
+      ]
+     }
+    }
+   },
+   "centuries": [
+    150,
+    166,
+    164,
+    158,
+    163
+   ],
+   "layers": {
+    "wet": 196,
+    "dry": 220,
+    "flood": 77,
+    "ash": 7
+   }
+  },
+  {
+   "seed": 3,
+   "ms": 9943,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 4,
+     "max": 58,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 1,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.008,
+       1.424
+      ],
+      "speed": [
+       1.009,
+       1.378
+      ],
+      "colour": [
+       0.494,
+       0.547
+      ],
+      "aggression": [
+       0.197,
+       0.053
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 8,
+     "max": 43,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 1,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.991,
+       1.096
+      ],
+      "speed": [
+       1.01,
+       0.984
+      ],
+      "colour": [
+       0.315,
+       0.276
+      ],
+      "aggression": [
+       0.1,
+       0.066
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 15,
+     "extinctYear": 468,
+     "extinctions": 1,
+     "rescues": 30,
+     "cycles": 5,
+     "kills": 2506,
+     "traits": {
+      "size": [
+       0.985,
+       0.986
+      ],
+      "speed": [
+       1.016,
+       0.987
+      ],
+      "colour": [
+       0.585,
+       0.617
+      ],
+      "aggression": [
+       0.728,
+       0.703
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": false,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 160,
+     "extinctions": 3,
+     "rescues": 34,
+     "cycles": 0,
+     "kills": 690,
+     "traits": {
+      "size": [
+       0.942,
+       0.976
+      ],
+      "speed": [
+       1.022,
+       0.997
+      ],
+      "colour": [
+       0.454,
+       0.412
+      ],
+      "aggression": [
+       0.845,
+       0.739
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 21,
+     "extinctYear": 284,
+     "extinctions": 2,
+     "rescues": 12,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.997,
+       0.994
+      ],
+      "speed": [
+       1.006,
+       0.98
+      ],
+      "colour": [
+       0.209,
+       0.207
+      ],
+      "aggression": [
+       0.057,
+       0.119
+      ]
+     }
+    }
+   },
+   "centuries": [
+    164,
+    240,
+    178,
+    185,
+    156
+   ],
+   "layers": {
+    "dry": 217,
+    "wet": 204,
+    "flood": 73,
+    "ash": 6
+   }
+  },
+  {
+   "seed": 4,
+   "ms": 22190,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 64,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 5,
+     "cycles": 6,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.006,
+       1.119
+      ],
+      "speed": [
+       1.011,
+       1.108
+      ],
+      "colour": [
+       0.498,
+       0.551
+      ],
+      "aggression": [
+       0.19,
+       0.197
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 16,
+     "max": 79,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.992,
+       1.12
+      ],
+      "speed": [
+       0.987,
+       1.077
+      ],
+      "colour": [
+       0.294,
+       0.281
+      ],
+      "aggression": [
+       0.107,
+       0.028
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 15,
+     "extinctYear": 251,
+     "extinctions": 2,
+     "rescues": 34,
+     "cycles": 7,
+     "kills": 2266,
+     "traits": {
+      "size": [
+       1.01,
+       0.964
+      ],
+      "speed": [
+       1.013,
+       0.937
+      ],
+      "colour": [
+       0.611,
+       0.688
+      ],
+      "aggression": [
+       0.705,
+       0.695
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 58,
+     "extinctions": 6,
+     "rescues": 35,
+     "cycles": 9,
+     "kills": 1321,
+     "traits": {
+      "size": [
+       1.026,
+       0.994
+      ],
+      "speed": [
+       1.022,
+       1.022
+      ],
+      "colour": [
+       0.415,
+       0.389
+      ],
+      "aggression": [
+       0.807,
+       0.772
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 31,
+     "extinctYear": 162,
+     "extinctions": 4,
+     "rescues": 12,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.994,
+       1.028
+      ],
+      "speed": [
+       0.971,
+       0.901
+      ],
+      "colour": [
+       0.2,
+       0.186
+      ],
+      "aggression": [
+       0.083,
+       0.108
+      ]
+     }
+    }
+   },
+   "centuries": [
+    151,
+    168,
+    173,
+    182,
+    140
+   ],
+   "layers": {
+    "dry": 201,
+    "wet": 232,
+    "flood": 64,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 5,
+   "ms": 11504,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 74,
+     "extinctYear": 223,
+     "extinctions": 1,
+     "rescues": 19,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.003,
+       1.018
+      ],
+      "speed": [
+       1,
+       1.05
+      ],
+      "colour": [
+       0.503,
+       0.518
+      ],
+      "aggression": [
+       0.209,
+       0.252
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 10,
+     "max": 59,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 1,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.009,
+       1.128
+      ],
+      "speed": [
+       0.997,
+       1.035
+      ],
+      "colour": [
+       0.314,
+       0.268
+      ],
+      "aggression": [
+       0.11,
+       0.137
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 17,
+     "extinctYear": 260,
+     "extinctions": 2,
+     "rescues": 28,
+     "cycles": 8,
+     "kills": 2109,
+     "traits": {
+      "size": [
+       0.99,
+       1.007
+      ],
+      "speed": [
+       0.996,
+       1.002
+      ],
+      "colour": [
+       0.621,
+       0.585
+      ],
+      "aggression": [
+       0.692,
+       0.704
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 2,
+     "extinctions": 6,
+     "rescues": 46,
+     "cycles": 3,
+     "kills": 1075,
+     "traits": {
+      "size": [
+       0.97,
+       1.01
+      ],
+      "speed": [
+       1.009,
+       0.987
+      ],
+      "colour": [
+       0.419,
+       0.392
+      ],
+      "aggression": [
+       0.792,
+       0.808
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 1,
+     "max": 25,
+     "extinctYear": 24,
+     "extinctions": 1,
+     "rescues": 7,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.985,
+       0.876
+      ],
+      "speed": [
+       1.002,
+       1.042
+      ],
+      "colour": [
+       0.181,
+       0.116
+      ],
+      "aggression": [
+       0.1,
+       0.134
+      ]
+     }
+    }
+   },
+   "centuries": [
+    168,
+    127,
+    155,
+    154,
+    198
+   ],
+   "layers": {
+    "wet": 208,
+    "flood": 80,
+    "dry": 209,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 6,
+   "ms": 11241,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 59,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 9,
+     "cycles": 3,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.003,
+       1.155
+      ],
+      "speed": [
+       0.995,
+       1.224
+      ],
+      "colour": [
+       0.487,
+       0.506
+      ],
+      "aggression": [
+       0.213,
+       0.136
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 6,
+     "max": 54,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 1,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.99,
+       1.055
+      ],
+      "speed": [
+       1.02,
+       1.063
+      ],
+      "colour": [
+       0.283,
+       0.263
+      ],
+      "aggression": [
+       0.091,
+       0.09
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 16,
+     "extinctYear": 407,
+     "extinctions": 1,
+     "rescues": 38,
+     "cycles": 6,
+     "kills": 2819,
+     "traits": {
+      "size": [
+       0.993,
+       1.003
+      ],
+      "speed": [
+       0.988,
+       0.994
+      ],
+      "colour": [
+       0.58,
+       0.562
+      ],
+      "aggression": [
+       0.713,
+       0.694
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 97,
+     "extinctions": 4,
+     "rescues": 38,
+     "cycles": 8,
+     "kills": 869,
+     "traits": {
+      "size": [
+       1.005,
+       0.972
+      ],
+      "speed": [
+       0.994,
+       1.006
+      ],
+      "colour": [
+       0.372,
+       0.429
+      ],
+      "aggression": [
+       0.734,
+       0.868
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 24,
+     "extinctYear": 10,
+     "extinctions": 2,
+     "rescues": 7,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.992,
+       0.866
+      ],
+      "speed": [
+       0.997,
+       1.095
+      ],
+      "colour": [
+       0.206,
+       0.199
+      ],
+      "aggression": [
+       0.121,
+       0.179
+      ]
+     }
+    }
+   },
+   "centuries": [
+    142,
+    178,
+    122,
+    143,
+    180
+   ],
+   "layers": {
+    "dry": 206,
+    "wet": 220,
+    "flood": 69,
+    "ash": 5
+   }
+  },
+  {
+   "seed": 7,
+   "ms": 12364,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 49,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 14,
+     "cycles": 9,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.005,
+       1.049
+      ],
+      "speed": [
+       0.994,
+       1.05
+      ],
+      "colour": [
+       0.496,
+       0.493
+      ],
+      "aggression": [
+       0.225,
+       0.163
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 11,
+     "max": 36,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.014,
+       1.103
+      ],
+      "speed": [
+       1.009,
+       1.066
+      ],
+      "colour": [
+       0.326,
+       0.367
+      ],
+      "aggression": [
+       0.08,
+       0.048
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 16,
+     "extinctYear": 280,
+     "extinctions": 2,
+     "rescues": 40,
+     "cycles": 11,
+     "kills": 1899,
+     "traits": {
+      "size": [
+       1.01,
+       0.973
+      ],
+      "speed": [
+       0.994,
+       0.998
+      ],
+      "colour": [
+       0.632,
+       0.623
+      ],
+      "aggression": [
+       0.669,
+       0.725
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 4,
+     "extinctYear": 188,
+     "extinctions": 6,
+     "rescues": 33,
+     "cycles": 11,
+     "kills": 751,
+     "traits": {
+      "size": [
+       1,
+       1.006
+      ],
+      "speed": [
+       0.964,
+       1.022
+      ],
+      "colour": [
+       0.451,
+       0.397
+      ],
+      "aggression": [
+       0.775,
+       0.827
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 17,
+     "extinctYear": 24,
+     "extinctions": 4,
+     "rescues": 9,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.026,
+       0.966
+      ],
+      "speed": [
+       0.972,
+       1.02
+      ],
+      "colour": [
+       0.191,
+       0.162
+      ],
+      "aggression": [
+       0.132,
+       0.148
+      ]
+     }
+    }
+   },
+   "centuries": [
+    162,
+    146,
+    155,
+    149,
+    114
+   ],
+   "layers": {
+    "dry": 238,
+    "wet": 187,
+    "flood": 73,
+    "ash": 2
+   }
+  },
+  {
+   "seed": 8,
+   "ms": 14554,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 70,
+     "extinctYear": 71,
+     "extinctions": 1,
+     "rescues": 10,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.997,
+       1.155
+      ],
+      "speed": [
+       1.011,
+       1.278
+      ],
+      "colour": [
+       0.498,
+       0.517
+      ],
+      "aggression": [
+       0.185,
+       0.153
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 10,
+     "max": 112,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.999,
+       1.157
+      ],
+      "speed": [
+       0.994,
+       1.061
+      ],
+      "colour": [
+       0.295,
+       0.278
+      ],
+      "aggression": [
+       0.09,
+       0.101
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 18,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 27,
+     "cycles": 8,
+     "kills": 2510,
+     "traits": {
+      "size": [
+       1.031,
+       0.99
+      ],
+      "speed": [
+       1,
+       1.001
+      ],
+      "colour": [
+       0.566,
+       0.604
+      ],
+      "aggression": [
+       0.687,
+       0.717
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 32,
+     "extinctions": 5,
+     "rescues": 42,
+     "cycles": 6,
+     "kills": 1110,
+     "traits": {
+      "size": [
+       1.019,
+       1.008
+      ],
+      "speed": [
+       1.023,
+       1.034
+      ],
+      "colour": [
+       0.425,
+       0.432
+      ],
+      "aggression": [
+       0.826,
+       0.772
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 47,
+     "extinctYear": 10,
+     "extinctions": 3,
+     "rescues": 9,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.034,
+       0.943
+      ],
+      "speed": [
+       1.009,
+       1.004
+      ],
+      "colour": [
+       0.202,
+       0.29
+      ],
+      "aggression": [
+       0.071,
+       0.151
+      ]
+     }
+    }
+   },
+   "centuries": [
+    151,
+    160,
+    156,
+    141,
+    239
+   ],
+   "layers": {
+    "dry": 225,
+    "wet": 212,
+    "flood": 59,
+    "ash": 4
+   }
+  },
+  {
+   "seed": 9,
+   "ms": 17663,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 4,
+     "max": 99,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 6,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.002,
+       1.225
+      ],
+      "speed": [
+       1,
+       1.327
+      ],
+      "colour": [
+       0.5,
+       0.466
+      ],
+      "aggression": [
+       0.207,
+       0.059
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 12,
+     "max": 70,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.996,
+       1.119
+      ],
+      "speed": [
+       0.979,
+       0.984
+      ],
+      "colour": [
+       0.315,
+       0.394
+      ],
+      "aggression": [
+       0.1,
+       0.027
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 20,
+     "extinctYear": 396,
+     "extinctions": 2,
+     "rescues": 25,
+     "cycles": 9,
+     "kills": 3346,
+     "traits": {
+      "size": [
+       1.013,
+       1.038
+      ],
+      "speed": [
+       1.04,
+       1
+      ],
+      "colour": [
+       0.609,
+       0.6
+      ],
+      "aggression": [
+       0.741,
+       0.676
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 34,
+     "extinctions": 5,
+     "rescues": 34,
+     "cycles": 8,
+     "kills": 971,
+     "traits": {
+      "size": [
+       1.001,
+       0.986
+      ],
+      "speed": [
+       1.029,
+       0.973
+      ],
+      "colour": [
+       0.389,
+       0.359
+      ],
+      "aggression": [
+       0.795,
+       0.821
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 23,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 10,
+     "cycles": 9,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.986,
+       1.014
+      ],
+      "speed": [
+       0.997,
+       1.028
+      ],
+      "colour": [
+       0.16,
+       0.23
+      ],
+      "aggression": [
+       0.089,
+       0.14
+      ]
+     }
+    }
+   },
+   "centuries": [
+    155,
+    123,
+    171,
+    175,
+    186
+   ],
+   "layers": {
+    "dry": 209,
+    "wet": 220,
+    "flood": 68,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 10,
+   "ms": 13907,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 87,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 12,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.001,
+       1.08
+      ],
+      "speed": [
+       1.006,
+       1.124
+      ],
+      "colour": [
+       0.503,
+       0.527
+      ],
+      "aggression": [
+       0.209,
+       0.201
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 13,
+     "max": 64,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.998,
+       1.11
+      ],
+      "speed": [
+       1.014,
+       1.102
+      ],
+      "colour": [
+       0.286,
+       0.31
+      ],
+      "aggression": [
+       0.058,
+       0.041
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 15,
+     "extinctYear": 294,
+     "extinctions": 3,
+     "rescues": 40,
+     "cycles": 6,
+     "kills": 2577,
+     "traits": {
+      "size": [
+       1.037,
+       0.993
+      ],
+      "speed": [
+       0.998,
+       0.989
+      ],
+      "colour": [
+       0.601,
+       0.585
+      ],
+      "aggression": [
+       0.732,
+       0.68
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 57,
+     "extinctions": 7,
+     "rescues": 33,
+     "cycles": 6,
+     "kills": 1117,
+     "traits": {
+      "size": [
+       1.003,
+       0.983
+      ],
+      "speed": [
+       0.996,
+       1.003
+      ],
+      "colour": [
+       0.47,
+       0.376
+      ],
+      "aggression": [
+       0.856,
+       0.809
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 48,
+     "extinctYear": 273,
+     "extinctions": 2,
+     "rescues": 5,
+     "cycles": 6,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.002,
+       0.963
+      ],
+      "speed": [
+       1.029,
+       0.988
+      ],
+      "colour": [
+       0.237,
+       0.187
+      ],
+      "aggression": [
+       0.134,
+       0.082
+      ]
+     }
+    }
+   },
+   "centuries": [
+    155,
+    187,
+    162,
+    189,
+    195
+   ],
+   "layers": {
+    "dry": 197,
+    "wet": 222,
+    "flood": 78,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 11,
+   "ms": 14575,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 132,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 11,
+     "cycles": 3,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.994,
+       1.181
+      ],
+      "speed": [
+       1.004,
+       1.168
+      ],
+      "colour": [
+       0.512,
+       0.497
+      ],
+      "aggression": [
+       0.191,
+       0.169
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 13,
+     "max": 73,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.013,
+       1.087
+      ],
+      "speed": [
+       0.995,
+       1.08
+      ],
+      "colour": [
+       0.275,
+       0.293
+      ],
+      "aggression": [
+       0.126,
+       0.134
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 21,
+     "extinctYear": 103,
+     "extinctions": 1,
+     "rescues": 25,
+     "cycles": 7,
+     "kills": 2651,
+     "traits": {
+      "size": [
+       0.998,
+       1.025
+      ],
+      "speed": [
+       0.999,
+       0.989
+      ],
+      "colour": [
+       0.588,
+       0.609
+      ],
+      "aggression": [
+       0.696,
+       0.673
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 6,
+     "extinctYear": 61,
+     "extinctions": 6,
+     "rescues": 40,
+     "cycles": 9,
+     "kills": 1099,
+     "traits": {
+      "size": [
+       1.006,
+       1.002
+      ],
+      "speed": [
+       0.992,
+       0.972
+      ],
+      "colour": [
+       0.424,
+       0.38
+      ],
+      "aggression": [
+       0.798,
+       0.773
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 1,
+     "max": 36,
+     "extinctYear": 8,
+     "extinctions": 1,
+     "rescues": 7,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.987,
+       1.013
+      ],
+      "speed": [
+       0.997,
+       0.957
+      ],
+      "colour": [
+       0.161,
+       0.111
+      ],
+      "aggression": [
+       0.076,
+       0.078
+      ]
+     }
+    }
+   },
+   "centuries": [
+    146,
+    199,
+    167,
+    224,
+    147
+   ],
+   "layers": {
+    "ash": 7,
+    "dry": 209,
+    "wet": 213,
+    "flood": 71
+   }
+  },
+  {
+   "seed": 12,
+   "ms": 10789,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 3,
+     "max": 57,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 13,
+     "cycles": 3,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.995,
+       1.145
+      ],
+      "speed": [
+       1.001,
+       1.278
+      ],
+      "colour": [
+       0.498,
+       0.585
+      ],
+      "aggression": [
+       0.197,
+       0.153
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 9,
+     "max": 42,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 2,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.01,
+       1.091
+      ],
+      "speed": [
+       1.022,
+       1.075
+      ],
+      "colour": [
+       0.32,
+       0.337
+      ],
+      "aggression": [
+       0.077,
+       0.159
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 15,
+     "extinctYear": 264,
+     "extinctions": 2,
+     "rescues": 35,
+     "cycles": 8,
+     "kills": 2792,
+     "traits": {
+      "size": [
+       1.015,
+       0.994
+      ],
+      "speed": [
+       0.966,
+       0.999
+      ],
+      "colour": [
+       0.62,
+       0.607
+      ],
+      "aggression": [
+       0.694,
+       0.727
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 42,
+     "extinctions": 6,
+     "rescues": 37,
+     "cycles": 7,
+     "kills": 907,
+     "traits": {
+      "size": [
+       1.001,
+       0.993
+      ],
+      "speed": [
+       1.012,
+       1.007
+      ],
+      "colour": [
+       0.384,
+       0.377
+      ],
+      "aggression": [
+       0.787,
+       0.813
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 20,
+     "extinctYear": 123,
+     "extinctions": 3,
+     "rescues": 12,
+     "cycles": 7,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.99,
+       0.968
+      ],
+      "speed": [
+       1.006,
+       0.993
+      ],
+      "colour": [
+       0.189,
+       0.22
+      ],
+      "aggression": [
+       0.113,
+       0.07
+      ]
+     }
+    }
+   },
+   "centuries": [
+    144,
+    166,
+    142,
+    169,
+    157
+   ],
+   "layers": {
+    "wet": 220,
+    "dry": 215,
+    "flood": 62,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 13,
+   "ms": 12433,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 3,
+     "max": 92,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 13,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.007,
+       1.146
+      ],
+      "speed": [
+       1.014,
+       1.102
+      ],
+      "colour": [
+       0.521,
+       0.416
+      ],
+      "aggression": [
+       0.206,
+       0.237
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 11,
+     "max": 46,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.01,
+       1.073
+      ],
+      "speed": [
+       0.994,
+       1.05
+      ],
+      "colour": [
+       0.315,
+       0.363
+      ],
+      "aggression": [
+       0.081,
+       0.064
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 19,
+     "extinctYear": 60,
+     "extinctions": 5,
+     "rescues": 34,
+     "cycles": 10,
+     "kills": 2955,
+     "traits": {
+      "size": [
+       1.012,
+       0.978
+      ],
+      "speed": [
+       1.014,
+       0.99
+      ],
+      "colour": [
+       0.567,
+       0.596
+      ],
+      "aggression": [
+       0.703,
+       0.718
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 29,
+     "extinctions": 7,
+     "rescues": 38,
+     "cycles": 4,
+     "kills": 1093,
+     "traits": {
+      "size": [
+       1.02,
+       0.991
+      ],
+      "speed": [
+       1.018,
+       0.979
+      ],
+      "colour": [
+       0.318,
+       0.404
+      ],
+      "aggression": [
+       0.859,
+       0.823
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 54,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 11,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.989,
+       0.936
+      ],
+      "speed": [
+       1.013,
+       0.922
+      ],
+      "colour": [
+       0.161,
+       0.25
+      ],
+      "aggression": [
+       0.079,
+       0.167
+      ]
+     }
+    }
+   },
+   "centuries": [
+    200,
+    149,
+    207,
+    190,
+    159
+   ],
+   "layers": {
+    "wet": 214,
+    "ash": 11,
+    "dry": 222,
+    "flood": 53
+   }
+  },
+  {
+   "seed": 14,
+   "ms": 12899,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 76,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 14,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.001,
+       1.052
+      ],
+      "speed": [
+       1.002,
+       1.038
+      ],
+      "colour": [
+       0.479,
+       0.513
+      ],
+      "aggression": [
+       0.207,
+       0.246
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 13,
+     "max": 54,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 2,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.991,
+       1.142
+      ],
+      "speed": [
+       0.996,
+       1.041
+      ],
+      "colour": [
+       0.306,
+       0.295
+      ],
+      "aggression": [
+       0.087,
+       0.079
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 20,
+     "extinctYear": 476,
+     "extinctions": 1,
+     "rescues": 28,
+     "cycles": 9,
+     "kills": 2686,
+     "traits": {
+      "size": [
+       1.02,
+       0.99
+      ],
+      "speed": [
+       1.026,
+       1.018
+      ],
+      "colour": [
+       0.642,
+       0.603
+      ],
+      "aggression": [
+       0.742,
+       0.715
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 75,
+     "extinctions": 5,
+     "rescues": 34,
+     "cycles": 7,
+     "kills": 1063,
+     "traits": {
+      "size": [
+       1,
+       1.011
+      ],
+      "speed": [
+       1.027,
+       1.001
+      ],
+      "colour": [
+       0.392,
+       0.45
+      ],
+      "aggression": [
+       0.801,
+       0.816
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 27,
+     "extinctYear": 94,
+     "extinctions": 2,
+     "rescues": 9,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.004,
+       1.002
+      ],
+      "speed": [
+       0.997,
+       0.994
+      ],
+      "colour": [
+       0.181,
+       0.183
+      ],
+      "aggression": [
+       0.103,
+       0.087
+      ]
+     }
+    }
+   },
+   "centuries": [
+    155,
+    140,
+    183,
+    171,
+    187
+   ],
+   "layers": {
+    "wet": 221,
+    "dry": 211,
+    "flood": 62,
+    "ash": 6
+   }
+  },
+  {
+   "seed": 15,
+   "ms": 14153,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 46,
+     "extinctYear": 327,
+     "extinctions": 1,
+     "rescues": 17,
+     "cycles": 10,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.009,
+       1.018
+      ],
+      "speed": [
+       1.008,
+       1.014
+      ],
+      "colour": [
+       0.51,
+       0.508
+      ],
+      "aggression": [
+       0.195,
+       0.18
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 9,
+     "max": 47,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 2,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.001,
+       1.067
+      ],
+      "speed": [
+       1.013,
+       1.027
+      ],
+      "colour": [
+       0.333,
+       0.292
+      ],
+      "aggression": [
+       0.078,
+       0.081
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 15,
+     "extinctYear": 77,
+     "extinctions": 2,
+     "rescues": 28,
+     "cycles": 11,
+     "kills": 2306,
+     "traits": {
+      "size": [
+       0.969,
+       0.991
+      ],
+      "speed": [
+       0.997,
+       1
+      ],
+      "colour": [
+       0.616,
+       0.613
+      ],
+      "aggression": [
+       0.7,
+       0.71
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 102,
+     "extinctions": 4,
+     "rescues": 36,
+     "cycles": 11,
+     "kills": 773,
+     "traits": {
+      "size": [
+       1.023,
+       0.966
+      ],
+      "speed": [
+       1.011,
+       0.975
+      ],
+      "colour": [
+       0.383,
+       0.425
+      ],
+      "aggression": [
+       0.724,
+       0.794
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 24,
+     "extinctYear": 63,
+     "extinctions": 1,
+     "rescues": 5,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.017,
+       0.939
+      ],
+      "speed": [
+       1.003,
+       0.955
+      ],
+      "colour": [
+       0.198,
+       0.265
+      ],
+      "aggression": [
+       0.051,
+       0.018
+      ]
+     }
+    }
+   },
+   "centuries": [
+    191,
+    159,
+    199,
+    144,
+    161
+   ],
+   "layers": {
+    "ash": 2,
+    "wet": 223,
+    "dry": 207,
+    "flood": 68
+   }
+  },
+  {
+   "seed": 16,
+   "ms": 14872,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 3,
+     "max": 73,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 8,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.008,
+       1.133
+      ],
+      "speed": [
+       0.998,
+       1.137
+      ],
+      "colour": [
+       0.496,
+       0.449
+      ],
+      "aggression": [
+       0.204,
+       0.296
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 15,
+     "max": 71,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.992,
+       1.07
+      ],
+      "speed": [
+       0.993,
+       1.057
+      ],
+      "colour": [
+       0.317,
+       0.369
+      ],
+      "aggression": [
+       0.104,
+       0.066
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 19,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 29,
+     "cycles": 7,
+     "kills": 2762,
+     "traits": {
+      "size": [
+       0.979,
+       0.962
+      ],
+      "speed": [
+       1.005,
+       1.008
+      ],
+      "colour": [
+       0.587,
+       0.578
+      ],
+      "aggression": [
+       0.716,
+       0.729
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 10,
+     "extinctions": 8,
+     "rescues": 40,
+     "cycles": 7,
+     "kills": 1048,
+     "traits": {
+      "size": [
+       0.996,
+       1.004
+      ],
+      "speed": [
+       0.993,
+       0.972
+      ],
+      "colour": [
+       0.458,
+       0.398
+      ],
+      "aggression": [
+       0.761,
+       0.749
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 38,
+     "extinctYear": 255,
+     "extinctions": 2,
+     "rescues": 9,
+     "cycles": 6,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.997,
+       1.019
+      ],
+      "speed": [
+       1.006,
+       0.967
+      ],
+      "colour": [
+       0.209,
+       0.196
+      ],
+      "aggression": [
+       0.049,
+       0.058
+      ]
+     }
+    }
+   },
+   "centuries": [
+    154,
+    210,
+    181,
+    150,
+    176
+   ],
+   "layers": {
+    "flood": 74,
+    "dry": 233,
+    "wet": 191,
+    "ash": 2
+   }
+  },
+  {
+   "seed": 17,
+   "ms": 17373,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 82,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 8,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.004,
+       1.174
+      ],
+      "speed": [
+       1.01,
+       1.219
+      ],
+      "colour": [
+       0.511,
+       0.475
+      ],
+      "aggression": [
+       0.195,
+       0.139
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 21,
+     "max": 81,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 1,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.999,
+       1.07
+      ],
+      "speed": [
+       0.977,
+       1.012
+      ],
+      "colour": [
+       0.27,
+       0.314
+      ],
+      "aggression": [
+       0.099,
+       0.065
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 17,
+     "extinctYear": 371,
+     "extinctions": 1,
+     "rescues": 41,
+     "cycles": 5,
+     "kills": 2758,
+     "traits": {
+      "size": [
+       1.014,
+       1.025
+      ],
+      "speed": [
+       1.015,
+       0.991
+      ],
+      "colour": [
+       0.553,
+       0.631
+      ],
+      "aggression": [
+       0.688,
+       0.684
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 6,
+     "extinctYear": 89,
+     "extinctions": 4,
+     "rescues": 36,
+     "cycles": 10,
+     "kills": 1851,
+     "traits": {
+      "size": [
+       0.986,
+       0.997
+      ],
+      "speed": [
+       1.022,
+       0.992
+      ],
+      "colour": [
+       0.471,
+       0.443
+      ],
+      "aggression": [
+       0.789,
+       0.813
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 28,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 9,
+     "cycles": 2,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.989,
+       1.01
+      ],
+      "speed": [
+       1.009,
+       0.926
+      ],
+      "colour": [
+       0.182,
+       0.181
+      ],
+      "aggression": [
+       0.113,
+       0.059
+      ]
+     }
+    }
+   },
+   "centuries": [
+    170,
+    206,
+    207,
+    170,
+    186
+   ],
+   "layers": {
+    "wet": 216,
+    "flood": 71,
+    "dry": 206,
+    "ash": 7
+   }
+  },
+  {
+   "seed": 18,
+   "ms": 9554,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 44,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 22,
+     "cycles": 7,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.008,
+       1.011
+      ],
+      "speed": [
+       1.014,
+       0.998
+      ],
+      "colour": [
+       0.493,
+       0.534
+      ],
+      "aggression": [
+       0.195,
+       0.221
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 9,
+     "max": 46,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 2,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.006,
+       1.088
+      ],
+      "speed": [
+       0.994,
+       1.01
+      ],
+      "colour": [
+       0.283,
+       0.384
+      ],
+      "aggression": [
+       0.082,
+       0.084
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 13,
+     "extinctYear": 192,
+     "extinctions": 1,
+     "rescues": 27,
+     "cycles": 8,
+     "kills": 2206,
+     "traits": {
+      "size": [
+       1.006,
+       0.961
+      ],
+      "speed": [
+       1.021,
+       0.978
+      ],
+      "colour": [
+       0.536,
+       0.503
+      ],
+      "aggression": [
+       0.753,
+       0.748
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 27,
+     "extinctions": 2,
+     "rescues": 41,
+     "cycles": 7,
+     "kills": 723,
+     "traits": {
+      "size": [
+       1.019,
+       1.004
+      ],
+      "speed": [
+       1.022,
+       0.988
+      ],
+      "colour": [
+       0.439,
+       0.439
+      ],
+      "aggression": [
+       0.799,
+       0.76
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": true,
+     "min": 2,
+     "max": 19,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 6,
+     "cycles": 6,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.983,
+       0.918
+      ],
+      "speed": [
+       0.987,
+       1.005
+      ],
+      "colour": [
+       0.183,
+       0.188
+      ],
+      "aggression": [
+       0.092,
+       0.217
+      ]
+     }
+    }
+   },
+   "centuries": [
+    176,
+    179,
+    209,
+    167,
+    163
+   ],
+   "layers": {
+    "wet": 191,
+    "dry": 226,
+    "flood": 76,
+    "ash": 7
+   }
+  },
+  {
+   "seed": 19,
+   "ms": 10716,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 3,
+     "max": 81,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 9,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.994,
+       1.155
+      ],
+      "speed": [
+       0.994,
+       1.212
+      ],
+      "colour": [
+       0.51,
+       0.466
+      ],
+      "aggression": [
+       0.196,
+       0.321
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 11,
+     "max": 48,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.001,
+       1.06
+      ],
+      "speed": [
+       0.997,
+       0.996
+      ],
+      "colour": [
+       0.303,
+       0.29
+      ],
+      "aggression": [
+       0.119,
+       0.135
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 17,
+     "extinctYear": 100,
+     "extinctions": 3,
+     "rescues": 33,
+     "cycles": 9,
+     "kills": 2345,
+     "traits": {
+      "size": [
+       0.999,
+       1
+      ],
+      "speed": [
+       1.043,
+       0.974
+      ],
+      "colour": [
+       0.562,
+       0.578
+      ],
+      "aggression": [
+       0.691,
+       0.703
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 5,
+     "extinctYear": 86,
+     "extinctions": 7,
+     "rescues": 28,
+     "cycles": 8,
+     "kills": 925,
+     "traits": {
+      "size": [
+       1.002,
+       1.022
+      ],
+      "speed": [
+       1.011,
+       1.006
+      ],
+      "colour": [
+       0.41,
+       0.404
+      ],
+      "aggression": [
+       0.826,
+       0.832
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 23,
+     "extinctYear": 216,
+     "extinctions": 3,
+     "rescues": 12,
+     "cycles": 8,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.997,
+       1.003
+      ],
+      "speed": [
+       1.007,
+       0.921
+      ],
+      "colour": [
+       0.196,
+       0.19
+      ],
+      "aggression": [
+       0.068,
+       0.059
+      ]
+     }
+    }
+   },
+   "centuries": [
+    134,
+    155,
+    171,
+    168,
+    180
+   ],
+   "layers": {
+    "wet": 214,
+    "dry": 210,
+    "flood": 73,
+    "ash": 3
+   }
+  },
+  {
+   "seed": 20,
+   "ms": 7847,
+   "species": {
+    "reedback": {
+     "alive": true,
+     "held": true,
+     "min": 6,
+     "max": 96,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 5,
+     "cycles": 4,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1,
+       1.312
+      ],
+      "speed": [
+       1.014,
+       1.424
+      ],
+      "colour": [
+       0.5,
+       0.505
+      ],
+      "aggression": [
+       0.236,
+       0.149
+      ]
+     }
+    },
+    "hillmover": {
+     "alive": true,
+     "held": true,
+     "min": 9,
+     "max": 48,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 0,
+     "cycles": 0,
+     "kills": 0,
+     "traits": {
+      "size": [
+       1.003,
+       1.081
+      ],
+      "speed": [
+       1.011,
+       1.014
+      ],
+      "colour": [
+       0.28,
+       0.313
+      ],
+      "aggression": [
+       0.1,
+       0.067
+      ]
+     }
+    },
+    "sickleclaw": {
+     "alive": true,
+     "held": true,
+     "min": 1,
+     "max": 18,
+     "extinctYear": null,
+     "extinctions": 0,
+     "rescues": 29,
+     "cycles": 9,
+     "kills": 2999,
+     "traits": {
+      "size": [
+       0.99,
+       1.004
+      ],
+      "speed": [
+       0.975,
+       0.995
+      ],
+      "colour": [
+       0.598,
+       0.598
+      ],
+      "aggression": [
+       0.694,
+       0.738
+      ]
+     }
+    },
+    "ironjaw": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 6,
+     "extinctYear": 58,
+     "extinctions": 5,
+     "rescues": 43,
+     "cycles": 10,
+     "kills": 829,
+     "traits": {
+      "size": [
+       1.026,
+       0.997
+      ],
+      "speed": [
+       0.99,
+       0.999
+      ],
+      "colour": [
+       0.385,
+       0.402
+      ],
+      "aggression": [
+       0.773,
+       0.836
+      ]
+     }
+    },
+    "ashwing": {
+     "alive": true,
+     "held": false,
+     "min": 0,
+     "max": 26,
+     "extinctYear": 409,
+     "extinctions": 1,
+     "rescues": 10,
+     "cycles": 5,
+     "kills": 0,
+     "traits": {
+      "size": [
+       0.984,
+       1.016
+      ],
+      "speed": [
+       0.999,
+       1.042
+      ],
+      "colour": [
+       0.209,
+       0.214
+      ],
+      "aggression": [
+       0.132,
+       0.094
+      ]
+     }
+    }
+   },
+   "centuries": [
+    178,
+    170,
+    184,
+    213,
+    197
+   ],
+   "layers": {
+    "wet": 191,
+    "flood": 85,
+    "dry": 221,
+    "ash": 3
+   }
+  }
+ ],
+ "alive": {
+  "reedback": 20,
+  "hillmover": 20,
+  "sickleclaw": 20,
+  "ironjaw": 18,
+  "ashwing": 20
+ },
+ "faster": {
+  "reedback": 19,
+  "hillmover": 18,
+  "sickleclaw": 8,
+  "ironjaw": 6,
+  "ashwing": 6
+ },
+ "held": {
+  "reedback": 17,
+  "hillmover": 20,
+  "sickleclaw": 3,
+  "ironjaw": 0,
+  "ashwing": 4
+ },
+ "fossilsPerCentury": [
+  105,
+  240
+ ],
+ "eruptions": 89,
+ "allAlive": 18
+}
